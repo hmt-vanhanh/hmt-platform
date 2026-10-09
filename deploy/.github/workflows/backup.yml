@@ -43,6 +43,7 @@ jobs:
       - name: Kiểm tra cấu hình
         env:
           PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
         run: |
           missing=""
           [ -n "$PROD_DB_URL" ] || missing="$missing PROD_DB_URL"
@@ -58,6 +59,31 @@ jobs:
             age1*) ;;
             *) echo "::error::AGE_RECIPIENT phải là khoá công khai age (bắt đầu bằng age1…)."; exit 1 ;;
           esac
+          # Chẩn đoán chuỗi kết nối, KHÔNG in mật khẩu: chỉ in user, máy chủ, độ dài mật khẩu.
+          python3 - <<'PY'
+          import os, sys, urllib.parse
+          raw = os.environ["PROD_DB_URL"]
+          url = raw.strip()
+          ref = urllib.parse.urlparse(os.environ.get("VITE_SUPABASE_URL", "")).hostname or ""
+          ref = ref.split(".")[0]
+          u = urllib.parse.urlparse(url)
+          pw = urllib.parse.unquote(u.password or "")
+          print(f"Khoảng trắng/xuống dòng thừa ở đầu/cuối: {'CÓ' if raw != url else 'không'}")
+          print(f"Kiểu: {u.scheme} | user: {u.username} | máy chủ: {u.hostname}:{u.port} | db: {u.path.lstrip('/')}")
+          print(f"Độ dài mật khẩu: {len(pw)} | ref project theo VITE_SUPABASE_URL: {ref or '(chưa đặt)'}")
+          errs = []
+          if "[YOUR-PASSWORD]" in url or "YOUR-PASSWORD" in pw:
+              errs.append("Chuỗi vẫn còn chữ [YOUR-PASSWORD], chưa thay mật khẩu thật.")
+          if not pw:
+              errs.append("Chuỗi không có mật khẩu.")
+          if u.port != 5432 or not (u.hostname or "").endswith("pooler.supabase.com"):
+              errs.append("Không phải chuỗi Session pooler (máy chủ *.pooler.supabase.com, cổng 5432).")
+          if ref and u.username != f"postgres.{ref}":
+              errs.append(f"User phải là postgres.{ref} (đúng project hmt-prod), đang là {u.username}.")
+          for e in errs:
+              print(f"::error::PROD_DB_URL: {e}")
+          sys.exit(1 if errs else 0)
+          PY
 
       - uses: supabase/setup-cli@45a513f8c64c0bc8e0e3dfe572b5c95be85f6359 # v3.0.1
         with:
@@ -84,6 +110,7 @@ jobs:
           PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
         run: |
           set -euo pipefail
+          PROD_DB_URL="$(printf '%s' "$PROD_DB_URL" | tr -d '[:space:]')"; [ -z "$PROD_DB_URL" ] || echo "::add-mask::$PROD_DB_URL"
           umask 077
           stamp="$(TZ=Asia/Ho_Chi_Minh date +%Y%m%d-%H%M)"
           name="hmt-prod-$stamp"
@@ -161,7 +188,14 @@ jobs:
       - name: Nhịp giữ project hoạt động
         env:
           PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
-        run: psql "$PROD_DB_URL" -v ON_ERROR_STOP=1 -At -c "select app.heartbeat();"
+        run: |
+          PROD_DB_URL="$(printf '%s' "$PROD_DB_URL" | tr -d '[:space:]')"; [ -z "$PROD_DB_URL" ] || echo "::add-mask::$PROD_DB_URL"
+          # DB chạy thật chưa có migration nào thì chưa có hàm heartbeat: bỏ qua, bản dump đã là hoạt động DB.
+          if [ "$(psql "$PROD_DB_URL" -X -At -c "select to_regprocedure('app.heartbeat()') is not null;")" = "t" ]; then
+            psql "$PROD_DB_URL" -X -v ON_ERROR_STOP=1 -At -c "select app.heartbeat();"
+          else
+            echo "::notice::Chưa có app.heartbeat() (DB chạy thật chưa áp migration); bỏ qua nhịp."
+          fi
 
       - name: Tóm tắt
         env:

@@ -188,6 +188,7 @@ jobs:
         env:
           PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
         run: |
+          PROD_DB_URL="$(printf '%s' "$PROD_DB_URL" | tr -d '[:space:]')"; [ -z "$PROD_DB_URL" ] || echo "::add-mask::$PROD_DB_URL"
           if [ -z "$PROD_DB_URL" ]; then
             echo "::error::Thiếu secret PROD_DB_URL."
             exit 1
