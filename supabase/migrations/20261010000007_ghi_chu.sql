@@ -62,6 +62,10 @@ begin
   end if;
 
   select table_name into v_table from app.note_target where entity_type = new.entity_type;
+  if v_table is null then
+    perform app.raise_error('HMT_GHI_CHU_LOAI_KHONG_CO',
+      format('Loại bản ghi "%s" chưa được đăng ký để gắn ghi chú.', new.entity_type));
+  end if;
   execute format('select exists (select from %s where id = $1)', v_table) into v_exists using new.entity_id;
   if not v_exists then
     perform app.raise_error('HMT_GHI_CHU_DOI_TUONG_KHONG_CO', 'Bản ghi cần gắn ghi chú không tồn tại.');
