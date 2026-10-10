@@ -36,12 +36,14 @@ Vào repo `hmt-deploy` > **Settings** > **Secrets and variables** > **Actions**.
 
 ### Variables (tab Variables > New repository variable)
 
-| Tên                             | Lấy ở đâu                                                                                                                                      |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_SUPABASE_URL`             | Supabase `hmt-prod` > **Project Settings** > **Data API** > Project URL (`https://….supabase.co`)                                              |
-| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase `hmt-prod` > **Project Settings** > **API Keys** > **Publishable key** (`sb_publishable_…`). **Không** dùng Secret key / service_role |
-| `VITE_TURNSTILE_SITE_KEY`       | Cloudflare (tài khoản chạy thật) > **Turnstile** > widget `hmt-prod` > **Site key** (công khai)                                                |
-| `AGE_RECIPIENT`                 | Khoá công khai age (`age1…`), xem mục Khoá mã hoá                                                                                              |
+| Tên                              | Lấy ở đâu                                                                                                                                       |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_SUPABASE_URL`              | Supabase `hmt-prod` > **Project Settings** > **Data API** > Project URL (`https://….supabase.co`)                                               |
+| `VITE_SUPABASE_PUBLISHABLE_KEY`  | Supabase `hmt-prod` > **Project Settings** > **API Keys** > **Publishable key** (`sb_publishable_…`). **Không** dùng Secret key / service_role  |
+| `VITE_TURNSTILE_SITE_KEY`        | Cloudflare (tài khoản chạy thật) > **Turnstile** > widget `hmt-prod` > **Site key** (công khai)                                                 |
+| `AGE_RECIPIENT`                  | Khoá công khai age (`age1…`), xem mục Khoá mã hoá                                                                                               |
+| `PROD_SUPABASE_TOKEN_EXPIRES`    | Ngày hết hạn của `PROD_SUPABASE_ACCESS_TOKEN`, dạng `2027-10-10` (Supabase hiện ngày này lúc tạo token). Báo cáo tuần nhắc khi còn dưới 30 ngày |
+| `STAGING_SUPABASE_TOKEN_EXPIRES` | Ngày hết hạn của `SUPABASE_ACCESS_TOKEN` bên `hmt-platform` (thử nghiệm), dạng `2027-10-10`. Chỉ là ngày, không phải khoá                       |
 
 ## Đưa một bản lên chạy thật
 
@@ -143,6 +145,14 @@ Báo cáo tuần sẽ cảnh báo khi token còn dưới 30 ngày.
 2. Mở token đang dùng > **Regenerate token** (hoặc tạo mới): Expiration 1 năm; Repository access: **Only select repositories** > `hmt-vanhanh/hmt-platform`; Permissions: **Contents: Read-only**, **Actions: Read-only** (Metadata tự thêm).
 3. Chép token, vào `hmt-deploy` > **Settings** > **Secrets and variables** > **Actions** > `PLATFORM_READ_TOKEN` > **Update** > dán > lưu. Đóng tab, không lưu token ở đâu khác.
 4. Chạy thử **Usage report** (Run workflow): mục PLATFORM_READ_TOKEN phải hiện ngày hết hạn mới.
+
+## Làm mới token Supabase (trước ngày hết hạn)
+
+Báo cáo tuần nhắc khi token còn dưới 30 ngày. Supabase không cho sửa hạn token cũ: tạo token mới rồi xoá token cũ.
+
+- **`PROD_SUPABASE_ACCESS_TOKEN`**: đăng nhập Supabase `truongcx.work` > **Account** > **Access Tokens** > tạo token mới như bảng Secrets ở trên > dán vào secret `PROD_SUPABASE_ACCESS_TOKEN` của repo này > sửa variable `PROD_SUPABASE_TOKEN_EXPIRES` thành ngày hết hạn mới > xoá token cũ trên Supabase.
+- **`SUPABASE_ACCESS_TOKEN` (hmt-platform)**: đăng nhập Supabase `hmt-vanhanh` > tạo token mới > dán vào secret `SUPABASE_ACCESS_TOKEN` của `hmt-platform` > sửa variable `STAGING_SUPABASE_TOKEN_EXPIRES` **của repo này** > xoá token cũ.
+- Chạy thử **Usage report**: mục Token Supabase phải hiện ngày mới.
 
 ## Ghi chú
 
