@@ -15,6 +15,6 @@ export interface CorsConfig {
 
 export function isOriginAllowed(origin: string, config: CorsConfig): boolean {
   if ([...LOCAL_ORIGINS, ...config.allowedOrigins].includes(origin)) return true;
-  // Như http.ts hiện tại (chưa sửa L4): luôn nhận trang xem trước.
-  return STAGING_PREVIEW.test(origin);
+  // Luật: trang xem trước của thử nghiệm chỉ được gọi Edge Function thử nghiệm, không gọi bản chạy thật.
+  return config.allowStagingPreviews && STAGING_PREVIEW.test(origin);
 }

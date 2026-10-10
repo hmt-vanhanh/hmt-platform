@@ -51,7 +51,7 @@ Người nhiều vai trò lấy phạm vi rộng nhất trong các vai trò có 
     đảo khoản, phiếu chi); ADMIN, Trưởng cơ sở không duyệt. Trưởng cơ sở chỉ Xem phân hệ Kế toán; vẫn duyệt đơn hàng.
   - Phiếu tái tục (`UPSALE`) không có bước Duyệt; Trưởng cơ sở chỉ Xem, Giao việc. Đơn hàng sinh từ tái tục duyệt như
     đơn thường (`SALES_ORDER`).
-- Số dòng mặc định: ADMIN 130 (trừ Duyệt tiền, Duyệt tái tục), BRANCH_MANAGER 107, CSKH 44, SALES 37, ACCOUNTANT 15,
+- Số dòng mặc định: ADMIN 132 (trừ Duyệt tiền, Duyệt tái tục; có Xem, Xuất Tài khoản), BRANCH_MANAGER 108, CSKH 44, SALES 37, ACCOUNTANT 15,
   TEACHER 14, TA 14, STUDENT 3.
 
 ## Kế toán vắng: gán tạm vai trò ACCOUNTANT
@@ -74,7 +74,8 @@ còn ADMIN khác thì bị chặn.
 - Luôn còn ít nhất một ADMIN hoạt động (vai trò ADMIN bật, tài khoản không khoá): trigger chặn khoá hay bỏ vai trò
   ADMIN cuối cùng ở mọi đường sửa (`HMT_ADMIN_CUOI_CUNG`).
 - Danh mục, Cài đặt, công tắc: người đã đăng nhập (đủ điều kiện) đọc; ghi chỉ qua hàm, cần `ADMIN/SUA`.
-- Nhật ký thao tác, nhật ký đăng nhập, nhật ký xuất file: chỉ ADMIN đọc; không ai sửa, xoá.
+- Nhật ký thao tác: chỉ ADMIN đọc. Tài khoản, vai trò, nhật ký đăng nhập: theo quyền `ACCOUNT · Xem` (ADMIN toàn hệ
+  thống, Trưởng cơ sở cơ sở mình). Nhật ký xuất file: ADMIN và người có quyền xem Báo cáo. Không ai sửa, xoá nhật ký.
 - Xoá cứng: chỉ ADMIN qua `app.admin_hard_delete` (bản ghi nhập nhầm), bắt buộc lý do, nhật ký chép cả dòng + lý do.
 
 | Hàm | Làm gì | Ai gọi |
@@ -91,6 +92,7 @@ còn ADMIN khác thì bị chặn.
 | `app.login_precheck`, `app.login_record` | Kiểm khoá, ghi lần đăng nhập | Edge Function `login` |
 | `app.revoke_user_sessions(người)` | Thu hồi mọi phiên (token cũ chết, xoá phiên Auth) | Hàm quản trị tài khoản |
 | `app.active_admin_count()` | Số ADMIN còn hoạt động | Trigger giữ ADMIN cuối cùng |
+| `app.remember_temp_password(người)` | Ghi mã băm mật khẩu tạm vào bảng riêng | Hàm quản trị tài khoản |
 
 ## Quản trị tài khoản
 Edge Function `admin-users` (khoá secret chỉ nằm trong Supabase secrets), gọi bằng token của Admin; mỗi việc gọi hàm DB
@@ -117,3 +119,41 @@ biến `SEED_PASSWORD`, không ghi trong repo. Script từ chối chạy nếu D
   Đề xuất: giáo viên thấy tên, mã HS, lớp, khối, trường học, ghi chú học tập; **không thấy số điện thoại, địa chỉ,
   email của phụ huynh** (liên lạc phụ huynh qua CSKH). Cách làm: giáo viên đọc qua view hoặc hàm chỉ có các trường được
   phép, không đọc thẳng bảng. Anh chốt khi làm GĐ3.
+
+## Soát bảo mật (10/10/2026)
+Soát lần 1 trên PR #7. Mỗi lỗi có bài tái hiện trong `supabase/tests/database/008_soat_bao_mat.test.sql`,
+`supabase/functions/_shared/cors-rules.test.ts`, `scripts/check-isolation.test.ts` (trước khi sửa đỏ, sau khi sửa xanh).
+Sửa ở migration `20261010000014_sua_loi_soat_bao_mat.sql`.
+
+| Mã | Lỗi | Cách sửa |
+|---|---|---|
+| C1 | Mã băm mật khẩu tạm đọc được qua API (Trưởng cơ sở đọc của nhân viên cùng cơ sở), nằm trong nhật ký thao tác | Bảng riêng `app.user_temp_password`, không ai đọc qua API, không ghi nhật ký; ghi qua `app.remember_temp_password` |
+| C2 | Gọi thẳng Supabase Auth thì lách khoá tạm | Hook từ chối cấp token khi đang khoá tạm; bật Turnstile, giới hạn theo IP (`docs/van-hanh/chong-do-mat-khau.md`) |
+| T1 | ADMIN, Kế toán chưa xác thực hai bước đọc, ghi được ghi chú mọi cơ sở | `can_see_note_target` đòi đủ hai bước như `has_permission` |
+| T2 | Tài khoản bị khoá huỷ được ghi chú của mình bằng token cũ | `cancel_note` đòi tài khoản còn dùng được |
+| T3 | Hàm mới trong `app` mặc định ai cũng chạy được, kể cả khách | Thu quyền mặc định ở mức toàn cục; hàm nào cần thì `GRANT` rõ |
+| T4 | Khi đang khoá tạm, mỗi lời gọi ghi một dòng nhật ký (không qua Turnstile) → làm đầy DB | Mỗi tên đăng nhập chỉ ghi một dòng `KHOA_TAM` mỗi đợt khoá |
+| L1 | Quyền xem tài khoản, nhật ký đăng nhập viết cứng vai trò Trưởng cơ sở | Phân hệ mới `ACCOUNT` trong ma trận; policy đọc qua `can_see_branch('ACCOUNT', 'XEM', …)` |
+| L4 | Bản chạy thật nhận gọi từ trang xem trước của thử nghiệm | Chỉ bật khi `HMT_ALLOW_STAGING_PREVIEWS=true` (CI đặt cho thử nghiệm) |
+| L5 | Bài kiểm cách ly chưa thử token Cloudflare; token hết hạn hay mã project gõ sai vẫn xanh | `scripts/check-isolation.sh`: mỗi khoá thử hai chiều, kiểm mã project có thật |
+
+**Khoá tạm là lớp bảo vệ thứ hai.** Khoá công khai (publishable) cho phép gọi thẳng Supabase Auth, không qua Edge
+Function `login`, nên lần sai ở đường đó không được đếm, không vào `app.login_event` (gói Free không có hook kiểm mật
+khẩu). Lớp chính: **Turnstile** (mỗi lần thử cần một mã chống máy), **giới hạn đăng nhập theo IP** của Supabase Auth, và
+**xác thực hai bước** cho ADMIN, Kế toán. Hook chặn cấp token khi đang khoá tạm, nên đoán đúng mật khẩu trong lúc khoá
+cũng không vào được.
+
+**Chấp nhận (L3):** `get_setting*`, `feature_enabled` là `security definer`, nên tài khoản bị khoá còn token cũ vẫn đọc
+được tham số Cài đặt và công tắc. Lý do chấp nhận: đây là tham số vận hành (số ngày, phần trăm, bật/tắt), không có dữ liệu
+cá nhân hay tiền của ai; token cũ hết hạn sau tối đa một giờ và không làm mới được; hàm nghiệp vụ dùng các tham số này sẽ
+tự kiểm quyền người gọi.
+
+**Còn phải làm:**
+- T5 (ngay sau khi gộp, trên thử nghiệm, trước khi Deploy production): xác định header IP thật trên Supabase
+  (`cf-connecting-ip` có hay không); nếu không có thì lấy IP do hạ tầng thêm vào, không lấy phần tử đầu `x-forwarded-for`.
+
+## Việc phải làm trước giai đoạn 4 (học sinh, phụ huynh dùng thật)
+- **L2.** Hiện mọi người đã đăng nhập (kể cả học sinh, giáo viên) đọc được toàn bộ ma trận quyền, Cài đặt (trần chiết
+  khấu, phí hoàn…), phòng mọi cơ sở, ghi chú phòng và cơ sở của cơ sở mình. Trước GĐ4: học sinh, phụ huynh chỉ đọc danh
+  mục cần cho cổng Học tập; không đọc ma trận quyền, Cài đặt nội bộ, ghi chú; giáo viên không đọc ghi chú cơ sở trừ khi
+  được cấp. Làm bằng policy theo ma trận (như L1), có bài kiểm thử từng vai trò.

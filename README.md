@@ -97,6 +97,14 @@ Settings > Secrets and variables > Actions. Tất cả là của **môi trườn
 
 `STAGING_READY` khác `true` (hoặc chưa đặt): gộp `main` chỉ hiện cảnh báo, không triển khai, không báo lỗi. Đặt `true` rồi mà thiếu secret thì workflow báo lỗi rõ ràng. Thiếu secret Cloudflare hoặc variable thì bản xem trước của PR tự bỏ qua (CI vẫn xanh).
 
+### Chống dò mật khẩu
+
+Turnstile, giới hạn đăng nhập theo IP của Supabase Auth: bật cho cả hai project theo `docs/van-hanh/chong-do-mat-khau.md`.
+
+| Loại     | Tên                          | Lấy ở đâu                                                                                                                                                   |
+| -------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Variable | `PROD_CLOUDFLARE_ACCOUNT_ID` | Mã tài khoản Cloudflare chạy thật (công khai), để CI kiểm token Cloudflare thử nghiệm **không** đọc được tài khoản chạy thật (`scripts/check-isolation.sh`) |
+
 ### Cloudflare Pages và đường dẫn
 
 Ứng dụng là SPA. Cloudflare Pages tự trả `index.html` cho mọi đường dẫn không có file khi bản build **không có `404.html`**, nên `/crm`, `/gv/...` mở thẳng được. Đừng thêm `404.html` vào `public/`; trang 404 do React Router hiển thị.

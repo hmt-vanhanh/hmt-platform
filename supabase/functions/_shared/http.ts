@@ -1,16 +1,11 @@
 // Trả lời HTTP dùng chung cho Edge Function: CORS theo danh sách nguồn được phép, JSON tiếng Việt.
-
-const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://127.0.0.1:5173', 'http://localhost:4173', 'http://127.0.0.1:4173'];
-
-function allowedOrigins(): string[] {
-  const fromEnv = (Deno.env.get('HMT_ALLOWED_ORIGINS') ?? '').split(',').map((s) => s.trim()).filter(Boolean);
-  return [...DEFAULT_ORIGINS, ...fromEnv];
-}
+import { isOriginAllowed } from './cors-rules.ts';
 
 function originAllowed(origin: string): boolean {
-  if (allowedOrigins().includes(origin)) return true;
-  // Bản xem trước của từng PR trên Cloudflare Pages thử nghiệm.
-  return /^https:\/\/[a-z0-9-]+\.hmt-staging\.pages\.dev$/.test(origin);
+  return isOriginAllowed(origin, {
+    allowedOrigins: (Deno.env.get('HMT_ALLOWED_ORIGINS') ?? '').split(',').map((s) => s.trim()).filter(Boolean),
+    allowStagingPreviews: Deno.env.get('HMT_ALLOW_STAGING_PREVIEWS') === 'true',
+  });
 }
 
 export function corsHeaders(req: Request): Record<string, string> {

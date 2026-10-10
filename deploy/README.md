@@ -54,6 +54,11 @@ Vào repo `hmt-deploy` > **Settings** > **Secrets and variables** > **Actions**.
 
 Bước kiểm tra sẽ dừng và báo lỗi tiếng Việt nếu: tag không tồn tại, commit không nằm trên `main`, hoặc commit chưa từng lên thử nghiệm thành công. Migration lỗi thì giao diện không được đưa lên.
 
+## Chống dò mật khẩu (làm một lần, trước khi cho người dùng đăng nhập)
+
+Bật Turnstile và giới hạn đăng nhập theo IP trong Supabase Auth của `hmt-prod`, đặt `HMT_ALLOWED_ORIGINS` cho Edge Function:
+làm theo `docs/van-hanh/chong-do-mat-khau.md` trong repo `hmt-platform` (phần Chạy thật). Khoá tạm của HMT chỉ là lớp thứ hai.
+
 ## Tài khoản Admin đầu tiên (làm một lần)
 
 1. Supabase (tài khoản `truongcx.work`) > `hmt-prod` > **Authentication** > **Users** > **Add user** > **Create new user**: gõ email, mật khẩu (trình quản lý mật khẩu tạo), tick **Auto Confirm User**.
