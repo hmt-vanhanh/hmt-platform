@@ -234,11 +234,34 @@ select pg_temp.claims((select id from u where key = 'bm5'), 'aal1');
 select ok(not app.has_permission('RECEIPT', 'DUYET'), 'Trưởng cơ sở: KHÔNG duyệt phiếu thu (chỉ Kế toán)');
 select ok(not app.has_permission('ACCOUNTING', 'DUYET'), 'Trưởng cơ sở: KHÔNG duyệt khoản tiền vào, hoàn tiền, phiếu chi');
 select ok(app.has_permission('SALES_ORDER', 'DUYET'), 'Trưởng cơ sở: vẫn duyệt đơn hàng (R-TIEN-01)');
+select ok(app.has_permission('ACCOUNTING', 'XEM'), 'Trưởng cơ sở: xem phân hệ Kế toán được');
+select ok(not app.has_permission('ACCOUNTING', 'TAO') and not app.has_permission('ACCOUNTING', 'SUA')
+          and not app.has_permission('ACCOUNTING', 'HUY'), 'Trưởng cơ sở: KHÔNG tạo, sửa, huỷ ở phân hệ Kế toán');
+select ok(app.has_permission('UPSALE', 'XEM') and app.has_permission('UPSALE', 'GIAO_VIEC'),
+          'Trưởng cơ sở: xem, giao việc phiếu tái tục');
+select ok(not app.has_permission('UPSALE', 'DUYET'), 'Trưởng cơ sở: phiếu tái tục không có bước Duyệt');
 reset role;
 select set_config('request.jwt.claims', '', true);
 select is((select array_agg(distinct role_code order by role_code) from app.permission
             where module_code in ('RECEIPT', 'ACCOUNTING') and action_code = 'DUYET' and is_active),
-          '{ACCOUNTANT,ADMIN}'::text[], 'Duyệt phiếu thu, kế toán: chỉ Kế toán (và ADMIN)');
+          '{ACCOUNTANT}'::text[], 'Duyệt phiếu thu, kế toán: chỉ Kế toán (ADMIN cũng không)');
+select is((select count(*)::int from app.permission where module_code = 'UPSALE' and action_code = 'DUYET' and is_active), 0,
+          'Phiếu tái tục: không vai trò nào có quyền Duyệt');
+
+-- Kế toán vắng: Admin tạm gán vai trò ACCOUNTANT cho người làm thay (ở đây: chính Admin).
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select ok(not app.has_permission('RECEIPT', 'DUYET'), 'ADMIN: không duyệt phiếu thu');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{ADMIN,ACCOUNTANT}')$$), null,
+          'Kế toán vắng: Admin tạm gán vai trò ACCOUNTANT được');
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select ok(app.has_permission('RECEIPT', 'DUYET'), 'Người được gán tạm ACCOUNTANT: duyệt phiếu thu được');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select ok(exists (select from app.audit_log l join app.audited_table t on t.id = l.table_id
+                   where t.table_name = 'app.user_role' and l.action = 'I'
+                     and l.actor = (select id from u where key = 'admin')),
+          'Gán tạm vai trò ACCOUNTANT có ghi nhật ký');
 
 -- ================= Bỏ vai trò, đổi cơ sở, khoá: thu hồi mọi phiên =================
 insert into auth.sessions (id, user_id) select gen_random_uuid(), id from u where key in ('kiem', 'sales5', 'bm1');
@@ -309,6 +332,11 @@ set local role authenticated;
 select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
 select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{BRANCH_MANAGER}')$$),
           'HMT_ADMIN_CUOI_CUNG', 'Không bỏ được vai trò ADMIN của quản trị viên cuối cùng');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{ACCOUNTANT}')$$),
+          'HMT_ADMIN_CUOI_CUNG', 'ADMIN cuối cùng kiêm ACCOUNTANT: bỏ ADMIN giữ ACCOUNTANT vẫn bị chặn');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{ADMIN}')$$), null,
+          'ADMIN cuối cùng kiêm ACCOUNTANT: bỏ vai trò ACCOUNTANT tạm được (vẫn còn ADMIN)');
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
 reset role;
 select is(pg_temp.err($$update app.user_account set is_locked = true, lock_reason = 'thử'
                         where id = (select id from u where key = 'admin')$$),

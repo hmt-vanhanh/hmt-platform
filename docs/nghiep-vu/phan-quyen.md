@@ -47,10 +47,22 @@ Người nhiều vai trò lấy phạm vi rộng nhất trong các vai trò có 
   - CSKH giữ quyền lead, cơ hội như cũ.
   - Giáo viên, trợ giảng: phạm vi Được phân công; chấm phiếu test được giao (SALES, BM giao việc).
   - Thêm TA (quyền như giáo viên), STUDENT (Học tập, chính mình).
-  - Tách quyền tiền (R-TIEN-01): Trưởng cơ sở **không** Duyệt phiếu thu (`RECEIPT`) và kế toán (`ACCOUNTING`: khoản
-    tiền vào, đảo khoản, phiếu chi); chỉ Kế toán duyệt. Trưởng cơ sở vẫn duyệt đơn hàng.
-- Số dòng mặc định: ADMIN 133, BRANCH_MANAGER 117 (trừ Quản trị, Học tập, Duyệt tiền), CSKH 44, SALES 37, ACCOUNTANT 15,
+  - Tách quyền tiền (R-TIEN-01): **chỉ Kế toán** Duyệt phiếu thu (`RECEIPT`) và kế toán (`ACCOUNTING`: khoản tiền vào,
+    đảo khoản, phiếu chi); ADMIN, Trưởng cơ sở không duyệt. Trưởng cơ sở chỉ Xem phân hệ Kế toán; vẫn duyệt đơn hàng.
+  - Phiếu tái tục (`UPSALE`) không có bước Duyệt; Trưởng cơ sở chỉ Xem, Giao việc. Đơn hàng sinh từ tái tục duyệt như
+    đơn thường (`SALES_ORDER`).
+- Số dòng mặc định: ADMIN 130 (trừ Duyệt tiền, Duyệt tái tục), BRANCH_MANAGER 107, CSKH 44, SALES 37, ACCOUNTANT 15,
   TEACHER 14, TA 14, STUDENT 3.
+
+## Kế toán vắng: gán tạm vai trò ACCOUNTANT
+ADMIN không có quyền duyệt tiền. Khi kế toán vắng:
+1. Admin vào quản trị tài khoản, thêm vai trò `ACCOUNTANT` cho người làm thay (giữ vai trò cũ của họ). Người đó phải
+   bật xác thực hai bước (ACCOUNTANT bắt buộc) rồi mới duyệt được.
+2. Kế toán về: Admin bỏ vai trò `ACCOUNTANT` của người làm thay; mọi phiên của người đó bị đăng xuất, quyền duyệt mất ngay.
+3. Cả hai lần gán, bỏ đều ghi nhật ký thao tác (`app.user_role`: ai, lúc nào); phiếu thu (làm ở giai đoạn sau) sẽ ghi người duyệt.
+
+Admin có thể tự gán `ACCOUNTANT` cho mình; luật "giữ ADMIN cuối cùng" vẫn áp: bỏ `ACCOUNTANT` được, bỏ `ADMIN` mà không
+còn ADMIN khác thì bị chặn.
 
 ## Token và RLS
 - Hook `app.custom_access_token_hook` ghi vào token: vai trò, cơ sở, cổng được vào, cổng chỉ xem, cần hai bước,
