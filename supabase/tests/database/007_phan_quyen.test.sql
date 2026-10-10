@@ -22,6 +22,8 @@ begin
                 'claims', jsonb_build_object('sub', p_user, 'role', 'authenticated', 'aal', p_aal)));
   perform set_config('request.jwt.claims', (v_result -> 'claims')::text, true);
 end $$;
+-- Hàm mới mặc định không cấp quyền chạy cho ai (migration 014): cấp cho hàm trợ giúp của bài kiểm thử.
+grant execute on all functions in schema pg_temp to public;
 
 -- ---------- Người dùng giả ----------
 create temp table u (key text primary key, id uuid not null default gen_random_uuid());
