@@ -90,8 +90,8 @@ select is(pg_temp.err($$select app.catalog_add_item('ACTIVITY_TYPE', 'API_THU', 
           'HMT_KHONG_CO_QUYEN', 'Qua API: chưa có quyền sửa danh mục (bước 3 mở theo ma trận quyền)');
 select is(pg_temp.err($$update app.catalog_item set name = 'x' where code = 'TOAN'$$),
           '42501', 'Qua API: không ghi thẳng vào bảng danh mục được');
-select ok((select count(*) from app.catalog_item where catalog_code = 'SUBJECT') > 0,
-          'Qua API: người đã đăng nhập đọc được danh mục');
+select is((select count(*)::int from app.catalog_item), 0,
+          'Qua API: đăng nhập nhưng chưa có tài khoản HMT thì không đọc được danh mục (bước 3)');
 reset role;
 select set_config('request.jwt.claims', '', true);
 
