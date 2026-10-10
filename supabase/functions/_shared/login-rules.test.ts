@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { checkPassword, clientIp, isInternalStudentEmail, normalizeLogin, toAuthEmail } from './login-rules.ts';
+import {
+  checkPassword,
+  clientIp,
+  decideLogin,
+  isInternalStudentEmail,
+  LOGIN_MESSAGES,
+  normalizeLogin,
+  toAuthEmail,
+} from './login-rules.ts';
 
 const policy = { minLength: 8, requireLetterDigit: true };
 
@@ -44,5 +52,42 @@ describe('IP thật của người dùng', () => {
   });
   it('không có gì: null', () => {
     expect(clientIp(h({}))).toBeNull();
+  });
+});
+
+describe('đăng nhập không được: không lộ tài khoản có tồn tại hay bị khoá', () => {
+  const wrong = { ok: false, status: 400, errorCode: 'invalid_credentials' };
+  const okAuth = { ok: true, status: 200, errorCode: '' };
+
+  it('sai mật khẩu và tài khoản không có: cùng câu "Tên đăng nhập hoặc mật khẩu không đúng"', () => {
+    // Tài khoản không có: precheck trả OK, Auth trả invalid_credentials (DB ghi KHONG_CO_TAI_KHOAN).
+    expect(decideLogin('OK', wrong)).toEqual({ outcome: 'SAI', record: 'SAI_MAT_KHAU' });
+    expect(LOGIN_MESSAGES.SAI.message).toBe('Tên đăng nhập hoặc mật khẩu không đúng.');
+  });
+  it('tài khoản bị khoá: cùng câu như sai mật khẩu, lý do thật chỉ ghi nhật ký', () => {
+    expect(decideLogin('TAI_KHOAN_KHOA', wrong)).toEqual({ outcome: 'SAI', record: 'TAI_KHOAN_KHOA' });
+  });
+  it('tài khoản bị khoá nhập đúng mật khẩu: vẫn không trả phiên', () => {
+    expect(decideLogin('TAI_KHOAN_KHOA', okAuth)).toEqual({ outcome: 'SAI', record: 'TAI_KHOAN_KHOA' });
+  });
+  it('bị khoá giữa chừng (hook từ chối, Auth cấm): cùng câu như sai mật khẩu', () => {
+    expect(decideLogin('OK', { ok: false, status: 403, errorCode: '' }).outcome).toBe('SAI');
+    expect(decideLogin('OK', { ok: false, status: 400, errorCode: 'user_banned' })).toEqual({ outcome: 'SAI', record: 'TAI_KHOAN_KHOA' });
+  });
+  it('khoá tạm: câu "Đăng nhập tạm thời bị chặn, thử lại sau", không gọi Auth', () => {
+    expect(decideLogin('KHOA_TAM', null)).toEqual({ outcome: 'KHOA_TAM', record: 'KHOA_TAM' });
+    expect(LOGIN_MESSAGES.KHOA_TAM.message).toBe('Đăng nhập tạm thời bị chặn, thử lại sau.');
+  });
+  it('các câu trả lời không nhắc tới tài khoản tồn tại hay bị khoá', () => {
+    for (const { message } of Object.values(LOGIN_MESSAGES)) {
+      expect(message).not.toMatch(/khoá|không tồn tại|không có tài khoản/i);
+    }
+  });
+  it('đúng mật khẩu, tài khoản dùng được: trả phiên', () => {
+    expect(decideLogin('OK', okAuth)).toEqual({ outcome: 'THANH_CONG', record: 'THANH_CONG' });
+  });
+  it('lỗi captcha, giới hạn tốc độ theo IP: không ghi là sai mật khẩu', () => {
+    expect(decideLogin('OK', { ok: false, status: 400, errorCode: 'captcha_failed' })).toEqual({ outcome: 'CAPTCHA', record: null });
+    expect(decideLogin('OK', { ok: false, status: 429, errorCode: 'over_request_rate_limit' })).toEqual({ outcome: 'QUA_NHIEU', record: null });
   });
 });

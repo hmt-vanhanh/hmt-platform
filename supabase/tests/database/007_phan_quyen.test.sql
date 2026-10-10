@@ -221,6 +221,116 @@ select ok(not exists (select from app.login_event where user_agent ilike '%passw
           'Sự kiện đăng nhập không chứa mật khẩu');
 select is(pg_temp.err($$delete from app.login_event$$), 'HMT_NHAT_KY_CHI_THEM', 'Sự kiện đăng nhập không xoá được');
 
+-- Tên không có tài khoản cũng bị khoá tạm như tên có (không lộ ai có tài khoản).
+select app.login_record('ma@test.hoamatoan.invalid', 'SAI_MAT_KHAU', null, null) from generate_series(1, 9);
+select is(app.login_precheck('ma@test.hoamatoan.invalid'), 'OK', 'Tên không có tài khoản, sai 9 lần: chưa khoá tạm');
+select app.login_record('ma@test.hoamatoan.invalid', 'SAI_MAT_KHAU', null, null);
+select is(app.login_precheck('ma@test.hoamatoan.invalid'), 'KHOA_TAM',
+          'Tên không có tài khoản, sai 10 lần: khoá tạm giống tài khoản có');
+
+-- ================= Tách quyền tiền (R-TIEN-01) =================
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'bm5'), 'aal1');
+select ok(not app.has_permission('RECEIPT', 'DUYET'), 'Trưởng cơ sở: KHÔNG duyệt phiếu thu (chỉ Kế toán)');
+select ok(not app.has_permission('ACCOUNTING', 'DUYET'), 'Trưởng cơ sở: KHÔNG duyệt khoản tiền vào, hoàn tiền, phiếu chi');
+select ok(app.has_permission('SALES_ORDER', 'DUYET'), 'Trưởng cơ sở: vẫn duyệt đơn hàng (R-TIEN-01)');
+reset role;
+select set_config('request.jwt.claims', '', true);
+select is((select array_agg(distinct role_code order by role_code) from app.permission
+            where module_code in ('RECEIPT', 'ACCOUNTING') and action_code = 'DUYET' and is_active),
+          '{ACCOUNTANT,ADMIN}'::text[], 'Duyệt phiếu thu, kế toán: chỉ Kế toán (và ADMIN)');
+
+-- ================= Bỏ vai trò, đổi cơ sở, khoá: thu hồi mọi phiên =================
+insert into auth.sessions (id, user_id) select gen_random_uuid(), id from u where key in ('kiem', 'sales5', 'bm1');
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'kiem'), 'aal1');
+select ok(app.has_permission('CLASS', 'DUYET'), 'BM kiêm SALES trước khi bị bỏ vai trò BM: duyệt lớp được');
+reset role;
+-- Admin bỏ vai trò BM của "kiem" (giữ SALES).
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'kiem'), '{SALES}')$$), null,
+          'Admin bỏ bớt vai trò được');
+reset role;
+-- Dùng lại token cũ của "kiem": mất tác dụng ngay.
+select set_config('request.jwt.claims',
+  (select jsonb_build_object('sub', id, 'role', 'authenticated', 'aal', 'aal1', 'hmt_roles', '["BRANCH_MANAGER","SALES"]'::jsonb,
+     'hmt_branch_id', (select id from app.branch where code = 'CS5'), 'hmt_session_version', 0)::text from u where key = 'kiem'), true);
+set local role authenticated;
+select ok(not app.has_permission('CLASS', 'DUYET'), 'Bỏ vai trò: token cũ mất quyền của vai trò bị bỏ ngay');
+select ok(not app.has_permission('LEAD', 'TAO'), 'Bỏ vai trò: token cũ mất tác dụng hẳn (phải đăng nhập lại)');
+select is((select count(*)::int from app.catalog_item), 0, 'Bỏ vai trò: token cũ không đọc được dữ liệu');
+reset role;
+select is((select count(*)::int from auth.sessions where user_id = (select id from u where key = 'kiem')), 0,
+          'Bỏ vai trò: mọi phiên của người đó bị đăng xuất');
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'kiem'), 'aal1');
+select ok(app.has_permission('LEAD', 'TAO') and not app.has_permission('CLASS', 'DUYET'),
+          'Bỏ vai trò: đăng nhập lại chỉ còn quyền của vai trò còn lại');
+reset role;
+
+-- Chỉ thêm vai trò: không đăng xuất.
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select app.admin_set_roles((select id from u where key = 'sales5'), '{SALES,CSKH}');
+reset role;
+select is((select count(*)::int from auth.sessions where user_id = (select id from u where key = 'sales5')), 1,
+          'Chỉ thêm vai trò: không đăng xuất phiên đang dùng');
+
+-- Đổi cơ sở: đăng xuất (cơ sở nằm trong token).
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select app.admin_set_branch((select id from u where key = 'bm1'), 'CS5');
+reset role;
+select is((select count(*)::int from auth.sessions where user_id = (select id from u where key = 'bm1')), 0,
+          'Đổi cơ sở: mọi phiên của người đó bị đăng xuất');
+
+-- Khoá qua hàm quản trị: đăng xuất.
+insert into auth.sessions (id, user_id) select gen_random_uuid(), id from u where key = 'sales5';
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select app.admin_set_locked((select id from u where key = 'sales5'), true, 'Nghỉ việc (thử)');
+reset role;
+select is((select count(*)::int from auth.sessions where user_id = (select id from u where key = 'sales5')), 0,
+          'Khoá tài khoản: mọi phiên bị đăng xuất');
+
+-- Người không phải Admin không gọi được hàm quản trị tài khoản.
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'bm5'), 'aal1');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'gv5'), '{ADMIN}')$$), 'HMT_KHONG_CO_QUYEN',
+          'Trưởng cơ sở: không đổi vai trò được');
+select is(pg_temp.err($$select app.revoke_user_sessions((select id from u where key = 'gv5'))$$), '42501',
+          'Người dùng không gọi thẳng được hàm thu hồi phiên');
+reset role;
+select set_config('request.jwt.claims', '', true);
+
+-- ================= ADMIN cuối cùng còn hoạt động =================
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{BRANCH_MANAGER}')$$),
+          'HMT_ADMIN_CUOI_CUNG', 'Không bỏ được vai trò ADMIN của quản trị viên cuối cùng');
+reset role;
+select is(pg_temp.err($$update app.user_account set is_locked = true, lock_reason = 'thử'
+                        where id = (select id from u where key = 'admin')$$),
+          'HMT_ADMIN_CUOI_CUNG', 'Không khoá được quản trị viên cuối cùng (kể cả sửa thẳng bảng)');
+-- Thêm ADMIN thứ hai: lúc đó bỏ vai trò ADMIN của người đầu được.
+insert into app.user_role (user_id, role_code) select id, 'ADMIN' from u where key = 'acc';
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select is(pg_temp.err($$select app.admin_set_locked((select id from u where key = 'acc'), true, 'thử')$$), null,
+          'Còn hai ADMIN: khoá một người được');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{BRANCH_MANAGER}')$$),
+          'HMT_ADMIN_CUOI_CUNG', 'ADMIN còn lại bị khoá thì không tính: vẫn chặn bỏ vai trò ADMIN cuối cùng');
+reset role;
+update app.user_account set is_locked = false where id = (select id from u where key = 'acc');
+set local role authenticated;
+select pg_temp.claims((select id from u where key = 'admin'), 'aal2');
+select is(pg_temp.err($$select app.admin_set_roles((select id from u where key = 'admin'), '{BRANCH_MANAGER}')$$), null,
+          'Còn ADMIN khác hoạt động: bỏ vai trò ADMIN được');
+reset role;
+select is(app.active_admin_count(), 1, 'Sau cùng còn đúng một ADMIN hoạt động');
+select set_config('request.jwt.claims', '', true);
+
 -- ================= Khách chưa đăng nhập =================
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);

@@ -46,13 +46,18 @@ test('giáo viên không thấy cổng CRM trên menu', async ({ page }) => {
 
 test('sai mật khẩu: báo lỗi, không vào được', async ({ page }) => {
   await login(page, `cskh.cs5@${DOMAIN}`, 'saiMatKhau123');
-  await expect(page.getByRole('alert')).toHaveText('Sai tên đăng nhập hoặc mật khẩu.');
+  await expect(page.getByRole('alert')).toHaveText('Tên đăng nhập hoặc mật khẩu không đúng.');
   await expect(page).toHaveURL(/\/dang-nhap/);
 });
 
-test('tài khoản bị khoá không đăng nhập được', async ({ page }) => {
+test('tài khoản bị khoá không đăng nhập được, báo giống sai mật khẩu', async ({ page }) => {
   await login(page, `khoa.cs5@${DOMAIN}`);
-  await expect(page.getByRole('alert')).toHaveText('Tài khoản đã bị khoá. Liên hệ quản trị viên.');
+  await expect(page.getByRole('alert')).toHaveText('Tên đăng nhập hoặc mật khẩu không đúng.');
+});
+
+test('tài khoản không có: báo giống sai mật khẩu (không lộ ai có tài khoản)', async ({ page }) => {
+  await login(page, `khongco@${DOMAIN}`);
+  await expect(page.getByRole('alert')).toHaveText('Tên đăng nhập hoặc mật khẩu không đúng.');
 });
 
 test('học sinh đăng nhập bằng mã HS, bị yêu cầu đổi mật khẩu lần đầu', async ({ page }) => {

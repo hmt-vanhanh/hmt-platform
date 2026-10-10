@@ -6,6 +6,8 @@
 -- - Giáo viên, trợ giảng: phạm vi Được phân công; chỉ thấy, chấm phiếu test được giao (SALES, BM giao).
 -- - Thêm TA (= giáo viên, R-GV-09), STUDENT (học tập, chính mình); PARENT chưa cấp quyền (GĐ4).
 -- - Phân hệ Quản trị chỉ ADMIN.
+-- - Tách quyền tiền (R-TIEN-01): Trưởng cơ sở không Duyệt phiếu thu (RECEIPT) và kế toán
+--   (ACCOUNTING: khoản tiền vào, đảo khoản, phiếu chi); chỉ ACCOUNTANT duyệt.
 
 select set_config('hmt.migration', 'on', false);
 
@@ -16,11 +18,13 @@ select 'ADMIN', m.code, a.code, 'TOAN_HE_THONG'
  where m.catalog_code = 'PERM_MODULE' and a.catalog_code = 'PERM_ACTION';
 
 -- BRANCH_MANAGER: mọi việc trong cơ sở (cả Xuất file, Duyệt), trừ Quản trị và Học tập.
+-- Luật R-TIEN-01: không Duyệt phiếu thu, kế toán (tách quyền tiền, chỉ Kế toán duyệt).
 insert into app.permission (role_code, module_code, action_code, scope_code)
 select 'BRANCH_MANAGER', m.code, a.code, 'CO_SO'
   from app.catalog_item m cross join app.catalog_item a
  where m.catalog_code = 'PERM_MODULE' and a.catalog_code = 'PERM_ACTION'
-   and m.code not in ('ADMIN', 'LEARNING');
+   and m.code not in ('ADMIN', 'LEARNING')
+   and not (m.code in ('RECEIPT', 'ACCOUNTING') and a.code = 'DUYET');
 
 -- Các vai trò còn lại: liệt kê từng dòng.
 insert into app.permission (role_code, module_code, action_code, scope_code)

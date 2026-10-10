@@ -12,6 +12,11 @@ Kiểm thử: `supabase/tests/database/007_phan_quyen.test.sql` (pgTAP), `supaba
   2. Gọi Supabase Auth (kèm mã Turnstile chống máy, IP thật của người dùng).
   3. `app.login_record(...)`: ghi `app.login_event` (thành công/sai mật khẩu/bị khoá, IP, trình duyệt);
      sai liên tiếp `login_lock_after_failures` lần thì khoá tạm `login_lock_minutes` phút.
+- Không lộ tài khoản: sai tên, sai mật khẩu, tài khoản không có, tài khoản bị khoá đều trả cùng câu
+  "Tên đăng nhập hoặc mật khẩu không đúng."; khoá tạm trả "Đăng nhập tạm thời bị chặn, thử lại sau.".
+  Tên không có tài khoản cũng bị khoá tạm theo cùng luật (đếm trong `app.login_event`). Tài khoản bị khoá vẫn gọi
+  Supabase Auth để thời gian trả lời giống sai mật khẩu, nhưng không bao giờ trả phiên. Lý do thật chỉ ở `app.login_event`.
+  Luật nằm ở `decideLogin` (`supabase/functions/_shared/login-rules.ts`).
 - Lần đầu đăng nhập bằng mật khẩu tạm (Admin cấp): bắt đổi mật khẩu (`/doi-mat-khau`), rồi
   `app.complete_first_password_change()` (chỉ nhận khi mật khẩu đã thật sự khác mật khẩu tạm).
 - ADMIN, ACCOUNTANT bắt buộc xác thực hai bước (TOTP, `/xac-thuc-hai-buoc`); chưa xác thực thì RLS không cho đọc gì.
@@ -42,13 +47,20 @@ Người nhiều vai trò lấy phạm vi rộng nhất trong các vai trò có 
   - CSKH giữ quyền lead, cơ hội như cũ.
   - Giáo viên, trợ giảng: phạm vi Được phân công; chấm phiếu test được giao (SALES, BM giao việc).
   - Thêm TA (quyền như giáo viên), STUDENT (Học tập, chính mình).
-- Số dòng mặc định: ADMIN 133, BRANCH_MANAGER 119 (trừ Quản trị, Học tập), CSKH 44, SALES 37, ACCOUNTANT 15,
+  - Tách quyền tiền (R-TIEN-01): Trưởng cơ sở **không** Duyệt phiếu thu (`RECEIPT`) và kế toán (`ACCOUNTING`: khoản
+    tiền vào, đảo khoản, phiếu chi); chỉ Kế toán duyệt. Trưởng cơ sở vẫn duyệt đơn hàng.
+- Số dòng mặc định: ADMIN 133, BRANCH_MANAGER 117 (trừ Quản trị, Học tập, Duyệt tiền), CSKH 44, SALES 37, ACCOUNTANT 15,
   TEACHER 14, TA 14, STUDENT 3.
 
 ## Token và RLS
 - Hook `app.custom_access_token_hook` ghi vào token: vai trò, cơ sở, cổng được vào, cổng chỉ xem, cần hai bước,
   phải đổi mật khẩu. Tài khoản bị khoá: hook từ chối cấp token.
 - RLS không tin token cho trạng thái khoá: mỗi lần đọc kiểm `app.user_account` → khoá xong token cũ mất tác dụng ngay.
+- Thu hồi phiên: token ghi `hmt_session_version`; RLS so với `app.user_account.session_version`. Khoá, bỏ bớt vai trò,
+  đổi cơ sở → `app.revoke_user_sessions` tăng số này (mọi token cũ chết ngay) và xoá phiên ở Supabase Auth
+  (không làm mới được, phải đăng nhập lại, lúc đó token mang vai trò, cơ sở mới). Chỉ thêm vai trò thì không đăng xuất.
+- Luôn còn ít nhất một ADMIN hoạt động (vai trò ADMIN bật, tài khoản không khoá): trigger chặn khoá hay bỏ vai trò
+  ADMIN cuối cùng ở mọi đường sửa (`HMT_ADMIN_CUOI_CUNG`).
 - Danh mục, Cài đặt, công tắc: người đã đăng nhập (đủ điều kiện) đọc; ghi chỉ qua hàm, cần `ADMIN/SUA`.
 - Nhật ký thao tác, nhật ký đăng nhập, nhật ký xuất file: chỉ ADMIN đọc; không ai sửa, xoá.
 - Xoá cứng: chỉ ADMIN qua `app.admin_hard_delete` (bản ghi nhập nhầm), bắt buộc lý do, nhật ký chép cả dòng + lý do.
@@ -65,6 +77,8 @@ Người nhiều vai trò lấy phạm vi rộng nhất trong các vai trò có 
 | `app.log_export(phân hệ, bộ lọc, số dòng)` | Ghi nhật ký xuất file | Giao diện trước khi xuất |
 | `app.admin_hard_delete(bảng, id, lý do)` | Xoá cứng bản ghi nhập nhầm | Admin |
 | `app.login_precheck`, `app.login_record` | Kiểm khoá, ghi lần đăng nhập | Edge Function `login` |
+| `app.revoke_user_sessions(người)` | Thu hồi mọi phiên (token cũ chết, xoá phiên Auth) | Hàm quản trị tài khoản |
+| `app.active_admin_count()` | Số ADMIN còn hoạt động | Trigger giữ ADMIN cuối cùng |
 
 ## Quản trị tài khoản
 Edge Function `admin-users` (khoá secret chỉ nằm trong Supabase secrets), gọi bằng token của Admin; mỗi việc gọi hàm DB
@@ -73,9 +87,9 @@ kiểm quyền `app.assert_account_admin()`:
 | Việc | Hàm DB | Ghi chú |
 |---|---|---|
 | Tạo tài khoản | `app.admin_create_account` | Cấp mã NV/GV/TG mới hoặc giữ mã cũ; học sinh bắt buộc mã HS; bắt đổi mật khẩu lần đầu |
-| Đổi vai trò | `app.admin_set_roles` | Ít nhất một vai trò; áp từ lần cấp token sau |
-| Đổi cơ sở | `app.admin_set_branch` | |
-| Khoá / mở khoá | `app.admin_set_locked` | Bắt buộc lý do; không tự khoá mình; Supabase Auth cấm đăng nhập |
+| Đổi vai trò | `app.admin_set_roles` | Ít nhất một vai trò; bỏ bớt vai trò thì đăng xuất mọi phiên; không bỏ ADMIN cuối cùng |
+| Đổi cơ sở | `app.admin_set_branch` | Đăng xuất mọi phiên |
+| Khoá / mở khoá | `app.admin_set_locked` | Bắt buộc lý do; không tự khoá mình; không khoá ADMIN cuối cùng; đăng xuất mọi phiên; Supabase Auth cấm đăng nhập |
 | Đặt lại mật khẩu | `app.admin_mark_password_reset` | Bắt đổi lần đầu |
 
 Admin đầu tiên của bản chạy thật: anh Trường tạo bằng workflow `bootstrap-admin` ở `hmt-deploy` (xem `deploy/README.md`).
@@ -84,3 +98,10 @@ Admin đầu tiên của bản chạy thật: anh Trường tạo bằng workflo
 `npm run db:seed-users` (`scripts/seed-users.ts`): 13 tài khoản `@thu.hoamatoan.invalid` ở CS1 và CS5, mỗi vai trò ít nhất
 một, thêm `kiem.cs5` (BM + SALES), `khoa.cs5` (bị khoá), học sinh `HS900001` (phải đổi mật khẩu). Mật khẩu chung lấy từ
 biến `SEED_PASSWORD`, không ghi trong repo. Script từ chối chạy nếu DB không có dữ liệu giả (chặn chạy nhầm trên bản chạy thật).
+
+## Cần chốt ở giai đoạn 3
+- **Giáo viên, trợ giảng xem được trường nào của học sinh, phụ huynh.** Ma trận hiện chỉ cho Xem `STUDENT` trong phạm vi
+  Được phân công (học sinh lớp mình), chưa chia theo trường; GĐ0 chưa có bảng học sinh, phụ huynh.
+  Đề xuất: giáo viên thấy tên, mã HS, lớp, khối, trường học, ghi chú học tập; **không thấy số điện thoại, địa chỉ,
+  email của phụ huynh** (liên lạc phụ huynh qua CSKH). Cách làm: giáo viên đọc qua view hoặc hàm chỉ có các trường được
+  phép, không đọc thẳng bảng. Anh chốt khi làm GĐ3.
