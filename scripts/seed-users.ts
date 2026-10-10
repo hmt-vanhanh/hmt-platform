@@ -129,10 +129,7 @@ async function main() {
     );
     // Học sinh: chụp mã băm mật khẩu tạm để buộc đổi mật khẩu lần đầu.
     if (user.student) {
-      await db.query(
-        'update app.user_account set temp_password_hash = (select encrypted_password from auth.users where id = $1) where id = $1',
-        [id],
-      );
+      await db.query('select app.remember_temp_password($1)', [id]);
     }
     await db.query(
       'update app.user_role set is_active = (role_code = any ($2)) where user_id = $1',
