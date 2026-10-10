@@ -396,7 +396,20 @@ begin
     'hmt_roles', v_roles,
     'hmt_branch_id', v_account.branch_id,
     'hmt_branch_code', (select code from app.branch where id = v_account.branch_id),
-    'hmt_must_change_password', v_account.must_change_password);
+    'hmt_must_change_password', v_account.must_change_password,
+    'hmt_name', v_account.display_name,
+    -- Cổng dùng đầy đủ: vai trò nào đó cấp cổng mà không ghi là chỉ xem. Cổng chỉ xem: còn lại.
+    'hmt_portals', (select coalesce(jsonb_agg(distinct p), '[]'::jsonb)
+                      from app.user_role ur join app.role r on r.code = ur.role_code, unnest(r.portals) as p
+                     where ur.user_id = v_user_id and ur.is_active and not (p = any (r.view_only_portals))),
+    'hmt_view_only_portals', (select coalesce(jsonb_agg(distinct p), '[]'::jsonb)
+                      from app.user_role ur join app.role r on r.code = ur.role_code, unnest(r.view_only_portals) as p
+                     where ur.user_id = v_user_id and ur.is_active
+                       and not exists (select from app.user_role ur2 join app.role r2 on r2.code = ur2.role_code
+                                        where ur2.user_id = v_user_id and ur2.is_active
+                                          and p = any (r2.portals) and not (p = any (r2.view_only_portals)))),
+    'hmt_require_mfa', exists (select from app.user_role ur join app.role r on r.code = ur.role_code
+                                where ur.user_id = v_user_id and ur.is_active and r.require_mfa));
   return jsonb_build_object('claims', v_claims);
 end;
 $$;
