@@ -232,8 +232,8 @@ language plpgsql
 set search_path = ''
 as $$
 begin
-  if new.role_code is distinct from old.role_code or new.module_code is distinct from old.module_code
-     or new.action_code is distinct from old.action_code then
+  if TG_OP = 'UPDATE' and (new.role_code is distinct from old.role_code or new.module_code is distinct from old.module_code
+     or new.action_code is distinct from old.action_code) then
     perform app.raise_error('HMT_MA_KHONG_DOI_DUOC', 'Không đổi vai trò, phân hệ, hành động của một dòng quyền; chỉ đổi phạm vi hoặc bật/tắt.');
   end if;
   -- Luật: phân hệ Quản trị chỉ cấp cho ADMIN.
