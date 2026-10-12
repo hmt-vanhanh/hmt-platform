@@ -262,6 +262,34 @@ begin
 end;
 $$;
 
+-- Ghi chú của một bản ghi kèm tên người viết và tên người được nhắc (CHUNG-22).
+-- Ai gọi: người thấy được bản ghi. Đầu vào: loại bản ghi, id. Kết quả: ghi chú chưa huỷ, mới nhất trước.
+-- Cần hàm riêng vì người đọc ghi chú có thể không có quyền xem bảng tài khoản để lấy tên người viết;
+-- hàm chỉ trả tên hiển thị, không trả email hay mã.
+create or replace function app.record_notes(p_entity_type text, p_entity_id uuid)
+returns table (id uuid, at timestamptz, author_id uuid, author_name text, body text, mention_names text[])
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  -- Luật: không thấy bản ghi thì không đọc được ghi chú của nó.
+  if not app.can_see_note_target(p_entity_type, p_entity_id) then
+    perform app.raise_error('HMT_KHONG_CO_QUYEN', 'Bạn không có quyền xem ghi chú của bản ghi này.');
+  end if;
+  return query
+    select n.id, n.created_at, n.created_by, coalesce(a.display_name, 'Hệ thống'), n.body,
+           coalesce((select array_agg(m.display_name order by m.display_name)
+                       from app.note_mention nm join app.user_account m on m.id = nm.user_id
+                      where nm.note_id = n.id), '{}')
+      from app.note n
+      left join app.user_account a on a.id = n.created_by
+     where n.entity_type = p_entity_type and n.entity_id = p_entity_id and not n.is_cancelled
+     order by n.created_at desc;
+end;
+$$;
+
 -- Đánh dấu đã đọc. Ai gọi: chính người nhận. Đầu vào: id một thông báo, hoặc p_all = true để đánh dấu mọi
 -- thông báo chưa đọc của mình (không truyền gì thì không làm gì). Kết quả: số thông báo vừa đánh dấu.
 create or replace function app.mark_notifications_read(p_id uuid default null, p_all boolean default false)
@@ -492,6 +520,7 @@ grant execute on function
   app.mention_candidates(text),
   app.add_note_mentioning(text, uuid, text, uuid[]),
   app.mark_notifications_read(uuid, boolean),
+  app.record_notes(text, uuid),
   app.record_history(text, uuid, integer, timestamptz),
   app.save_filter(text, text, jsonb, boolean, boolean),
   app.remove_filter(uuid),

@@ -1,0 +1,377 @@
+// Hiển thị dữ liệu: nhãn trạng thái, khung chờ, phân trang, bảng (K03), thanh thao tác hàng loạt.
+import { useId, type ReactNode } from 'react';
+import { formatNumber } from '../lib/format';
+import { Button, IconButton } from './Button';
+import { cn } from './cn';
+import { Icon, type IconName } from './icons';
+import { NARROW_TABLE, useMedia } from './useMedia';
+
+export type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger';
+
+const BADGE_TONES: Record<BadgeTone, string> = {
+  neutral: 'bg-surface-subtle text-fg',
+  info: 'bg-info-subtle text-on-info-subtle',
+  success: 'bg-success-subtle text-on-success-subtle',
+  warning: 'bg-warning-subtle text-on-warning-subtle',
+  danger: 'bg-danger-subtle text-on-danger-subtle',
+};
+
+/** Nhãn trạng thái: luôn có chữ, kèm biểu tượng khi cần (không chỉ dùng màu). */
+export function Badge({
+  tone = 'neutral',
+  icon,
+  children,
+}: {
+  tone?: BadgeTone | undefined;
+  icon?: IconName | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-label whitespace-nowrap',
+        BADGE_TONES[tone],
+      )}
+    >
+      {icon && <Icon name={icon} size={16} />}
+      {children}
+    </span>
+  );
+}
+
+/** Khung chờ cho nội dung có cấu trúc; tắt hiệu ứng khi người dùng giảm chuyển động. */
+export function Skeleton({ className }: { className?: string | undefined }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'block h-4 animate-pulse rounded-sm bg-surface-subtle motion-reduce:animate-none',
+        className,
+      )}
+    />
+  );
+}
+
+/** Phân trang: "1–25 trên 1.287", nút trang trước / sau. Đổi trang giữ nguyên bộ lọc. */
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPageChange,
+}: {
+  /** Trang hiện tại, tính từ 1. */
+  page: number;
+  pageSize: number;
+  total: number;
+  onPageChange: (page: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(total, page * pageSize);
+  return (
+    <nav
+      aria-label="Phân trang"
+      className="flex flex-wrap items-center justify-between gap-2 text-label text-fg-muted"
+    >
+      <p className="tabular" aria-live="polite">
+        {formatNumber(from)}–{formatNumber(to)} trên {formatNumber(total)} · {pageSize} dòng mỗi
+        trang
+      </p>
+      {pages > 1 && (
+        <div className="flex items-center gap-2">
+          <IconButton
+            icon="chevronLeft"
+            label="Trang trước"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+          />
+          <span className="tabular text-fg" aria-current="page">
+            Trang {page}/{pages}
+          </span>
+          <IconButton
+            icon="chevronRight"
+            label="Trang sau"
+            disabled={page >= pages}
+            onClick={() => onPageChange(page + 1)}
+          />
+        </div>
+      )}
+    </nav>
+  );
+}
+
+export type SortState = { key: string; direction: 'asc' | 'desc' } | null;
+
+export type Column<Row> = {
+  key: string;
+  header: string;
+  cell: (row: Row) => ReactNode;
+  /** Số, tiền, ngày giờ: canh phải, chữ số đều cột. */
+  numeric?: boolean | undefined;
+  sortable?: boolean | undefined;
+  className?: string | undefined;
+};
+
+/** Thanh thao tác hàng loạt: hiện khi chọn ít nhất một dòng, đọc số đã chọn cho trình đọc màn hình. */
+export function BulkActionBar({
+  count,
+  onClear,
+  children,
+}: {
+  count: number;
+  onClear: () => void;
+  children: ReactNode;
+}) {
+  if (count === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-selected px-3 py-2 text-on-selected">
+      <p aria-live="polite" className="font-medium">
+        Đã chọn {count}
+      </p>
+      <div className="flex flex-1 flex-wrap items-center gap-2">{children}</div>
+      <Button variant="ghost" onClick={onClear}>
+        Bỏ chọn
+      </Button>
+    </div>
+  );
+}
+
+const CELL = 'px-3 align-middle';
+const CHECKBOX = 'size-[18px] accent-[var(--hmt-action)]';
+
+/**
+ * Bảng danh sách (K03). Dưới 640px tự thành danh sách thẻ: cột đầu là tiêu đề thẻ,
+ * các cột khác thành cặp nhãn và giá trị.
+ */
+export function Table<Row>({
+  caption,
+  columns,
+  rows,
+  rowKey,
+  rowLabel,
+  loading = false,
+  empty,
+  sort = null,
+  onSortChange,
+  selected,
+  onSelectedChange,
+  skeletonRows = 5,
+}: {
+  /** Tên bảng cho trình đọc màn hình. */
+  caption: string;
+  columns: Column<Row>[];
+  rows: Row[];
+  rowKey: (row: Row) => string;
+  /** Tên dòng để đọc ô chọn: "Chọn <tên>". */
+  rowLabel: (row: Row) => string;
+  loading?: boolean | undefined;
+  /** Nội dung khi không có dòng nào (StateView gọn). */
+  empty: ReactNode;
+  sort?: SortState | undefined;
+  onSortChange?: ((sort: SortState) => void) | undefined;
+  /** Có thì bảng chọn nhiều dòng được. */
+  selected?: ReadonlySet<string> | undefined;
+  onSelectedChange?: ((selected: Set<string>) => void) | undefined;
+  skeletonRows?: number | undefined;
+}) {
+  const narrow = useMedia(NARROW_TABLE);
+  const headingId = useId();
+  const selectable = selected !== undefined && onSelectedChange !== undefined;
+  const keys = rows.map(rowKey);
+  const allSelected = selectable && keys.length > 0 && keys.every((k) => selected.has(k));
+  const someSelected = selectable && keys.some((k) => selected.has(k));
+
+  const toggleRow = (key: string) => {
+    if (!selectable) return;
+    const next = new Set(selected);
+    if (next.has(key)) next.delete(key);
+    else next.add(key);
+    onSelectedChange(next);
+  };
+  const toggleAll = () => {
+    if (!selectable) return;
+    const next = new Set(selected);
+    if (allSelected) keys.forEach((k) => next.delete(k));
+    else keys.forEach((k) => next.add(k));
+    onSelectedChange(next);
+  };
+  const toggleSort = (key: string) => {
+    if (!onSortChange) return;
+    if (sort?.key !== key) onSortChange({ key, direction: 'asc' });
+    else if (sort.direction === 'asc') onSortChange({ key, direction: 'desc' });
+    else onSortChange(null);
+  };
+
+  if (!loading && rows.length === 0) {
+    return <div className="rounded-card border border-border bg-surface">{empty}</div>;
+  }
+
+  if (narrow) {
+    const [first, ...rest] = columns;
+    return (
+      <ul aria-label={caption} aria-busy={loading || undefined} className="flex flex-col gap-2">
+        {loading
+          ? Array.from({ length: skeletonRows }, (_, i) => (
+              <li key={i} className="rounded-card border border-border bg-surface p-3">
+                <Skeleton className="mb-2 w-1/2" />
+                <Skeleton className="w-3/4" />
+              </li>
+            ))
+          : rows.map((row) => {
+              const key = rowKey(row);
+              return (
+                <li
+                  key={key}
+                  className={cn(
+                    'rounded-card border border-border bg-surface p-3',
+                    selectable && selected.has(key) && 'border-l-[3px] border-l-action bg-selected',
+                  )}
+                >
+                  <div className="flex items-start gap-3">
+                    {selectable && (
+                      <span className="flex size-11 shrink-0 items-center justify-center">
+                        <input
+                          type="checkbox"
+                          className={CHECKBOX}
+                          checked={selected.has(key)}
+                          onChange={() => toggleRow(key)}
+                          aria-label={`Chọn ${rowLabel(row)}`}
+                        />
+                      </span>
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="font-medium">{first?.cell(row)}</div>
+                      <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                        {rest.map((column) => (
+                          <div key={column.key} className="contents">
+                            <dt className="text-label text-fg-muted">{column.header}</dt>
+                            <dd className={cn('min-w-0', column.numeric && 'tabular')}>
+                              {column.cell(row)}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </div>
+                </li>
+              );
+            })}
+      </ul>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-card border border-border bg-surface">
+      <table className="w-full border-collapse text-body" aria-busy={loading || undefined}>
+        <caption id={headingId} className="sr-only">
+          {caption}
+        </caption>
+        <thead className="sticky top-0 bg-surface-subtle text-label text-fg-muted">
+          <tr className="h-9 border-b border-border">
+            {selectable && (
+              <th scope="col" className="w-11 px-3 text-left">
+                <input
+                  type="checkbox"
+                  className={CHECKBOX}
+                  checked={allSelected}
+                  ref={(node) => {
+                    if (node) node.indeterminate = someSelected && !allSelected;
+                  }}
+                  onChange={toggleAll}
+                  aria-label="Chọn tất cả dòng trong trang"
+                />
+              </th>
+            )}
+            {columns.map((column) => {
+              const active = sort?.key === column.key ? sort.direction : null;
+              return (
+                <th
+                  key={column.key}
+                  scope="col"
+                  aria-sort={
+                    active === 'asc' ? 'ascending' : active === 'desc' ? 'descending' : undefined
+                  }
+                  className={cn(
+                    CELL,
+                    'font-medium whitespace-nowrap',
+                    column.numeric ? 'text-right' : 'text-left',
+                  )}
+                >
+                  {column.sortable && onSortChange ? (
+                    <button
+                      type="button"
+                      onClick={() => toggleSort(column.key)}
+                      className="focus-ring inline-flex items-center gap-1 rounded-sm"
+                    >
+                      {column.header}
+                      <Icon
+                        name={
+                          active === 'asc' ? 'sortAsc' : active === 'desc' ? 'sortDesc' : 'sort'
+                        }
+                        size={16}
+                      />
+                    </button>
+                  ) : (
+                    column.header
+                  )}
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {loading
+            ? Array.from({ length: skeletonRows }, (_, i) => (
+                <tr key={i} className="h-row border-b border-border last:border-b-0">
+                  {selectable && <td className={CELL} />}
+                  {columns.map((column) => (
+                    <td key={column.key} className={CELL}>
+                      <Skeleton className="w-3/4" />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            : rows.map((row) => {
+                const key = rowKey(row);
+                const isSelected = selectable && selected.has(key);
+                return (
+                  <tr
+                    key={key}
+                    className={cn(
+                      'h-row border-b border-border last:border-b-0 hover:bg-hover-overlay',
+                      isSelected &&
+                        'bg-selected text-on-selected shadow-[inset_3px_0_0_var(--hmt-action)]',
+                    )}
+                  >
+                    {selectable && (
+                      <td className={CELL}>
+                        <input
+                          type="checkbox"
+                          className={CHECKBOX}
+                          checked={isSelected}
+                          onChange={() => toggleRow(key)}
+                          aria-label={`Chọn ${rowLabel(row)}`}
+                        />
+                      </td>
+                    )}
+                    {columns.map((column) => (
+                      <td
+                        key={column.key}
+                        className={cn(
+                          CELL,
+                          'py-1.5',
+                          column.numeric && 'tabular text-right whitespace-nowrap',
+                          column.className,
+                        )}
+                      >
+                        {column.cell(row)}
+                      </td>
+                    ))}
+                  </tr>
+                );
+              })}
+        </tbody>
+      </table>
+    </div>
+  );
+}

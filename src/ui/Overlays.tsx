@@ -1,6 +1,12 @@
 // Lớp phủ dựng trên Radix: đúng chuẩn bàn phím (Esc, Tab giữ trong hộp, trả focus) và trình đọc màn hình.
 import type { ReactNode } from 'react';
-import { Dialog as RadixDialog, DropdownMenu as RadixMenu, Select as RadixSelect } from 'radix-ui';
+import {
+  Dialog as RadixDialog,
+  DropdownMenu as RadixMenu,
+  Popover as RadixPopover,
+  Select as RadixSelect,
+  Tabs as RadixTabs,
+} from 'radix-ui';
 import { Link } from 'react-router';
 import { IconButton } from './Button';
 import { cn } from './cn';
@@ -140,6 +146,7 @@ export function Select({
   options,
   icon,
   className,
+  placeholder,
 }: {
   /** Nhãn cho trình đọc màn hình (ô không có nhãn hiện). */
   label: string;
@@ -148,6 +155,8 @@ export function Select({
   options: { value: string; label: string }[];
   icon?: IconName | undefined;
   className?: string | undefined;
+  /** Chữ hiện khi chưa chọn (value rỗng). */
+  placeholder?: string | undefined;
 }) {
   return (
     <RadixSelect.Root value={value} onValueChange={onChange}>
@@ -160,7 +169,7 @@ export function Select({
       >
         {icon && <Icon name={icon} size={16} className="shrink-0 text-fg-muted" />}
         <span className="min-w-0 flex-1 truncate text-left">
-          <RadixSelect.Value />
+          <RadixSelect.Value placeholder={placeholder} />
         </span>
         <RadixSelect.Icon>
           <Icon name="chevronDown" size={16} />
@@ -186,5 +195,92 @@ export function Select({
         </RadixSelect.Content>
       </RadixSelect.Portal>
     </RadixSelect.Root>
+  );
+}
+
+/** Khung nổi gắn vào một nút (bộ lọc, chọn cột, lịch). */
+export function Popover({
+  trigger,
+  children,
+  align = 'start',
+  open,
+  onOpenChange,
+  className,
+}: {
+  trigger: ReactNode;
+  children: ReactNode;
+  align?: 'start' | 'end' | undefined;
+  open?: boolean | undefined;
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  className?: string | undefined;
+}) {
+  return (
+    <RadixPopover.Root
+      {...(open === undefined ? {} : { open })}
+      {...(onOpenChange ? { onOpenChange } : {})}
+    >
+      <RadixPopover.Trigger asChild>{trigger}</RadixPopover.Trigger>
+      <RadixPopover.Portal>
+        <RadixPopover.Content
+          align={align}
+          sideOffset={4}
+          className={cn(
+            'z-30 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-surface-raised p-3 shadow-2 focus:outline-none',
+            className,
+          )}
+        >
+          {children}
+        </RadixPopover.Content>
+      </RadixPopover.Portal>
+    </RadixPopover.Root>
+  );
+}
+
+export type TabItem = {
+  value: string;
+  label: string;
+  count?: number | undefined;
+  content: ReactNode;
+};
+
+/** Tab nội dung của bản ghi. Mũi tên trái/phải đổi tab (Radix). */
+export function Tabs({
+  label,
+  items,
+  value,
+  onChange,
+}: {
+  label: string;
+  items: TabItem[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <RadixTabs.Root value={value} onValueChange={onChange} className="flex flex-col gap-4">
+      <RadixTabs.List
+        aria-label={label}
+        className="flex gap-1 overflow-x-auto border-b border-border"
+      >
+        {items.map((item) => (
+          <RadixTabs.Trigger
+            key={item.value}
+            value={item.value}
+            className="focus-ring tap -mb-px inline-flex h-control items-center gap-2 border-b-2 border-transparent px-3 text-body whitespace-nowrap text-fg-muted hover:text-fg data-[state=active]:border-action data-[state=active]:font-semibold data-[state=active]:text-on-selected"
+          >
+            {item.label}
+            {item.count !== undefined && (
+              <span className="tabular rounded-sm bg-surface-subtle px-1.5 text-label text-fg">
+                {item.count}
+              </span>
+            )}
+          </RadixTabs.Trigger>
+        ))}
+      </RadixTabs.List>
+      {items.map((item) => (
+        <RadixTabs.Content key={item.value} value={item.value} className="focus:outline-none">
+          {item.content}
+        </RadixTabs.Content>
+      ))}
+    </RadixTabs.Root>
   );
 }

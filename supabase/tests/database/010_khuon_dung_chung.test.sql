@@ -116,6 +116,18 @@ select is((select title from app.notification where user_id = pg_temp.uid('ad'))
 select is(pg_temp.err(format($$insert into app.notification (user_id, kind, title) values (%L, 'KHONG_CO', 'x')$$, pg_temp.uid('ad'))),
           'HMT_DANH_MUC_KHONG_CO', 'Thông báo: loại phải có trong danh mục');
 
+-- Đọc ghi chú kèm tên người viết, người được nhắc.
+set local role authenticated;
+select pg_temp.claims(pg_temp.uid('bm1'));
+select is((select author_name from app.record_notes('USER_ACCOUNT', pg_temp.uid('sale1')) where cardinality(mention_names) = 2),
+          'Nguyễn Hoàng Long', 'Đọc ghi chú: có tên người viết');
+select is((select mention_names from app.record_notes('USER_ACCOUNT', pg_temp.uid('sale1')) where cardinality(mention_names) = 2),
+          array['Đặng Quốc Huy', 'Trần Thu Hà'], 'Đọc ghi chú: có tên người được nhắc');
+select pg_temp.claims(pg_temp.uid('bm5'));
+select is(pg_temp.err(format($$select * from app.record_notes('USER_ACCOUNT', %L)$$, pg_temp.uid('sale1'))),
+          'HMT_KHONG_CO_QUYEN', 'Đọc ghi chú: không thấy bản ghi thì không đọc được');
+reset role;
+
 -- Giới hạn số người nhắc tên theo tham số.
 update app.setting_def set value = '1' where key = 'note_mention_max';
 set local role authenticated;
