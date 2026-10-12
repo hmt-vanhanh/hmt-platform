@@ -41,10 +41,8 @@ Không có. Mọi PR #1–#15 đã gộp, mỗi commit gộp có link comment "O
 2. **Đưa #12 (CS3 Hội sở) lên chạy thật** khi anh muốn: hmt-deploy > Deploy production, tag
    `staging-20261010-1840-c3bc365`. Cùng lúc chép `deploy/.github/workflows/bootstrap-admin.yml` mới sang hmt-deploy (chỉ đổi
    mô tả ô cơ sở).
-3. **Việc anh Trường cần làm sau PR 4a**: trên Supabase của cả hmt-staging và hmt-prod, Authentication > Multi-Factor,
-   đặt "Maximum number of per-user MFA factors" = 2 (hai bước tối đa 2 thiết bị, không có mã dự phòng). Mặc định của
-   Supabase là 10: chưa đặt thì mọi thứ vẫn chạy, nhưng chỉ giao diện chặn ở 2 thiết bị, máy chủ chưa chặn.
-   hmt-staging đã đặt 12/10; hmt-prod anh đặt khi làm theo hướng dẫn.
+3. **Hai bước tối đa 2 thiết bị**: anh Trường đã đặt "Maximum number of per-user MFA factors" = 2 trên cả hmt-staging và
+   hmt-prod (12/10; mặc định Supabase là 10). Local đặt trong `supabase/config.toml`.
 4. **Bước 4, các PR còn lại** (4b, 4c-1, 4c-2). Đã hứa làm kèm:
    - Màn quản trị tài khoản (tạo, vai trò, cơ sở, khoá/mở, đặt lại mật khẩu) dùng Edge Function `admin-users` có sẵn.
    - Cơ sở là danh mục khoá (chốt 12/10): không thêm, không ngừng trên giao diện; màn QT-08 sửa tên hiển thị, địa chỉ,
