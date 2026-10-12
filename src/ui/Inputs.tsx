@@ -8,7 +8,7 @@ import { foldText, formatDate, formatNumber, parseMoney } from '../lib/format';
 import { Button } from './Button';
 import { cn } from './cn';
 import { datePresets, type DateRangeValue } from './datePresets';
-import { Field, INPUT_CLASS } from './Field';
+import { Field, INPUT_BUTTON_CLASS, INPUT_CLASS } from './Field';
 import { Icon } from './icons';
 import { Popover } from './Overlays';
 
@@ -200,11 +200,7 @@ export function DateRange({
         if (next) setDraft(value ? { from: value.from, to: value.to } : undefined);
       }}
       trigger={
-        <button
-          type="button"
-          aria-label={`${label}: ${text}`}
-          className={cn(INPUT_CLASS, 'inline-flex w-auto items-center gap-2 whitespace-nowrap')}
-        >
+        <button type="button" aria-label={`${label}: ${text}`} className={INPUT_BUTTON_CLASS}>
           <Icon name="calendar" size={16} className="shrink-0 text-fg-muted" />
           <span className="tabular">{text}</span>
         </button>
@@ -220,7 +216,7 @@ export function DateRange({
             <Button
               key={preset.key}
               variant={value?.preset === preset.key ? 'secondary' : 'ghost'}
-              className="justify-start"
+              align="start"
               onClick={() => {
                 onChange({ from: preset.from, to: preset.to, preset: preset.key });
                 setOpen(false);
@@ -231,7 +227,7 @@ export function DateRange({
           ))}
           <Button
             variant="ghost"
-            className="justify-start"
+            align="start"
             onClick={() => {
               onChange(null);
               setOpen(false);

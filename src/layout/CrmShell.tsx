@@ -1,10 +1,11 @@
-import { useMemo, useState } from 'react';
+import { Suspense, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../lib/auth/authContext';
 import { ALL_BRANCHES } from '../nav/access';
 import { useAccess } from '../nav/AccessContext';
 import { CRM_MENU, visibleMenu, type MenuGroup } from '../nav/crmMenu';
 import { IconButton } from '../ui/Button';
+import { Spinner } from '../ui/Feedback';
 import { cn } from '../ui/cn';
 import { Icon } from '../ui/icons';
 import { Drawer, Select } from '../ui/Overlays';
@@ -212,12 +213,17 @@ export function CrmShell() {
           </p>
           <GlobalSearch />
           <div className="hidden min-w-0 flex-1 lg:block" />
-          <BranchPicker className="hidden w-56 lg:flex" />
+          {/* Điện thoại: ô chọn cơ sở nằm trong ngăn kéo menu, không chiếm thanh trên. */}
+          <div className="hidden lg:block">
+            <BranchPicker className="w-56" />
+          </div>
           <NotificationBell />
           <AccountMenu portal="crm" roleLine={roleLine} />
         </header>
         <main className="min-w-0 flex-1 p-4 lg:p-6">
-          <Outlet />
+          <Suspense fallback={<Spinner label="Đang tải trang…" />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 

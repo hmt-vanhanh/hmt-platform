@@ -5,7 +5,7 @@ import { formatWhen } from '../lib/format';
 import { Button, IconButton } from './Button';
 import { cn } from './cn';
 import { Alert, Spinner, StateView } from './Feedback';
-import { INPUT_CLASS } from './Field';
+import { TEXTAREA_CLASS } from './Field';
 import { Icon, type IconName } from './icons';
 
 export type ChatterChange = { label: string; from: string; to: string };
@@ -179,7 +179,7 @@ function Composer({
           aria-autocomplete="list"
           aria-activedescendant={people?.[active] ? `${listId}-${active}` : undefined}
           placeholder="Ghi chú… gõ @ để nhắc đồng nghiệp"
-          className={cn(INPUT_CLASS, 'h-auto py-2')}
+          className={TEXTAREA_CLASS}
         />
         {people !== null && (
           <ul

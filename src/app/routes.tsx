@@ -10,12 +10,9 @@ import {
   ResetPasswordPage,
 } from '../pages/auth/PasswordPages';
 import { ChoosePortalPage } from '../pages/common/ChoosePortalPage';
-import { NotificationsPage } from '../features/notifications/NotificationsPage';
-import { UserRecordPage } from '../pages/admin/UserRecordPage';
-import { UsersListPage } from '../pages/admin/UsersListPage';
 import { CrmGate, CrmSectionPage, PortalTabPage } from '../pages/common/PortalPages';
 import { CrmHomePage } from '../pages/crm/CrmHomePage';
-import { PatternGalleryPage } from '../pages/crm/PatternGalleryPage';
+import { NotificationsPage, PatternGalleryPage, UserRecordPage, UsersListPage } from './lazyPages';
 import { ProfilePage } from '../pages/common/ProfilePage';
 import { NotFoundView, RouteErrorPage } from '../pages/common/StatePages';
 import { HomePage } from '../pages/HomePage';

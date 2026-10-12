@@ -1,4 +1,5 @@
 -- GĐ0 bước 4b: tìm không dấu, ghi chú nhắc tên + thông báo, lịch sử bản ghi, bộ lọc yêu thích, tìm kiếm.
+-- Các phép đếm chỉ tính dữ liệu của tài khoản tạm trong bài, để chạy được cả trên DB local đã có dữ liệu giả.
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
@@ -78,9 +79,11 @@ select is(pg_temp.err(format($$select app.add_note('USER_ACCOUNT', %L, 'x')$$, p
 select pg_temp.claims(pg_temp.uid('bm1'));
 select is(pg_temp.err(format($$select app.add_note('USER_ACCOUNT', %L, 'Chuyển ca sáng từ tuần sau')$$, pg_temp.uid('sale1'))),
           null, 'Ghi chú: Trưởng cơ sở ghi chú vào tài khoản cơ sở mình được');
-select is((select count(*)::int from app.note where entity_type = 'USER_ACCOUNT'), 1, 'Ghi chú: Trưởng cơ sở đọc lại được');
+select is((select count(*)::int from app.note where entity_type = 'USER_ACCOUNT' and entity_id = pg_temp.uid('sale1')), 1,
+          'Ghi chú: Trưởng cơ sở đọc lại được');
 select pg_temp.claims(pg_temp.uid('bm5'));
-select is((select count(*)::int from app.note where entity_type = 'USER_ACCOUNT'), 0, 'Ghi chú: Trưởng cơ sở khác không đọc được');
+select is((select count(*)::int from app.note where entity_type = 'USER_ACCOUNT' and entity_id = pg_temp.uid('sale1')), 0,
+          'Ghi chú: Trưởng cơ sở khác không đọc được');
 reset role;
 
 -- ---------- Gợi ý nhắc tên ----------
@@ -110,7 +113,8 @@ select is(pg_temp.err(format($$select app.add_note_mentioning('USER_ACCOUNT', %L
             pg_temp.uid('sale1'), pg_temp.uid('ad'), pg_temp.uid('sale1'), pg_temp.uid('ad'), pg_temp.uid('bm1'))),
           null, 'Nhắc tên: ghi chú nhắc hai đồng nghiệp (kèm trùng và chính mình) lưu được');
 reset role;
-select is((select count(*)::int from app.notification), 2, 'Nhắc tên: mỗi người một thông báo, bỏ trùng, bỏ chính mình');
+select is((select count(*)::int from app.notification where user_id in (select id from u)), 2,
+          'Nhắc tên: mỗi người một thông báo, bỏ trùng, bỏ chính mình');
 select is((select title from app.notification where user_id = pg_temp.uid('ad')),
           'Nguyễn Hoàng Long nhắc tên bạn trong một ghi chú (Tài khoản người dùng)', 'Thông báo ghi ai nhắc, ở loại bản ghi nào, không chép nội dung');
 select is(pg_temp.err(format($$insert into app.notification (user_id, kind, title) values (%L, 'KHONG_CO', 'x')$$, pg_temp.uid('ad'))),
@@ -155,7 +159,7 @@ select pg_temp.claims(pg_temp.uid('ad'), 'aal1');
 select is((select count(*)::int from app.notification), 0, 'Thông báo: Admin chưa xác thực hai bước thì chưa thấy');
 select pg_temp.claims(pg_temp.uid('ad'), 'aal2');
 select is((select count(*)::int from app.notification where read_at is null), 1, 'Thông báo: của Admin vẫn chưa đọc');
-select is((select count(*)::int from app.note_mention), 2, 'Người thấy ghi chú thấy ai được nhắc tên');
+select is((select count(*)::int from app.note_mention where user_id in (select id from u)), 2, 'Người thấy ghi chú thấy ai được nhắc tên');
 reset role;
 
 -- ---------- Lịch sử thay đổi của bản ghi ----------

@@ -10,6 +10,7 @@ type CommonProps = {
   /** Đang xử lý: khoá nút, hiện vòng quay, giữ nguyên chữ để không nhảy bố cục. */
   loading?: boolean | undefined;
   fullWidth?: boolean | undefined;
+  align?: 'center' | 'start' | undefined;
   children: ReactNode;
 };
 
@@ -18,6 +19,7 @@ export function Button({
   icon,
   loading = false,
   fullWidth,
+  align,
   className,
   disabled,
   type = 'button',
@@ -31,7 +33,7 @@ export function Button({
       type={type}
       disabled={inactive}
       aria-busy={loading || undefined}
-      className={buttonClass({ variant, disabled: inactive, fullWidth, className })}
+      className={buttonClass({ variant, disabled: inactive, fullWidth, align, className })}
     >
       {loading ? (
         <Icon name="loading" size={16} className="animate-spin" />

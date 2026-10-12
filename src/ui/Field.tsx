@@ -2,8 +2,19 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react
 import { cn } from './cn';
 import { Icon } from './icons';
 
-export const INPUT_CLASS =
-  'focus-ring tap h-control w-full rounded-md border border-border-strong bg-surface px-[var(--hmt-density-control-px)] text-body text-fg placeholder:text-fg-muted disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled disabled:text-on-disabled aria-[invalid=true]:border-danger-border';
+// cn() chỉ nối chuỗi, không gỡ lớp trùng thuộc tính: ô nào cần cao/rộng khác thì dùng hằng riêng bên dưới,
+// không ghi đè bằng className.
+const INPUT_FRAME =
+  'focus-ring tap rounded-md border border-border-strong bg-surface px-[var(--hmt-density-control-px)] text-fg placeholder:text-fg-muted disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled disabled:text-on-disabled aria-[invalid=true]:border-danger-border';
+
+const INPUT_BASE = `${INPUT_FRAME} text-body`;
+
+/** Ô nhập một dòng. */
+export const INPUT_CLASS = `${INPUT_BASE} h-control w-full`;
+/** Ô nhập nhiều dòng (cao theo số dòng). */
+export const TEXTAREA_CLASS = `${INPUT_BASE} w-full py-2`;
+/** Nút có hình ô nhập, rộng theo nội dung (ô chọn khoảng ngày). */
+export const INPUT_BUTTON_CLASS = `${INPUT_BASE} h-control inline-flex items-center gap-2 whitespace-nowrap`;
 
 type FieldRenderProps = {
   id: string;
@@ -107,6 +118,8 @@ export function PasswordInput({ label, help, error, required, ...input }: TextFi
 }
 
 const OTP_LENGTH = 6;
+/** Ô mã 6 số: chữ to, giãn cách rộng. */
+const OTP_CLASS = `${INPUT_FRAME} h-control w-full tabular text-center text-h2 tracking-[0.5em]`;
 
 /**
  * Ô nhập mã 6 số (TOTP). Một ô duy nhất thay cho 6 ô rời như bản vẽ: để điện thoại tự điền mã
@@ -138,7 +151,7 @@ export function OtpInput({
           autoFocus={autoFocus}
           value={value}
           onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, OTP_LENGTH))}
-          className={cn(INPUT_CLASS, 'tabular text-center text-h2 tracking-[0.5em]')}
+          className={OTP_CLASS}
         />
       )}
     </Field>

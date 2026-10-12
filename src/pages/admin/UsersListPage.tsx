@@ -86,8 +86,15 @@ export function UsersListPage() {
 
   const columns: Column<UserRow>[] = [
     {
+      key: 'staff_code',
+      header: 'Mã',
+      sortable: true,
+      cell: (user) => <span className="tabular font-mono">{user.staff_code ?? '—'}</span>,
+    },
+    {
       key: 'display_name',
       header: 'Họ tên',
+      primary: true,
       sortable: true,
       cell: (user) => (
         <span className="flex flex-col">
@@ -100,12 +107,6 @@ export function UsersListPage() {
           <span className="text-caption text-fg-muted">{user.login_name}</span>
         </span>
       ),
-    },
-    {
-      key: 'staff_code',
-      header: 'Mã',
-      sortable: true,
-      cell: (user) => <span className="tabular font-mono">{user.staff_code ?? '—'}</span>,
     },
     {
       key: 'roles',

@@ -306,9 +306,20 @@ export function DefinitionList({ items }: { items: { label: string; value: React
 }
 
 /** Thẻ khung trắng bọc một khối nội dung. */
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
+export function Card({
+  children,
+  className,
+  flush = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  /** Không đệm trong (nội dung tự lo khoảng cách, vd bảng hay trạng thái trống). */
+  flush?: boolean;
+}) {
   return (
-    <section className={cn('rounded-card border border-border bg-surface p-card', className)}>
+    <section
+      className={cn('rounded-card border border-border bg-surface', !flush && 'p-card', className)}
+    >
       {children}
     </section>
   );

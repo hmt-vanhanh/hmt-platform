@@ -4,8 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 import { AlertDialog } from 'radix-ui';
 import { useBlocker } from 'react-router';
 import { Button } from './Button';
-import { cn } from './cn';
-import { INPUT_CLASS } from './Field';
+import { TEXTAREA_CLASS } from './Field';
 import { Icon } from './icons';
 import { Select } from './Overlays';
 
@@ -101,7 +100,7 @@ function ConfirmBody({
               aria-required="true"
               aria-invalid={touched && missingText ? true : undefined}
               placeholder={reasonOptions ? 'Ghi rõ lý do' : undefined}
-              className={cn(INPUT_CLASS, 'h-auto py-2')}
+              className={TEXTAREA_CLASS}
             />
           )}
           {touched && invalid && (

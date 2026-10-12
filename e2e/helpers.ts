@@ -45,6 +45,9 @@ export async function signOut(page: Page) {
 
 /** Kiểm truy cập bằng axe: không có lỗi mức nghiêm trọng (critical) hay nặng (serious). */
 export async function expectAccessible(page: Page) {
+  // Tắt hiệu ứng chuyển màu rồi chờ một nhịp: tránh đo tương phản đúng lúc nút đang đổi từ mờ sang sáng.
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
+  await page.waitForTimeout(100);
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
     .analyze();

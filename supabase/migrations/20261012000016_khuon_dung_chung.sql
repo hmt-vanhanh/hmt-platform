@@ -26,7 +26,9 @@ values
   ('note_mention_max', 'Số người nhắc tên tối đa trong một ghi chú', 'INT', 'người', 1, 50, '10', false, null, null,
    'Một ghi chú nhắc tên tối đa bấy nhiêu đồng nghiệp (mỗi người nhận một thông báo).'),
   ('search_result_max', 'Số kết quả tìm nhanh', 'INT', 'dòng', 5, 50, '8', false, null, null,
-   'Số kết quả tối đa của ô tìm kiếm toàn hệ thống và ô gõ @ nhắc tên.');
+   'Số kết quả tối đa của ô tìm kiếm toàn hệ thống và ô gõ @ nhắc tên.'),
+  ('search_min_length', 'Số ký tự tối thiểu để tìm', 'INT', 'ký tự', 1, 5, '2', false, null, null,
+   'Ô tìm kiếm toàn hệ thống chỉ tìm khi đã gõ đủ bấy nhiêu ký tự.');
 
 -- ===========================================================================
 -- 1. Tìm không dấu
@@ -499,7 +501,7 @@ $$;
 -- ===========================================================================
 -- Tìm bản ghi theo tên, mã mới, mã cũ, không cần gõ dấu (S03-15).
 -- Ai gọi: người đã đăng nhập; chạy bằng quyền của người gọi nên chỉ ra bản ghi người đó xem được (RLS).
--- Đầu vào: chữ cần tìm (từ 2 ký tự). Kết quả: loại bản ghi, id, tiêu đề, dòng phụ, mã.
+-- Đầu vào: chữ cần tìm (đủ số ký tự của tham số search_min_length). Kết quả: loại bản ghi, id, tiêu đề, dòng phụ, mã.
 -- Giai đoạn 0 mới có tài khoản người dùng; mỗi giai đoạn sau nối thêm một nhánh UNION (học sinh, lead, đơn…).
 create or replace function app.search_records(p_query text)
 returns table (entity_type text, entity_id uuid, title text, subtitle text, code text)
@@ -509,7 +511,7 @@ set search_path = ''
 as $$
   select 'USER_ACCOUNT', a.id, a.display_name, a.login_name, coalesce(a.staff_code, a.student_code)
     from app.user_account a
-   where length(btrim(p_query)) >= 2
+   where length(btrim(p_query)) >= app.get_setting_int('search_min_length')
      and a.search_text like '%' || app.fold_text(btrim(p_query)) || '%'
    order by a.display_name
    limit app.get_setting_int('search_result_max');

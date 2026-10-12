@@ -3,7 +3,7 @@ import { cn } from './cn';
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger';
 
 const BASE =
-  'focus-ring tap inline-flex h-control items-center justify-center gap-2 rounded-md px-[var(--hmt-density-control-px)] text-body font-medium whitespace-nowrap transition-colors duration-150 select-none';
+  'focus-ring tap inline-flex h-control items-center gap-2 rounded-md px-[var(--hmt-density-control-px)] text-body font-medium whitespace-nowrap transition-colors duration-150 select-none';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   // Một nút cam mỗi vùng (nguyên tắc "cam có kỷ luật").
@@ -22,12 +22,21 @@ export function buttonClass({
   variant = 'secondary',
   disabled,
   fullWidth,
+  align = 'center',
   className,
 }: {
   variant?: ButtonVariant | undefined;
   disabled?: boolean | undefined;
   fullWidth?: boolean | undefined;
+  /** Canh chữ trong nút (nút trong danh sách dọc thì canh trái). */
+  align?: 'center' | 'start' | undefined;
   className?: string | undefined;
 }): string {
-  return cn(BASE, disabled ? DISABLED : VARIANTS[variant], fullWidth && 'w-full', className);
+  return cn(
+    BASE,
+    align === 'start' ? 'justify-start' : 'justify-center',
+    disabled ? DISABLED : VARIANTS[variant],
+    fullWidth && 'w-full',
+    className,
+  );
 }

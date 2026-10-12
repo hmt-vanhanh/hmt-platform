@@ -42,7 +42,7 @@ export function CrmHomePage() {
           <StatTile key={tile.label} label={tile.label} value={null} hint={tile.hint} />
         ))}
       </div>
-      <Card className="p-0">
+      <Card flush>
         <StateView kind="empty" title="Hôm nay chưa có việc nào" headingLevel={2}>
           Việc cần làm của bạn (lịch hẹn, phiếu chờ duyệt, buổi chưa điểm danh, ticket) sẽ hiện ở
           đây khi các phân hệ được đưa vào dùng. Bạn có thể xem{' '}

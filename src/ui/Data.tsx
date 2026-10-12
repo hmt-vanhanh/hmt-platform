@@ -109,6 +109,8 @@ export type Column<Row> = {
   /** Số, tiền, ngày giờ: canh phải, chữ số đều cột. */
   numeric?: boolean | undefined;
   sortable?: boolean | undefined;
+  /** Cột làm tiêu đề thẻ khi bảng thành danh sách thẻ trên điện thoại (mặc định: cột đầu). */
+  primary?: boolean | undefined;
   className?: string | undefined;
 };
 
@@ -207,7 +209,8 @@ export function Table<Row>({
   }
 
   if (narrow) {
-    const [first, ...rest] = columns;
+    const first = columns.find((c) => c.primary) ?? columns[0];
+    const rest = columns.filter((c) => c !== first);
     return (
       <ul aria-label={caption} aria-busy={loading || undefined} className="flex flex-col gap-2">
         {loading

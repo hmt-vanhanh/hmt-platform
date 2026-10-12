@@ -7,7 +7,15 @@ import { join } from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { generateSync } from 'otplib';
 import pg from 'pg';
-import { DOMAIN, PASSWORD, fillLogin, loginStaff, loginStudent, signOut } from './helpers';
+import {
+  DOMAIN,
+  PASSWORD,
+  fillLogin,
+  loginAdmin,
+  loginStaff,
+  loginStudent,
+  signOut,
+} from './helpers';
 
 const DB_URL = process.env.DB_URL ?? '';
 // Playwright chạy từ thư mục gốc của repo.
@@ -165,4 +173,67 @@ test('khung cổng Giáo viên và cổng Học tập', async ({ page, browser }
   await save(browser, page, 'HT-09');
   await page.setViewportSize(PHONE);
   await save(browser, page, 'HT-09', 'điện thoại');
+});
+
+test('PR 4b: người dùng, tìm kiếm, thông báo, trang chủ, ghi chú, hộp thoại, trang mẫu', async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize(DESKTOP);
+  await loginAdmin(page);
+  await expect(page.getByRole('heading', { level: 1, name: 'Trang chủ' })).toBeVisible();
+  await save(browser, page, 'CHUNG-14');
+
+  await page.goto('/crm/quan-tri/nguoi-dung');
+  const table = page.getByRole('table', { name: 'Danh sách người dùng' });
+  await expect(table.getByRole('link').first()).toBeVisible();
+  await save(browser, page, 'QT-01');
+
+  await page.getByRole('button', { name: 'Xuất', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Xuất file' })).toBeVisible();
+  await save(browser, page, 'CHUNG-18');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Yêu thích' }).click();
+  await page.getByRole('button', { name: 'Lưu bộ lọc đang dùng' }).click();
+  await expect(page.getByRole('dialog', { name: 'Lưu bộ lọc yêu thích' })).toBeVisible();
+  await save(browser, page, 'CHUNG-19');
+  await page.keyboard.press('Escape');
+
+  await table.getByRole('link', { name: 'Giáo viên CS5 (giả)' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Giáo viên CS5 (giả)' })).toBeVisible();
+  const aside = page.getByRole('complementary', { name: 'Trao đổi và lịch sử' });
+  await expect(aside.getByRole('listitem').first()).toBeVisible();
+  await save(browser, page, 'QT-02');
+  await save(browser, page, 'CHUNG-22');
+  await page.getByRole('button', { name: 'Khoá', exact: true }).click();
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await save(browser, page, 'CHUNG-26');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Huỷ' }).click();
+
+  await page.getByRole('button', { name: 'Tìm kiếm' }).click();
+  await page
+    .getByRole('dialog', { name: 'Tìm kiếm toàn hệ thống' })
+    .getByRole('combobox')
+    .fill('truong');
+  await expect(page.getByRole('option').first()).toBeVisible();
+  await save(browser, page, 'CHUNG-11');
+  await page.keyboard.press('Escape');
+
+  await page.goto('/crm/khuon-mau');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await save(browser, page, 'KHUON-MAU');
+
+  await page.setViewportSize(PHONE);
+  await page.goto('/crm/quan-tri/nguoi-dung');
+  await expect(page.getByRole('list', { name: 'Danh sách người dùng' })).toBeVisible();
+  await save(browser, page, 'QT-01', 'điện thoại');
+  await signOut(page);
+
+  await page.setViewportSize(DESKTOP);
+  await loginStaff(page, 'truongcs.cs1');
+  await expect(page).toHaveURL(/\/crm$/);
+  await page.goto('/crm/thong-bao');
+  await expect(page.getByRole('heading', { level: 1, name: 'Thông báo' })).toBeVisible();
+  await page.waitForTimeout(500);
+  await save(browser, page, 'CHUNG-12');
 });

@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Command } from 'cmdk';
 import { Dialog as RadixDialog } from 'radix-ui';
 import { useNavigate } from 'react-router';
-import { rpc, useDb } from '../../lib/db';
+import { rpc, useDb, useIntSetting } from '../../lib/db';
 import { Icon } from '../../ui/icons';
 import { ENTITIES, entityPath } from '../records/entities';
 
@@ -17,7 +17,6 @@ type SearchRow = {
   code: string | null;
 };
 
-const MIN_LENGTH = 2; // allow-number: số ký tự tối thiểu để tìm, khớp app.search_records
 const DEBOUNCE_MS = 250; // allow-number: thời gian chờ ngừng gõ, không phải số nghiệp vụ
 
 function useDebounced(value: string): string {
@@ -35,6 +34,9 @@ export function GlobalSearch() {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const term = useDebounced(text.trim());
+  // Số ký tự tối thiểu để tìm: tham số search_min_length (cơ sở dữ liệu cũng kiểm).
+  const minLength = useIntSetting('search_min_length');
+  const ready = minLength !== null && term.length >= minLength;
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -49,10 +51,10 @@ export function GlobalSearch() {
 
   const query = useQuery({
     queryKey: ['global-search', term],
-    enabled: open && term.length >= MIN_LENGTH,
+    enabled: open && ready,
     queryFn: () => rpc<SearchRow[]>(supabase, 'search_records', { p_query: term }),
   });
-  const rows = term.length >= MIN_LENGTH ? (query.data ?? []) : [];
+  const rows = ready ? (query.data ?? []) : [];
 
   const go = (row: SearchRow) => {
     const path = entityPath(row.entity_type, row.entity_id);
@@ -95,20 +97,20 @@ export function GlobalSearch() {
                 />
               </div>
               <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
-                {term.length < MIN_LENGTH && (
-                  <p className="px-2 py-4 text-fg-muted">Gõ ít nhất {MIN_LENGTH} ký tự để tìm.</p>
+                {!ready && minLength !== null && (
+                  <p className="px-2 py-4 text-fg-muted">Gõ ít nhất {minLength} ký tự để tìm.</p>
                 )}
-                {term.length >= MIN_LENGTH && query.isPending && (
+                {ready && query.isPending && (
                   <Command.Loading>
                     <p className="px-2 py-4 text-fg-muted">Đang tìm…</p>
                   </Command.Loading>
                 )}
-                {term.length >= MIN_LENGTH && query.isError && (
+                {ready && query.isError && (
                   <p role="alert" className="px-2 py-4 text-danger">
                     Chưa tìm được. Kiểm tra mạng rồi gõ lại.
                   </p>
                 )}
-                {term.length >= MIN_LENGTH && query.isSuccess && rows.length === 0 && (
+                {ready && query.isSuccess && rows.length === 0 && (
                   <p className="px-2 py-4 text-fg-muted">
                     Không thấy kết quả cho “{term}”. Thử tên khác, mã mới hoặc mã cũ.
                   </p>
