@@ -1,6 +1,6 @@
 # Tiến độ HMT Platform
 
-Cập nhật: 12/10/2026. Người làm tiếp đọc file này trước, rồi CLAUDE.md, `docs/spec/`, `docs/nghiep-vu/`.
+Cập nhật: 12/10/2026. Người làm tiếp đọc file này trước, rồi CLAUDE.md, `docs/spec/` (01, 02, 03, 04, 06), `docs/design/ban-do-man-hinh.md`, `docs/nghiep-vu/`.
 
 ## Đang ở đâu
 
@@ -24,17 +24,18 @@ Không có. Mọi PR #1–#12 đã gộp, mỗi commit gộp có link comment "O
 
 ## Việc dở, việc tiếp theo
 
-1. **Tài liệu cập nhật 12/10 của anh Trường** nằm ở `_cap-nhat-1210/` (chưa đưa vào git): `02-chuan-ma-va-danh-muc.md`,
-   `04-luat-nghiep-vu.md`, `HMT_BAN_DO_MAN_HINH.md`, `HMT_DANH_MUC_VA_THAM_SO.md`. **Chưa xử lý.** Việc đầu tiên: so với
-   `docs/spec/` (lưu ý spec 02 trong repo đã sửa mục Cơ sở thành CS3 Hội sở ở #12), báo anh chỗ lệch, anh chốt rồi mới
-   chép vào `docs/spec/` bằng PR.
+1. **Tài liệu 12/10 của anh Trường đã gộp vào repo** (PR nhánh `docs/luat-1210`): spec 04 (132 luật, §10 Báo cáo, §11 Học
+   tập, §12 Quyền và hệ thống), spec 02, mới `docs/spec/06-danh-muc-va-tham-so.md`, `docs/design/ban-do-man-hinh.md`.
+   **Chưa sửa code.** Mọi chỗ luật mới vênh với code, kèm bước nên sửa: `docs/nghiep-vu/doi-chieu-luat-1210.md`. Mục A của
+   file đó là các điểm **chờ anh chốt** (Admin duyệt thay, cơ sở là danh mục khoá, màn báo tài khoản bị khoá, mã dự
+   phòng hai bước…); chốt xong mới làm bước 4.
 2. **Đưa #12 (CS3 Hội sở) lên chạy thật** khi anh muốn: hmt-deploy > Deploy production, tag
    `staging-20261010-1840-c3bc365`. Cùng lúc chép `deploy/.github/workflows/bootstrap-admin.yml` mới sang hmt-deploy (chỉ đổi
    mô tả ô cơ sở).
 3. **Bước 4** (chờ yêu cầu của anh; phân tích, đề xuất trước, anh OK mới code). Đã hứa làm kèm:
    - Màn quản trị tài khoản (tạo, vai trò, cơ sở, khoá/mở, đặt lại mật khẩu) dùng Edge Function `admin-users` có sẵn.
-   - Quản lý cơ sở trên giao diện (thêm, đổi tên, thứ tự, Ngừng; mã `CS` + số, không dùng lại; không Ngừng cơ sở còn
-     nhân viên hoạt động hoặc lớp đang học). Hiện chỉ thêm được bằng migration.
+   - Quản lý cơ sở trên giao diện: **chờ anh chốt** (spec 06 ghi Cơ sở là danh mục khoá, xem mục A2 file đối chiếu).
+     Hiện chỉ thêm được bằng migration.
    - Đổi tài khoản Admin của anh từ CS5 sang CS3 (qua màn quản trị, không sửa tay DB chạy thật).
    - Sau đăng nhập: địa chỉ cũ (`next`) không thuộc cổng được vào thì tự về cổng của mình.
    - Trang Đổi mật khẩu: gắn tên đăng nhập (trường username ẩn, `autocomplete`) để Chrome lưu đúng tài khoản.
@@ -80,4 +81,4 @@ Chi tiết ở `docs/nghiep-vu/phan-quyen.md` (ma trận, soát bảo mật) và
   chạy pgTAP vẫn đúng (bài ADMIN cuối cùng đã tự loại ADMIN giả), nhưng `db:reset` cho sạch thì chắc hơn.
 - **Chẩn đoán trên thử nghiệm** (không có khoá staging trên máy): tạo nhánh tạm thêm job `workflow_dispatch` vào `ci.yml`
   đọc secret, chạy `gh workflow run ci.yml --ref <nhánh>`, đọc log job, huỷ lượt chạy, xoá nhánh. Không in khoá.
-- **Thư mục không đưa vào git**: `PROMPT-GD0-BUOC1.md`, `_cap-nhat-1210/`.
+- **File không đưa vào git**: `PROMPT-GD0-BUOC1.md`.
