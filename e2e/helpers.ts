@@ -1,5 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { generateSync } from 'otplib';
+import pg from 'pg';
 
 // Tài khoản giả do scripts/seed-users.ts tạo. Cần SEED_PASSWORD (CI tự sinh; local đặt trong môi trường).
 export const PASSWORD = process.env.SEED_PASSWORD ?? '';
@@ -54,4 +56,39 @@ export async function expectAccessible(page: Page) {
       (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join('; ')})`,
     ),
   ).toEqual([]);
+}
+
+export const DB_URL = process.env.DB_URL ?? '';
+
+/** Chạy một câu SQL thẳng vào DB local/CI (dọn dữ liệu giả, kiểm nhật ký). */
+export async function sql<Row extends pg.QueryResultRow>(
+  text: string,
+  values: unknown[] = [],
+): Promise<Row[]> {
+  const db = new pg.Client({ connectionString: DB_URL });
+  await db.connect();
+  try {
+    return (await db.query<Row>(text, values)).rows;
+  } finally {
+    await db.end();
+  }
+}
+
+/**
+ * Đăng nhập một quản trị viên giả tới bước hai: gỡ thiết bị cũ, đăng ký thiết bị mới, vào CRM.
+ * Mỗi cỡ màn dùng một tài khoản riêng (admin.hs1 / admin.hs2) để hai lượt chạy song song không giẫm nhau.
+ */
+export async function loginAdmin(page: Page): Promise<string> {
+  const account = isPhone(page) ? 'admin.hs2' : 'admin.hs1';
+  await sql(
+    'delete from auth.mfa_factors where user_id = (select id from auth.users where email = $1)',
+    [`${account}@${DOMAIN}`],
+  );
+  await loginStaff(page, account);
+  await expect(page).toHaveURL(/\/thiet-lap-hai-buoc$/);
+  const secret = (await page.locator('code').first().textContent())?.trim() ?? '';
+  await page.getByLabel('Mã xác thực').fill(generateSync({ secret }));
+  await page.getByRole('button', { name: 'Xác nhận' }).click();
+  await expect(page).toHaveURL(/\/crm$/);
+  return account;
 }

@@ -1,24 +1,19 @@
+import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
-import { useAuth } from '../../lib/auth/authContext';
 import { useAccess } from '../../nav/AccessContext';
 import { CRM_MENU, checkRoute } from '../../nav/crmMenu';
-import { StateView } from '../../ui/Feedback';
 import { ComingSoonView, FeatureOffView, ForbiddenView, NotFoundView } from './StatePages';
 
-/** Trang chủ CRM tạm (CHUNG-14 "việc của tôi hôm nay" dựng ở bản tiếp theo của bước 4). */
-export function CrmHomePage() {
-  const { claims } = useAuth();
-  return (
-    <div className="flex flex-col gap-4">
-      <h1 className="text-h1">Trang chủ</h1>
-      <div className="rounded-card border border-border bg-surface">
-        <StateView kind="coming-soon" title={`Xin chào, ${claims?.name ?? ''}`} headingLevel={2}>
-          Sắp có: việc của bạn hôm nay sẽ hiện ở đây. Menu bên trái chỉ gồm các phân hệ bạn được
-          dùng.
-        </StateView>
-      </div>
-    </div>
-  );
+/**
+ * Chặn màn đã dựng theo đúng mục menu của nó: không có quyền thì CHUNG-16, phân hệ tắt thì CHUNG-24.
+ * (Chỉ để giao diện báo rõ; dữ liệu vẫn do RLS trong cơ sở dữ liệu chặn.)
+ */
+export function CrmGate({ slug, children }: { slug: string; children: ReactNode }) {
+  const access = useAccess();
+  const result = checkRoute(CRM_MENU, slug, access);
+  if (result.status === 'ok') return children;
+  if (result.status === 'feature-off') return <FeatureOffView />;
+  return result.status === 'forbidden' ? <ForbiddenView /> : <NotFoundView />;
 }
 
 /**

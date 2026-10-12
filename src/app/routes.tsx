@@ -10,7 +10,12 @@ import {
   ResetPasswordPage,
 } from '../pages/auth/PasswordPages';
 import { ChoosePortalPage } from '../pages/common/ChoosePortalPage';
-import { CrmHomePage, CrmSectionPage, PortalTabPage } from '../pages/common/PortalPages';
+import { NotificationsPage } from '../features/notifications/NotificationsPage';
+import { UserRecordPage } from '../pages/admin/UserRecordPage';
+import { UsersListPage } from '../pages/admin/UsersListPage';
+import { CrmGate, CrmSectionPage, PortalTabPage } from '../pages/common/PortalPages';
+import { CrmHomePage } from '../pages/crm/CrmHomePage';
+import { PatternGalleryPage } from '../pages/crm/PatternGalleryPage';
 import { ProfilePage } from '../pages/common/ProfilePage';
 import { NotFoundView, RouteErrorPage } from '../pages/common/StatePages';
 import { HomePage } from '../pages/HomePage';
@@ -48,6 +53,32 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <CrmHomePage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
+          { path: 'thong-bao', element: <NotificationsPage /> },
+          {
+            path: 'quan-tri/nguoi-dung',
+            element: (
+              <CrmGate slug="quan-tri/nguoi-dung">
+                <UsersListPage />
+              </CrmGate>
+            ),
+          },
+          {
+            path: 'quan-tri/nguoi-dung/:id',
+            element: (
+              <CrmGate slug="quan-tri/nguoi-dung">
+                <UserRecordPage />
+              </CrmGate>
+            ),
+          },
+          // Trang mẫu thành phần (dữ liệu giả), không nằm trong menu; chỉ người có quyền Quản trị mở được.
+          {
+            path: 'khuon-mau',
+            element: (
+              <CrmGate slug="quan-tri/nguoi-dung">
+                <PatternGalleryPage />
+              </CrmGate>
+            ),
+          },
           { path: '*', element: <CrmSectionPage /> },
         ],
       },

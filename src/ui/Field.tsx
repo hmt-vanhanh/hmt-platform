@@ -36,7 +36,10 @@ export function Field({
       {/* Dấu sao bắt buộc vẽ bằng CSS để không lẫn vào tên nhãn; trình đọc màn hình nghe qua aria-required. */}
       <label
         htmlFor={id}
-        className={cn('text-label text-fg', required && "after:text-danger after:content-['_*']")}
+        className={cn(
+          'text-label text-fg',
+          required && "after:text-danger after:content-['_*'_/_'']",
+        )}
       >
         {label}
       </label>

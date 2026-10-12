@@ -15,24 +15,7 @@ const PANEL =
 
 export type ReasonValue = { option: string | null; text: string };
 
-/**
- * Xác nhận một việc không hoàn tác được. Focus mặc định ở nút Huỷ; đang xử lý thì không đóng được.
- * `reasonLabel`: bắt buộc ghi lý do; `reasonOptions`: chọn lý do từ danh mục (đọc từ cơ sở dữ liệu),
- * mục có `needsNote` (vd "Khác") thì bắt buộc ghi thêm.
- */
-export function ConfirmDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  confirmLabel,
-  tone = 'danger',
-  reasonLabel,
-  reasonOptions,
-  busy = false,
-  error,
-  onConfirm,
-}: {
+type ConfirmProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   /** Câu hỏi nêu đúng đối tượng: "Khoá tài khoản Trần Thu Hà?" */
@@ -47,19 +30,23 @@ export function ConfirmDialog({
   busy?: boolean | undefined;
   error?: string | null | undefined;
   onConfirm: (reason: ReasonValue) => void;
-}) {
+};
+
+function ConfirmBody({
+  title,
+  description,
+  confirmLabel,
+  tone = 'danger',
+  reasonLabel,
+  reasonOptions,
+  busy = false,
+  error,
+  onConfirm,
+}: ConfirmProps) {
   const reasonId = useId();
   const [option, setOption] = useState<string | null>(null);
   const [text, setText] = useState('');
   const [touched, setTouched] = useState(false);
-
-  useEffect(() => {
-    if (open) {
-      setOption(null);
-      setText('');
-      setTouched(false);
-    }
-  }, [open]);
 
   const chosen = reasonOptions?.find((o) => o.value === option);
   const needsText = reasonLabel !== undefined && (!reasonOptions || chosen?.needsNote === true);
@@ -68,90 +55,105 @@ export function ConfirmDialog({
   const invalid = reasonLabel !== undefined && (missingOption || missingText);
 
   return (
-    <AlertDialog.Root open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <AlertDialog.Portal>
-        <AlertDialog.Overlay className={SCRIM} />
-        <AlertDialog.Content
-          className={PANEL}
-          onEscapeKeyDown={(event) => busy && event.preventDefault()}
-        >
-          <div className="flex items-start gap-3">
-            {tone === 'danger' && (
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-subtle text-on-danger-subtle">
-                <Icon name="warning" />
-              </span>
-            )}
-            <div className="flex min-w-0 flex-col gap-1">
-              <AlertDialog.Title className="text-h2">{title}</AlertDialog.Title>
-              <AlertDialog.Description asChild>
-                <div className="text-fg-muted">{description}</div>
-              </AlertDialog.Description>
-            </div>
-          </div>
+    <AlertDialog.Content
+      className={PANEL}
+      onEscapeKeyDown={(event) => busy && event.preventDefault()}
+    >
+      <div className="flex items-start gap-3">
+        {tone === 'danger' && (
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-subtle text-on-danger-subtle">
+            <Icon name="warning" />
+          </span>
+        )}
+        <div className="flex min-w-0 flex-col gap-1">
+          <AlertDialog.Title className="text-h2">{title}</AlertDialog.Title>
+          <AlertDialog.Description asChild>
+            <div className="text-fg-muted">{description}</div>
+          </AlertDialog.Description>
+        </div>
+      </div>
 
-          {reasonLabel !== undefined && (
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor={reasonId}
-                className="text-label text-fg after:text-danger after:content-['_*']"
-              >
-                {reasonLabel}
-              </label>
-              {reasonOptions && (
-                <Select
-                  label={reasonLabel}
-                  value={option ?? ''}
-                  onChange={setOption}
-                  placeholder="Chọn lý do"
-                  options={reasonOptions}
-                  className="w-full"
-                />
-              )}
-              {(!reasonOptions || chosen?.needsNote) && (
-                <textarea
-                  id={reasonId}
-                  rows={3}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  onBlur={() => setTouched(true)}
-                  aria-required="true"
-                  aria-invalid={touched && missingText ? true : undefined}
-                  placeholder={reasonOptions ? 'Ghi rõ lý do' : undefined}
-                  className={cn(INPUT_CLASS, 'h-auto py-2')}
-                />
-              )}
-              {touched && invalid && (
-                <p className="flex items-start gap-1 text-label text-danger">
-                  <Icon name="alert" size={16} className="mt-px shrink-0" />
-                  Cần ghi lý do trước khi tiếp tục.
-                </p>
-              )}
-            </div>
+      {reasonLabel !== undefined && (
+        <div className="flex flex-col gap-2">
+          <label
+            htmlFor={reasonId}
+            className="text-label text-fg after:text-danger after:content-['_*'_/_'']"
+          >
+            {reasonLabel}
+          </label>
+          {reasonOptions && (
+            <Select
+              label={reasonLabel}
+              value={option ?? ''}
+              onChange={setOption}
+              placeholder="Chọn lý do"
+              options={reasonOptions}
+              className="w-full"
+            />
           )}
-
-          {error && (
-            <p role="alert" className="flex items-start gap-1 text-label text-danger">
+          {(!reasonOptions || chosen?.needsNote) && (
+            <textarea
+              id={reasonId}
+              rows={3}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onBlur={() => setTouched(true)}
+              aria-required="true"
+              aria-invalid={touched && missingText ? true : undefined}
+              placeholder={reasonOptions ? 'Ghi rõ lý do' : undefined}
+              className={cn(INPUT_CLASS, 'h-auto py-2')}
+            />
+          )}
+          {touched && invalid && (
+            <p className="flex items-start gap-1 text-label text-danger">
               <Icon name="alert" size={16} className="mt-px shrink-0" />
-              {error}
+              Cần ghi lý do trước khi tiếp tục.
             </p>
           )}
+        </div>
+      )}
 
-          <div className="flex flex-wrap justify-end gap-2">
-            <AlertDialog.Cancel asChild>
-              <Button disabled={busy}>Huỷ</Button>
-            </AlertDialog.Cancel>
-            <Button
-              variant={tone === 'danger' ? 'danger' : 'primary'}
-              loading={busy}
-              onClick={() => {
-                setTouched(true);
-                if (!invalid) onConfirm({ option, text: text.trim() });
-              }}
-            >
-              {confirmLabel}
-            </Button>
-          </div>
-        </AlertDialog.Content>
+      {error && (
+        <p role="alert" className="flex items-start gap-1 text-label text-danger">
+          <Icon name="alert" size={16} className="mt-px shrink-0" />
+          {error}
+        </p>
+      )}
+
+      <div className="flex flex-wrap justify-end gap-2">
+        <AlertDialog.Cancel asChild>
+          <Button disabled={busy}>Huỷ</Button>
+        </AlertDialog.Cancel>
+        <Button
+          variant={tone === 'danger' ? 'danger' : 'primary'}
+          loading={busy}
+          onClick={() => {
+            setTouched(true);
+            if (!invalid) onConfirm({ option, text: text.trim() });
+          }}
+        >
+          {confirmLabel}
+        </Button>
+      </div>
+    </AlertDialog.Content>
+  );
+}
+
+/**
+ * Xác nhận một việc không hoàn tác được. Focus mặc định ở nút Huỷ; đang xử lý thì không đóng được.
+ * `reasonLabel`: bắt buộc ghi lý do; `reasonOptions`: chọn lý do từ danh mục (đọc từ cơ sở dữ liệu),
+ * mục có `needsNote` (vd "Khác") thì bắt buộc ghi thêm.
+ */
+export function ConfirmDialog(props: ConfirmProps) {
+  return (
+    <AlertDialog.Root
+      open={props.open}
+      onOpenChange={(next) => !props.busy && props.onOpenChange(next)}
+    >
+      <AlertDialog.Portal>
+        <AlertDialog.Overlay className={SCRIM} />
+        {/* Thân hộp thoại chỉ dựng khi mở: mỗi lần mở là ô lý do trống. */}
+        <ConfirmBody {...props} />
       </AlertDialog.Portal>
     </AlertDialog.Root>
   );

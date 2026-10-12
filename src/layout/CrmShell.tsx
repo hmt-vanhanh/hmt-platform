@@ -8,6 +8,8 @@ import { IconButton } from '../ui/Button';
 import { cn } from '../ui/cn';
 import { Icon } from '../ui/icons';
 import { Drawer, Select } from '../ui/Overlays';
+import { GlobalSearch } from '../features/search/GlobalSearch';
+import { NotificationBell } from '../features/notifications/NotificationBell';
 import { AccountMenu } from './AccountMenu';
 import { useProduct } from './useProduct';
 
@@ -208,8 +210,10 @@ export function CrmShell() {
           <p className="min-w-0 flex-1 truncate font-display text-h3 lg:hidden">
             Hòa Ma Toán · CRM
           </p>
+          <GlobalSearch />
           <div className="hidden min-w-0 flex-1 lg:block" />
           <BranchPicker className="hidden w-56 lg:flex" />
+          <NotificationBell />
           <AccountMenu portal="crm" roleLine={roleLine} />
         </header>
         <main className="min-w-0 flex-1 p-4 lg:p-6">

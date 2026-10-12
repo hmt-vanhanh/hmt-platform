@@ -18,6 +18,9 @@ export type SeedUser = {
 /** Danh sách tài khoản giả: key = phần trước @ (học sinh: mã HS). */
 export const SEED_USERS: SeedUser[] = [
   { key: 'admin.cs1', name: 'Quản trị (giả)', branch: 'CS1', roles: ['ADMIN'] },
+  // Hai quản trị viên ở Hội sở: kiểm thử giao diện máy tính và điện thoại mỗi bên dùng một tài khoản.
+  { key: 'admin.hs1', name: 'Quản trị Hội sở 1 (giả)', branch: 'CS3', roles: ['ADMIN'] },
+  { key: 'admin.hs2', name: 'Quản trị Hội sở 2 (giả)', branch: 'CS3', roles: ['ADMIN'] },
   { key: 'truongcs.cs1', name: 'Trưởng CS1 (giả)', branch: 'CS1', roles: ['BRANCH_MANAGER'] },
   { key: 'truongcs.cs5', name: 'Trưởng CS5 (giả)', branch: 'CS5', roles: ['BRANCH_MANAGER'] },
   { key: 'sale.cs1', name: 'Sale CS1 (giả)', branch: 'CS1', roles: ['SALES'] },
