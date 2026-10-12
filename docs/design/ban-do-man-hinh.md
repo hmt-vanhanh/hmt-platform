@@ -1,6 +1,6 @@
 # HMT Platform: bản đồ màn hình
 
-> Ghi chú của repo (12/10/2026): chép từ `HMT_BAN_DO_MAN_HINH.md` của anh Trường; các dòng CHUNG-02, CHUNG-03, CHUNG-08, CHUNG-13, QT-08 đã sửa theo chốt của anh chiều 12/10 (đánh dấu **(chốt 12/10)**). Mã luật `R-*` xem `docs/spec/04-luat-nghiep-vu.md`. **Bước 4 điều chỉnh TC-05, TC-09, TC-11**: Admin không duyệt phiếu thu, đảo khoản, phiếu chi trực tiếp (R-HT-01); cột Vai trò của ba màn này còn ghi "KT, AD". Chi tiết: `docs/nghiep-vu/doi-chieu-luat-1210.md`.
+> Ghi chú của repo (12/10/2026): chép từ `HMT_BAN_DO_MAN_HINH.md` của anh Trường; các dòng CHUNG-02, CHUNG-03, CHUNG-08, CHUNG-13, QT-08, QT-13 đã sửa theo chốt của anh chiều 12/10 (đánh dấu **(chốt 12/10)**). Mã luật `R-*` xem `docs/spec/04-luat-nghiep-vu.md`. **Bước 4 điều chỉnh TC-05, TC-09, TC-11**: Admin không duyệt phiếu thu, đảo khoản, phiếu chi trực tiếp (R-HT-01); cột Vai trò của ba màn này còn ghi "KT, AD". Chi tiết: `docs/nghiep-vu/doi-chieu-luat-1210.md`.
 
 Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là một màn hoặc hộp thoại; **mã màn là tên artboard**. Không thêm, bớt màn khi chưa ghi vào manifest.
 
@@ -8,7 +8,7 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 
 **Vai trò:** AD Admin · BM Trưởng cơ sở · SA Tuyển sinh · CS CSKH/vận hành lớp · KT Kế toán · GV Giáo viên · TG Trợ giảng · HS Học sinh · PH Phụ huynh.
 
-**Mã luật:** R-* xem file [luat-cho-thiet-ke.md](luat-cho-thiet-ke.md) (mục 4–5); S02-* luật xếp lớp; S03-* đăng nhập, quyền, cấu hình.
+**Mã luật:** R-* xem file [luat-cho-thiet-ke.md](luat-cho-thiet-ke.md) (mục 4–5); S02-* luật xếp lớp; S03-* đăng nhập, quyền, cấu hình: bảng mã ở [ma-luat-S02-S03.md](ma-luat-S02-S03.md).
 
 ## Khuôn màn (đợt 5.1)
 
@@ -78,7 +78,7 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 | QT-10 | Công tắc tính năng theo cơ sở | Cấu hình · K10 | B | Máy tính | AD | Bật từng phân hệ cho từng cơ sở (chạy CS5 trước) | Bật; Tắt | — | S03-11, R-HT-02, R-LMS-05 |
 | QT-11 | Nhật ký thao tác | Danh sách · K03 | B | Máy tính | AD | Ai, lúc nào, bảng nào, trường nào đổi từ gì sang gì; chỉ đọc | Lọc; Xuất | — | S03-12 |
 | QT-12 | Nhật ký đăng nhập và xuất file | Danh sách · K03 | C | Máy tính | AD | Đăng nhập thành công/thất bại, tạm khoá, các lần xuất file | Lọc; Mở khoá tạm | — | S03-18, S03-21 |
-| QT-13 | Tài khoản học sinh (cấp, khoá, đặt lại mật khẩu) | Danh sách · K03 | B | Máy tính | CS, AD | Cấp tài khoản theo mã HS, in/gửi mật khẩu tạm, đặt lại khi em quên | Cấp hàng loạt; Đặt lại mật khẩu; Khoá | KH-06 | S03-02, S03-04 |
+| QT-13 | Tài khoản học sinh (cấp, khoá, đặt lại mật khẩu) | Danh sách · K03 | B | Máy tính | AD (bước 4); CS từ giai đoạn 4 **(chốt 12/10)** | Cấp tài khoản theo mã HS, in/gửi mật khẩu tạm, đặt lại khi em quên | Cấp hàng loạt; Đặt lại mật khẩu; Khoá | KH-06 | S03-02, S03-04 |
 
 ## Đợt 5.3: Tuyển sinh, Khách hàng, Bán hàng, Thu chi (giai đoạn 1)
 

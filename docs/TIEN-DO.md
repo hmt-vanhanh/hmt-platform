@@ -26,8 +26,8 @@ Không có. Mọi PR #1–#14 đã gộp, mỗi commit gộp có link comment "O
 
 1. **Tài liệu 12/10 của anh Trường đã gộp vào repo (PR #14)**: spec 04 (132 luật, §10 Báo cáo, §11 Học tập, §12 Quyền và hệ
    thống), spec 02, mới `docs/spec/06-danh-muc-va-tham-so.md`, `docs/design/ban-do-man-hinh.md`,
-   `docs/design/luat-cho-thiet-ke.md`, `docs/van-hanh/so-tay-van-hanh.md`. **Chưa sửa code.** Mọi chỗ luật mới vênh với
-   code, kèm bước nên sửa: `docs/nghiep-vu/doi-chieu-luat-1210.md` (mục A: tám điểm anh đã chốt chiều 12/10; mục B, C: việc
+   `docs/design/luat-cho-thiet-ke.md`, `docs/design/ma-luat-S02-S03.md`, `docs/van-hanh/so-tay-van-hanh.md`. **Chưa sửa code.** Mọi chỗ luật mới vênh với
+   code, kèm bước nên sửa: `docs/nghiep-vu/doi-chieu-luat-1210.md` (mục A: các điểm anh đã chốt 12/10; mục B, C: việc
    phải sửa, phần lớn ở bước 4).
 2. **Đưa #12 (CS3 Hội sở) lên chạy thật** khi anh muốn: hmt-deploy > Deploy production, tag
    `staging-20261010-1840-c3bc365`. Cùng lúc chép `deploy/.github/workflows/bootstrap-admin.yml` mới sang hmt-deploy (chỉ đổi
@@ -36,12 +36,11 @@ Không có. Mọi PR #1–#14 đã gộp, mỗi commit gộp có link comment "O
    - Màn quản trị tài khoản (tạo, vai trò, cơ sở, khoá/mở, đặt lại mật khẩu) dùng Edge Function `admin-users` có sẵn.
    - Cơ sở là danh mục khoá (chốt 12/10): không thêm, không ngừng trên giao diện; màn QT-08 sửa tên hiển thị, địa chỉ,
      hotline và quản lý phòng học. Mở cơ sở mới qua migration.
-   - Các mục "Bước 4" trong `docs/nghiep-vu/doi-chieu-luat-1210.md` (tham số, khoá danh mục, tên giai đoạn con, lý do khoá
-     tài khoản, hai bước tối đa 2 thiết bị, đặt lại hai bước, vai trò có thời hạn, CSKH quản lý tài khoản học sinh…).
-   - Đổi tài khoản Admin của anh từ CS5 sang CS3 (qua màn quản trị, không sửa tay DB chạy thật).
-   - Sau đăng nhập: địa chỉ cũ (`next`) không thuộc cổng được vào thì tự về cổng của mình.
-   - Trang Đổi mật khẩu: gắn tên đăng nhập (trường username ẩn, `autocomplete`) để Chrome lưu đúng tài khoản.
-   - Giao diện tự đưa về trang đăng nhập khi phiên bị thu hồi (khoá, bỏ vai trò, đổi cơ sở).
+   - Các mục "Bước 4" trong `docs/nghiep-vu/doi-chieu-luat-1210.md` (anh đã đồng ý thứ tự): tham số (đổi "ghi đè theo cơ
+     sở", 3 tham số mới, giữ khoảng cho phép), khoá danh mục Môn/Khối/Trình độ và mục cha giai đoạn, đổi tên C4C, C4D,
+     L5B, lý do khoá tài khoản theo danh mục, hai bước tối đa 2 thiết bị, đặt lại hai bước, vai trò gán tạm có thời hạn,
+     hotline cơ sở, công tắc tính năng không có CS3, chế độ khôi phục của workflow `bootstrap-admin`. Màn QT-13 (tài
+     khoản học sinh) ở bước 4 chỉ Admin dùng; CSKH từ giai đoạn 4.
 4. **Trước GĐ4**: L2 trong `docs/nghiep-vu/phan-quyen.md` (học sinh, phụ huynh chỉ đọc phần của mình). Giai đoạn 3: chốt
    trường dữ liệu giáo viên được xem (đề xuất: không thấy số điện thoại, địa chỉ phụ huynh).
 5. **Để sau, khi anh sẵn sàng**: quên mật khẩu qua email (Resend/SMTP + DNS, Edge Function `send-email` đã có), tên miền

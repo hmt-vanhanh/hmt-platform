@@ -32,7 +32,7 @@ Không danh mục nào được xoá hay đổi mã.
 | 13 | Lý do huỷ test | 1 | Mở, mỗi lý do nối một nhóm con L5 | Như các nhóm con L5C–L5O ở 1.3 |
 | 14 | Hình thức test | 1 | Mở | Offline, Online |
 | 15 | Cấp độ đề test | 1 | Mở | Cơ bản, Nâng cao |
-| 16 | Loại hoạt động (lịch hẹn) | 1 | Mở | Gọi điện, Zalo, Email, Gặp trực tiếp, Thu tiền |
+| 16 | Loại hoạt động (lịch hẹn) | 1 | Mở | Gọi điện, Zalo, Email, Gặp trực tiếp, SMS, Nhắc thu tiền (**chốt 12/10**: giữ 6 mục đã nạp trong repo) |
 | 17 | Lý do liên hệ khi điểm danh | 1 | Mở | Không nghe máy, Đã nhắc vào lớp, Đã vào lớp, Xin nghỉ học, Khác |
 | 18 | Trạng thái BTVN | 1 | Khoá | Đã chấm, Làm chưa xong, Không làm, Nộp sau, Không áp dụng |
 | 19 | Nhóm, nhóm con đề nghị | 2 | Khoá mục cha và các nhóm con gắn nghiệp vụ | Theo R-CS-03, thêm nhóm con "Dừng học" |
@@ -72,16 +72,18 @@ Không danh mục nào được xoá hay đổi mã.
 Không có C3K.
 
 ### 1.3 Giai đoạn cơ hội (chỉ đi tới)
+
+**Chốt 12/10:** tên giai đoạn con ở 1.2, 1.3 lấy theo tên đã nạp trong repo. Chỉ đổi hai chỗ ở bước 4: C4C, C4D dùng chữ "cơ hội" thay cho "opp" (bảng 1.2 đã ghi tên mới); L5B thành "Đã xếp lịch test" (bảng 1.3 đã ghi tên mới).
 | Mã | Tên | Nhóm con |
 |---|---|---|
 | L1 | Khách hàng mới | (không có) |
 | L2 | Chưa liên hệ được | L2A Không nghe máy · L2B Không liên lạc được · L2C Bận gọi lại sau |
 | L3 | Không có nhu cầu | L3A Không có nhu cầu · L3B Chưa có nhu cầu ở thời điểm hiện tại · L3C Đang học ở nơi khác · L3D Không phù hợp về sản phẩm · L3E Không phù hợp về giá · L3F Không phù hợp về độ tuổi · L3G Không phù hợp về địa điểm · L3H Không nghe máy nhiều lần |
-| L4 | Khách hàng tiềm năng | L4A Cần gửi thêm thông tin · L4B Cần tư vấn thêm · L4C Cần tham khảo ý kiến · L4D Cần gọi lại vào dịp khác |
-| L5 | Đồng ý tham gia test | L5A Đồng ý tham gia test · L5B Đã xếp lịch test · L5C Huỷ test, không liên hệ được · L5D Huỷ test, PH bận không đưa đón được · L5E Huỷ test, con bận · L5F Huỷ test, con không muốn tham gia · L5G Huỷ test, con đang ôn thi · L5H Huỷ test, con ốm · L5I Huỷ test, gia đình đi du lịch · L5K Huỷ test, thời tiết không thuận lợi · L5N Huỷ test, con đang ở quê · L5M Huỷ test, lý do khác · L5O Huỷ test nhiều lần |
-| L6 | Đã tham gia test | L6A Chưa có kết quả · L6B Có kết quả, cần phân loại · L6C Học xuất sắc · L6D Học tốt · L6E Học khá · L6F Học trung bình · L6G Học yếu |
-| L7 | Tư vấn | L7A Cần đặt lịch tư vấn · L7B Đã tư vấn, khách hàng tiềm năng · L7C Đã tư vấn, dự thu · L7D Cần trao đổi thêm · L7E PH cân nhắc học phí · L7F PH cân nhắc chương trình · L7G PH cân nhắc thời gian · L7H PH cân nhắc địa điểm · L7I PH cân nhắc hình thức học · L7K PH cần trao đổi với người thân · L7L PH cần trao đổi với con |
-| L8 | Đăng ký học | L8A PH đặt cọc · L8B PH thanh toán chia đợt · L8C PH hoàn thành 100% học phí |
+| L4 | Khách hàng tiềm năng | L4A Tiềm năng, cần gửi thêm thông tin · L4B Tiềm năng, cần tư vấn thêm · L4C Tiềm năng, cần tham khảo ý kiến · L4D Tiềm năng, cần gọi lại vào dịp khác |
+| L5 | Đồng ý tham gia test | L5A Đồng ý tham gia test · L5B Đã xếp lịch test · L5C Huỷ test, không liên hệ được · L5D Huỷ test, PH bận không đưa đón được · L5E Huỷ test, con bận không tham gia được · L5F Huỷ test, con không muốn tham gia · L5G Huỷ test, con đang ôn thi · L5H Huỷ test, con ốm · L5I Huỷ test, gia đình đi du lịch · L5K Huỷ test, thời tiết không thuận lợi · L5N Huỷ test, con đang ở quê · L5M Huỷ test, lý do khác · L5O Huỷ test nhiều lần |
+| L6 | Đã tham gia test | L6A Đã tham gia test, chưa có kết quả test · L6B Đã tham gia test, có kết quả test, cần phân loại · L6C Đã tham gia test, học xuất sắc · L6D Đã tham gia test, học tốt · L6E Đã tham gia test, học khá · L6F Đã tham gia test, học trung bình · L6G Đã tham gia test, học yếu |
+| L7 | Tư vấn | L7A Cần đặt lịch tư vấn · L7B Đã tư vấn, khách hàng tiềm năng · L7C Đã tư vấn, dự thu · L7D Đã tư vấn, cần trao đổi thêm · L7E Đã tư vấn, PH cân nhắc học phí · L7F Đã tư vấn, PH cân nhắc chương trình học · L7G Đã tư vấn, PH cân nhắc thời gian học · L7H Đã tư vấn, PH cân nhắc địa điểm học · L7I Đã tư vấn, PH cân nhắc hình thức học · L7K Đã tư vấn, PH cần trao đổi với người thân · L7L Đã tư vấn, PH cần trao đổi với con |
+| L8 | Đăng ký học | L8A PH đặt cọc · L8B PH thanh toán chia để trả · L8C PH hoàn thành 100% học phí |
 
 ### 1.4 Giai đoạn phiếu tái tục
 | Mã | Tên | Ghi chú |
@@ -104,26 +106,28 @@ Không có C3K.
 | Nhóm | Tham số | Mặc định | Khoảng cho phép | Ghi đè theo cơ sở |
 |---|---|---|---|---|
 | Bán hàng | Hạn hiệu lực báo giá | 14 ngày | 1–90 | Không |
-| Bán hàng | Tiền cọc tối thiểu để ghi danh | 1.000.000 đ | 0–20.000.000 | Không |
+| Bán hàng | Tiền cọc tối thiểu để ghi danh | 1.000.000 đ | 0–100.000.000 | Không |
 | Bán hàng | Trần chiết khấu tổng (gồm giờ tặng) | 20% | 0–100% | Không |
-| Bán hàng | Phí xử lý hoàn phí | 10% | 0–50% | Không |
+| Bán hàng | Phí xử lý hoàn phí | 10% | 0–100% | Không |
 | Ghi danh | Thời hạn gói (chỉ dự báo) | 6 tháng | 1–24 | Không |
-| Ghi danh | Bảo lưu tối đa mỗi lần | 6 tháng | 1–12 | Không |
-| Ghi danh | Cho học trước tối đa | 2 buổi | 0–5 | Có |
-| Ghi danh | Khối tách Đại, Hình | 7 | 6–10 | Không |
-| Tái tục | Ngưỡng giờ còn | 10 giờ | 0–50 | Có |
-| Tái tục | Ngưỡng ngày hết giờ dự kiến | 30 ngày | 0–120 | Có |
+| Ghi danh | Bảo lưu tối đa mỗi lần | 6 tháng | 1–24 | Không |
+| Ghi danh | Cho học trước tối đa | 2 buổi | 0–10 | Có |
+| Ghi danh | Khối tách Đại, Hình | 7 | 2–12 | Không |
+| Tái tục | Ngưỡng giờ còn | 10 giờ | 0–100 | Có |
+| Tái tục | Ngưỡng ngày hết giờ dự kiến | 30 ngày | 0–180 | Có |
 | Tái tục | Số buổi vắng gắn cờ rủi ro | 3 buổi | 1–20 | Có |
-| Tái tục | Khoảng thời gian đếm buổi vắng | 30 ngày gần nhất | 7–180 | Có |
-| Buổi học | Tự chốt danh sách: chu kỳ quét | 30 phút | 5–120 | Không |
+| Tái tục | Khoảng thời gian đếm buổi vắng (mới) | 30 ngày gần nhất | 7–180 | Có |
+| Buổi học | Tự chốt danh sách: chu kỳ quét | 30 phút | 0–240 | Không |
 | Buổi học | Tự chốt danh sách: các buổi bắt đầu trong | 2 giờ tới | 1–24 | Có |
-| Buổi học | Học thử tối đa mỗi cơ hội | 2 buổi | 0–5 | Có |
+| Buổi học | Học thử tối đa mỗi cơ hội (mới) | 2 buổi | 0–5 | Có |
 | Giáo viên | Hạn hoàn tất buổi | 8 giờ | 1–72 | Không |
-| CSKH | SLA phản hồi, xử lý (từng loại, mức độ) | Theo R-CS-08 | 1–720 giờ | Không |
-| CSKH | Mở lại khiếu nại trong | 7 ngày | 0–30 | Không |
-| CSKH | Hạn phụ huynh xác nhận phương án | 3 ngày | 1–14 | Không |
-| Đăng nhập | Số lần sai trước khi tạm khoá | 10 lần | 3–20 | Không |
-| Đăng nhập | Thời gian tạm khoá | 15 phút | 5–1.440 | Không |
-| Đăng nhập | Tự đăng xuất nhân viên | 60 phút | 15–480 | Không |
-| Đăng nhập | Tự đăng xuất giáo viên, trợ giảng | 7 ngày | 1–30 | Không |
-| Đăng nhập | Tự đăng xuất học sinh | 7 ngày | 1–30 | Không |
+| CSKH | SLA phản hồi, xử lý (từng loại, mức độ) | Theo R-CS-08 | Phản hồi 1–168 giờ; xử lý xong 1–30 ngày (hoàn tiền 1–60 ngày) | Không |
+| CSKH | Mở lại khiếu nại trong | 7 ngày | 0–90 | Không |
+| CSKH | Hạn phụ huynh xác nhận phương án (mới) | 3 ngày | 1–14 | Không |
+| Đăng nhập | Số lần sai trước khi tạm khoá | 10 lần | 3–50 | Không |
+| Đăng nhập | Thời gian tạm khoá | 15 phút | 1–1.440 | Không |
+| Đăng nhập | Tự đăng xuất nhân viên | 60 phút | 5–1.440 | Không |
+| Đăng nhập | Tự đăng xuất giáo viên, trợ giảng | 7 ngày | 5 phút–14 ngày (lưu bằng phút: 5–20.160; màn Cài đặt hiện theo ngày) | Không |
+| Đăng nhập | Tự đăng xuất học sinh | 7 ngày | 5 phút–14 ngày (lưu bằng phút: 5–20.160; màn Cài đặt hiện theo ngày) | Không |
+
+**Chốt 12/10:** khoảng cho phép lấy theo cơ sở dữ liệu đã có (bảng trên đã sửa cho khớp); ba tham số "(mới)" dùng khoảng ghi ở đây. Cột "Ghi đè theo cơ sở" theo bảng này, cơ sở dữ liệu sửa theo ở bước 4. "Tự chốt danh sách: chu kỳ quét" là tham số `session_autoclose_before_minutes`: tên hiển thị và mô tả trong cơ sở dữ liệu đang ghi "trước giờ học", sửa cho đúng nghĩa ở bước 4.

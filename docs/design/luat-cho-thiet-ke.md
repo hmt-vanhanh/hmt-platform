@@ -1,6 +1,6 @@
 # HMT Platform: luật nghiệp vụ cho người thiết kế
 
-> Ghi chú của repo (12/10/2026): chép nguyên từ `HMT_LUAT_CHO_THIET_KE.md` của anh Trường. Đây là bản rút gọn cho người vẽ giao diện; **chỗ nào khác `docs/spec/04-luat-nghiep-vu.md`, `docs/spec/02-chuan-ma-va-danh-muc.md` thì spec đúng** (ví dụ mục 2 còn mã gói có hình thức, mục 4 chưa có "Đã xếp lớp"). Dòng "Admin làm được mọi việc, kể cả việc chỉ dành cho Kế toán" ở mục 9 đã được anh chốt lại: xem R-HT-01 trong spec 04. `HMT_DANH_MUC_VA_THAM_SO.md` = `docs/spec/06-danh-muc-va-tham-so.md`.
+> Ghi chú của repo (12/10/2026): chép nguyên từ `HMT_LUAT_CHO_THIET_KE.md` của anh Trường. Đây là bản rút gọn cho người vẽ giao diện; **chỗ nào khác `docs/spec/04-luat-nghiep-vu.md`, `docs/spec/02-chuan-ma-va-danh-muc.md` thì spec đúng** (ví dụ mục 2 còn mã gói có hình thức, mục 4 chưa có "Đã xếp lớp"). Dòng "Admin làm được mọi việc, kể cả việc chỉ dành cho Kế toán" ở mục 9 đã được anh chốt lại: xem R-HT-01 trong spec 04. `HMT_DANH_MUC_VA_THAM_SO.md` = `docs/spec/06-danh-muc-va-tham-so.md`. Bảng mã `S02-*`, `S03-*`: [ma-luat-S02-S03.md](ma-luat-S02-S03.md).
 
 Bản rút gọn của luật nghiệp vụ (file 04), chuẩn mã (file 02) và đặc tả nền tảng (file 03), viết cho người vẽ giao diện. Đây là nghiệp vụ đã chốt: **vẽ đúng như ghi, không tự thêm nghiệp vụ**. Chỗ nào không có ở đây thì ghi vào "Câu hỏi mở" trong manifest, không đoán.
 
