@@ -17,7 +17,7 @@ Không danh mục nào được xoá hay đổi mã.
 
 | # | Danh mục | Cấp | Khoá | Giá trị nạp sẵn |
 |---|---|---|---|---|
-| 1 | Cơ sở | 1 | Khoá | CS1 Nguyễn Chí Thanh, CS2 Đỗ Quang, CS3 Hội sở, CS4 Hà Đông, CS5 Mỹ Đình |
+| 1 | Cơ sở | 1 | Khoá | CS1 Nguyễn Chí Thanh, CS2 Đỗ Quang, CS3 Hội sở, CS4 Hà Đông, CS5 Mỹ Đình. **(chốt 12/10)** Không thêm, không ngừng trên giao diện (mở cơ sở mới qua migration); sửa được tên hiển thị, địa chỉ, hotline |
 | 2 | Phòng học | 1, theo cơ sở | Mở | Theo từng cơ sở (CS3 không có) |
 | 3 | Môn | 1 | Khoá | TOAN, DAI, HINH, LY, HOA, VAN, ANH, KHTN, TRUNG, SAT |
 | 4 | Khối | 1 | Khoá | K02–K12 |
@@ -47,7 +47,7 @@ Không danh mục nào được xoá hay đổi mã.
 | 28 | Lý do không tái tục | 1 | Mở | Học phí, Chất lượng, Lịch học, Chuyển nhà, Học nơi khác, Đủ mục tiêu, Khác |
 | 31 | Lý do đảo khoản tiền | 1 | Mở | Nhập sai số tiền, Trùng phiếu, Sai đơn hoặc sai khách, Khác |
 | 32 | Lý do khoá tài khoản | 1 | Mở | Nghỉ việc, Dừng học, Tạm nghỉ, Nghi lộ mật khẩu, Khác |
-| 29 | Tỉnh, phường | 2 | Mở | Nạp từ file seed (143 phường, xã) |
+| 29 | Tỉnh, phường | 2 | Mở | Nạp từ file seed (126 phường, xã của Hà Nội; **chốt 12/10**: lấy theo số đã nạp trong repo) |
 | 30 | Tên hiển thị các bước trạng thái (lớp, buổi, ghi danh, đơn, phiếu thu, ticket…) | 1 | Khoá | Theo file luật mục 4 |
 
 ### 1.1 Nguồn lead (loại → nguồn → kênh)

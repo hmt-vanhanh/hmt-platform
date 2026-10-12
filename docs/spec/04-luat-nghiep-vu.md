@@ -269,7 +269,7 @@ Lộ trình: ticket **đề nghị** làm ở giai đoạn 2 (cùng chuyển l�
 
 | Mã | Luật | |
 |---|---|---|
-| R-HT-01 | Admin làm được mọi màn, mọi việc ở mọi cơ sở, **kể cả** duyệt phiếu thu, đảo khoản, duyệt yêu cầu buổi (làm thay khi người phụ trách vắng); lịch sử ghi "Admin duyệt thay". | [CHỐT] |
+| R-HT-01 | Admin làm được mọi màn, mọi việc **không dính tiền** ở mọi cơ sở, kể cả làm thay khi người phụ trách vắng: duyệt yêu cầu buổi, đơn hàng, lớp, ticket; lịch sử ghi "Admin duyệt thay". **Việc tiền** (duyệt phiếu thu, đảo khoản, phiếu chi) Admin **không duyệt trực tiếp** (giữ chốt 10/10): kế toán vắng thì Admin gán tạm vai trò Kế toán cho người làm thay, có nhật ký, **có thời hạn**. (Chốt lại chiều 12/10; bản 12/10 đầu ghi Admin duyệt cả phiếu thu, đảo khoản.) | [CHỐT] |
 | R-HT-02 | Ô chọn cơ sở khi xem dữ liệu nghiệp vụ không có CS3 Hội sở; riêng màn người dùng có CS3 (nhân viên Hội sở thuộc CS3). Công tắc tính năng không có cột CS3. | [CHỐT] |
 | R-HT-03 | Đăng nhập sai `login_lock_after_failures` (10) lần thì tạm khoá `login_lock_minutes` (15) phút; đăng nhập học sinh cũng dùng Turnstile. Thời gian tự đăng xuất là tham số theo nhóm người dùng. | [CHỐT] |
 | R-HT-04 | Danh mục lý do luôn có "Khác"; chọn "Khác" thì bắt buộc ghi chú. Danh mục "Lý do từ chối" có trường "Áp dụng cho" (báo giá, đơn, phiếu thu, lớp, ticket, yêu cầu buổi). Có danh mục riêng "Lý do đảo khoản", "Lý do khoá tài khoản", "Lý do không tái tục", "Lý do điều chỉnh giờ". Danh sách đầy đủ: `docs/spec/06-danh-muc-va-tham-so.md` mục 1. | [CHỐT] |

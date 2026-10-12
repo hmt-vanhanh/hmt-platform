@@ -3,18 +3,30 @@
 Lập khi gộp tài liệu 12/10 vào `docs/spec/` (04, 02, 06) và `docs/design/ban-do-man-hinh.md`. **Chưa sửa code.**
 Mỗi dòng: chỗ vênh, file liên quan, nên sửa ở bước nào. Sửa xong dòng nào thì xoá dòng đó; hết thì xoá file.
 
-## A. Cần anh Trường chốt (hai nguồn nói khác nhau)
+## A. Đã chốt chiều 12/10 (tám điểm hai nguồn nói khác nhau)
 
-| # | Nội dung vênh | Nguồn | Em đề xuất |
-|---|---|---|---|
-| A1 | **Admin duyệt thay** phiếu thu, đảo khoản, yêu cầu buổi (R-HT-01, lịch sử ghi "Admin duyệt thay") **ngược với chốt 10/10** ở PR #7: ADMIN không có quyền Duyệt phiếu thu, kế toán; kế toán vắng thì gán tạm vai trò ACCOUNTANT | spec 04 §12 ↔ `supabase/migrations/20261010000010_ma_tran_quyen.sql`, `007_phan_quyen.test.sql`, `docs/nghiep-vu/phan-quyen.md` mục "Kế toán vắng" | Theo bản mới hơn (12/10): cấp lại quyền Duyệt `RECEIPT`, `ACCOUNTING` cho ADMIN, lịch sử ghi "Admin duyệt thay"; bỏ cách gán tạm ACCOUNTANT. Sửa bằng migration ở bước 4 |
-| A2 | Danh mục **Cơ sở là "Khoá"** (không thêm, không ngừng; spec 06 #1) và màn QT-08 chỉ có "Thêm phòng; Ngừng" **ngược với việc đã ghi cho bước 4**: Admin thêm, Ngừng cơ sở trên giao diện | spec 06, bản đồ màn hình ↔ `docs/TIEN-DO.md` | Theo spec 06: bỏ việc quản lý cơ sở trên giao diện; mở cơ sở mới thì làm migration (như CS3) |
-| A3 | Màn **CHUNG-08 "Tài khoản bị khoá / tạm khoá"** báo rõ lý do **ngược với chốt 10/10** (PR #7): sai mật khẩu, không có tài khoản, bị khoá đều trả một câu; khoá tạm trả "Đăng nhập tạm thời bị chặn" | bản đồ màn hình ↔ `supabase/functions/_shared/login-rules.ts` | Giữ chốt 10/10 (không lộ tài khoản); CHUNG-08 chỉ còn trường hợp "tạm chặn" và lời dặn liên hệ quản trị |
-| A4 | CHUNG-02, CHUNG-03 có **mã dự phòng** cho hai bước; Supabase Auth (TOTP) không có mã dự phòng sẵn | bản đồ màn hình ↔ `src/pages/MfaPage.tsx` | Bỏ mã dự phòng; mất điện thoại thì Admin "Đặt lại hai bước" (QT-02). Hoặc tự làm mã dự phòng (thêm bảng, hàm): cần anh chốt |
-| A5 | Tỉnh, phường: spec 06 #29 ghi **143 phường, xã**; đã nạp **126** (anh duyệt 10/10, NQ 1656) | spec 06 ↔ `20261010000003_danh_muc_du_lieu.sql`, `docs/nghiep-vu/lam-sach-du-lieu-cu.md` | Giữ 126, sửa con số trong spec 06 |
-| A6 | Loại hoạt động: spec 06 #16 có 5 mục, tên **"Thu tiền"**; đã nạp 6 mục, có **SMS** và tên **"Nhắc thu tiền"** (chốt bước 2) | spec 06 ↔ migration 003 | Giữ bản đã nạp (danh mục mở, đổi được trên QT-07) |
-| A7 | **QT-13**: CSKH cấp tài khoản học sinh, đặt lại mật khẩu, khoá; hiện mọi hàm quản trị tài khoản chỉ ADMIN | bản đồ màn hình ↔ `20261010000012_quan_tri_tai_khoan.sql`, Edge Function `admin-users` | Thêm quyền riêng trong ma trận (phân hệ `ACCOUNT`, hành động Tạo/Sửa, chỉ tài khoản học sinh trong cơ sở mình); làm ở giai đoạn 4 cùng cổng Học tập |
-| A8 | Bản đồ màn hình dẫn mã luật `S02-*`, `S03-*` và file `HMT_LUAT_CHO_THIET_KE.md`: **không có trong repo** | `docs/design/ban-do-man-hinh.md` | Anh gửi file đó, hoặc bảng `S03-xx` → mục trong spec 03 |
+| # | Điểm vênh | Anh Trường chốt | Tài liệu đã sửa | Việc code phát sinh |
+|---|---|---|---|---|
+| A1 | Admin duyệt thay việc tiền | **Việc tiền** (duyệt phiếu thu, đảo khoản, phiếu chi): giữ chốt 10/10, Admin không duyệt trực tiếp; kế toán vắng thì gán tạm vai trò Kế toán, có nhật ký, **có thời hạn**. **Việc không dính tiền** (yêu cầu buổi, đơn, lớp, ticket): Admin làm thay trực tiếp, lịch sử ghi "Admin duyệt thay" | R-HT-01 (spec 04) | Ma trận quyền hiện tại đã đúng. Mới: B17 (vai trò có thời hạn), B18 (nhãn "Admin duyệt thay"), B19 (màn TC-05, TC-09, TC-11) |
+| A2 | Cơ sở có thêm được trên giao diện không | Theo spec 06: danh mục khoá, **không thêm, không ngừng** trên giao diện; sửa được tên hiển thị, địa chỉ, hotline; phòng học thêm, sửa, ngừng được; mở cơ sở mới qua migration | spec 06 #1, QT-08, `docs/TIEN-DO.md` | B20 (cột hotline, hàm sửa thông tin cơ sở) |
+| A3 | Màn CHUNG-08 báo "tài khoản bị khoá" | Giữ chốt 10/10: đăng nhập không lộ trạng thái khoá. CHUNG-08 là thông báo chung "Không đăng nhập được", kèm hướng dẫn liên hệ quản trị | CHUNG-08 | Code đăng nhập đã đúng; bước 4 dựng màn theo câu mới |
+| A4 | Mã dự phòng hai bước | **Bỏ mã dự phòng.** Mỗi người đăng ký tối đa **2 thiết bị TOTP**. Admin đặt lại hai bước cho người khác ở QT-02. Admin mất cả hai thiết bị: khôi phục bằng workflow `bootstrap-admin` ở hmt-deploy | CHUNG-02, CHUNG-03, CHUNG-13; `docs/van-hanh/so-tay-van-hanh.md` | B16 (đặt lại hai bước), B21 (giới hạn 2 thiết bị), B22 (workflow khôi phục) |
+| B17 | Gán tạm vai trò Kế toán **có thời hạn** (A1): bảng `app.user_role` chưa có ngày hết hạn; hết hạn phải tự tắt vai trò và thu hồi phiên | `20261010000009_vai_tro_tai_khoan_quyen.sql`, `20261010000013_bao_ve_admin_thu_hoi_phien.sql`; `docs/nghiep-vu/phan-quyen.md` mục "Kế toán vắng" | Bước 4 (QT-02) |
+| B18 | Lịch sử ghi **"Admin duyệt thay"** khi Admin duyệt việc không dính tiền (A1) | Các hàm duyệt (chưa có) | Từ giai đoạn 1, trong từng hàm duyệt |
+| B19 | Màn **TC-05, TC-09, TC-11** còn ghi vai trò "KT, AD" và dẫn R-HT-01: Admin chỉ xem, không có nút Duyệt, Đảo, Lập phiếu chi (A1) | `docs/design/ban-do-man-hinh.md` | Bước 4 (khung giao diện), dựng thật ở giai đoạn 1, 2 |
+| B20 | Cơ sở sửa được tên hiển thị, địa chỉ, **hotline** (A2): bảng `app.branch` chưa có cột hotline, chưa có hàm cho Admin sửa | `20261010000002_danh_muc.sql` | Bước 4 (QT-08) |
+| B21 | Tối đa **2 thiết bị TOTP** mỗi người (A4): Supabase đang cho 10 (`max_enrolled_factors` trong `supabase/config.toml`; trên hmt-staging, hmt-prod đặt ở Authentication > Multi-Factor). Trang hai bước chưa có chỗ thêm, gỡ thiết bị | `supabase/config.toml`, `src/pages/MfaPage.tsx` | Bước 4 (CHUNG-13); anh đổi số trên hai project |
+| B22 | **Khôi phục Admin mất cả hai thiết bị** bằng workflow `bootstrap-admin` (A4): workflow hiện từ chối khi đã có ADMIN và không gỡ được thiết bị hai bước | `deploy/.github/workflows/bootstrap-admin.yml` | Bước 4 |
+| B23 | Loại hoạt động (A6): Ngừng `SMS`; đổi tên `NHAC_THU_TIEN` từ "Nhắc thu tiền" thành "Thu tiền" | migration 003 | Bước 4, một migration |
+| B24 | **CSKH** cấp, khoá, đặt lại mật khẩu tài khoản **học sinh cơ sở mình** (A7): các hàm `app.admin_*` và Edge Function `admin-users` chỉ cho ADMIN | `20261010000012_quan_tri_tai_khoan.sql`, `20261010000014_sua_loi_soat_bao_mat.sql`, `supabase/functions/admin-users` | Bước 4 (QT-13): thêm quyền trong ma trận (phân hệ `ACCOUNT`), hàm chỉ nhận vai trò STUDENT, đúng cơ sở |
+| A5 | 143 hay 126 phường, xã | Dùng số đã nạp trong repo (126) | spec 06 #29 | Không |
+| A6 | Loại hoạt động | Gọi điện, Zalo, Email, Gặp trực tiếp, **Thu tiền** (danh mục mở) | spec 06 #16 (đã đúng) | B23 (Ngừng "SMS", đổi tên "Nhắc thu tiền" thành "Thu tiền") |
+| A7 | Ai cấp tài khoản học sinh | **CSKH** cấp, khoá, đặt lại mật khẩu tài khoản **học sinh ở cơ sở mình** (spec 03); không cấp tài khoản nhân viên | QT-13 (đã đúng) | B24 |
+| A8 | File luật cho thiết kế | Đã đưa vào `docs/design/luat-cho-thiet-ke.md`, sửa link trong bản đồ màn hình | `docs/design/` | Không |
+
+**Còn một chỗ chưa rõ (không chặn việc):** bản đồ màn hình dùng mã `S03-01`…`S03-24` (đăng nhập, quyền, cấu hình) và `S02-*`
+(xếp lớp). File luật cho thiết kế không định nghĩa các mã này, spec 03 trong repo cũng không đánh số như vậy. Khi dựng màn ở
+bước 4, em đọc theo nội dung cột "Nội dung", "Hành động"; nếu anh có bảng `S03-xx` thì gửi thêm.
 
 ## B. Dữ liệu, hàm đã có nhưng khác luật mới (sửa bằng migration, không sửa migration cũ)
 

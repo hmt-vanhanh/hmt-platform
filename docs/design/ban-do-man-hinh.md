@@ -1,6 +1,6 @@
 # HMT Platform: bản đồ màn hình
 
-> Ghi chú của repo (12/10/2026): chép nguyên từ `HMT_BAN_DO_MAN_HINH.md` của anh Trường. Mã luật `R-*` xem `docs/spec/04-luat-nghiep-vu.md`. Mã `S02-*`, `S03-*` và file `HMT_LUAT_CHO_THIET_KE.md` chưa có trong repo (xem `docs/nghiep-vu/doi-chieu-luat-1210.md` mục A8).
+> Ghi chú của repo (12/10/2026): chép từ `HMT_BAN_DO_MAN_HINH.md` của anh Trường; các dòng CHUNG-02, CHUNG-03, CHUNG-08, CHUNG-13, QT-08 đã sửa theo chốt của anh chiều 12/10 (đánh dấu **(chốt 12/10)**). Mã luật `R-*` xem `docs/spec/04-luat-nghiep-vu.md`. **Bước 4 điều chỉnh TC-05, TC-09, TC-11**: Admin không duyệt phiếu thu, đảo khoản, phiếu chi trực tiếp (R-HT-01); cột Vai trò của ba màn này còn ghi "KT, AD". Chi tiết: `docs/nghiep-vu/doi-chieu-luat-1210.md`.
 
 Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là một màn hoặc hộp thoại; **mã màn là tên artboard**. Không thêm, bớt màn khi chưa ghi vào manifest.
 
@@ -8,7 +8,7 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 
 **Vai trò:** AD Admin · BM Trưởng cơ sở · SA Tuyển sinh · CS CSKH/vận hành lớp · KT Kế toán · GV Giáo viên · TG Trợ giảng · HS Học sinh · PH Phụ huynh.
 
-**Mã luật:** R-* xem file HMT_LUAT_CHO_THIET_KE.md (mục 4–5); S02-* luật xếp lớp; S03-* đăng nhập, quyền, cấu hình.
+**Mã luật:** R-* xem file [luat-cho-thiet-ke.md](luat-cho-thiet-ke.md) (mục 4–5); S02-* luật xếp lớp; S03-* đăng nhập, quyền, cấu hình.
 
 ## Khuôn màn (đợt 5.1)
 
@@ -39,18 +39,18 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 | Mã | Tên màn | Loại · khuôn | Mức | Thiết bị | Vai trò | Nội dung | Hành động | Dẫn tới | Luật |
 |---|---|---|---|---|---|---|---|---|---|
 | CHUNG-01 | Đăng nhập nhân viên, giáo viên | Trang · K11 | A | Cả hai | Tất cả NV, GV, TG | Đăng nhập bằng email + mật khẩu, có Turnstile | Đăng nhập; Quên mật khẩu | CHUNG-04, CHUNG-02, CHUNG-10 | S03-01, S03-18, R-HT-03 |
-| CHUNG-02 | Xác thực hai bước (nhập mã TOTP) | Trang · K11 | B | Cả hai | AD, KT | Nhập mã 6 số sau khi đăng nhập | Xác nhận; Dùng mã dự phòng | CHUNG-10 | S03-05 |
-| CHUNG-03 | Thiết lập xác thực hai bước lần đầu | Trang · K11 | B | Cả hai | AD, KT | Quét QR, nhập mã xác nhận, lưu mã dự phòng | Quét mã; Xác nhận | CHUNG-10 | S03-05 |
+| CHUNG-02 | Xác thực hai bước (nhập mã TOTP) | Trang · K11 | B | Cả hai | AD, KT | Nhập mã 6 số sau khi đăng nhập. **(chốt 12/10)** Không có mã dự phòng | Xác nhận | CHUNG-10 | S03-05 |
+| CHUNG-03 | Thiết lập xác thực hai bước lần đầu | Trang · K11 | B | Cả hai | AD, KT | Quét QR, nhập mã xác nhận. **(chốt 12/10)** Không có mã dự phòng; mỗi người đăng ký tối đa 2 thiết bị | Quét mã; Xác nhận | CHUNG-10 | S03-05 |
 | CHUNG-04 | Quên mật khẩu (gửi email đặt lại) | Trang · K11 | B | Cả hai | Tất cả NV, GV, TG | Nhân viên tự đặt lại qua email | Gửi email | CHUNG-05 | S03-04 |
 | CHUNG-05 | Đặt mật khẩu mới (từ link email) | Trang · K11 | C | Cả hai | Tất cả NV, GV, TG | Đặt mật khẩu mới theo luật tối thiểu 8 ký tự, có chữ và số | Lưu | CHUNG-01 | S03-04 |
 | CHUNG-06 | Đăng nhập học sinh (mã HS) | Trang · K11 | A | Điện thoại | HS | Đăng nhập bằng mã học sinh + mật khẩu trung tâm cấp; quên mật khẩu thì nhờ CSKH | Đăng nhập | CHUNG-07, HT-01 | S03-02, S03-04, R-HT-03 |
 | CHUNG-07 | Đổi mật khẩu bắt buộc lần đầu | Trang · K11 | B | Cả hai | HS, Tất cả NV | Người được cấp mật khẩu tạm phải đổi ngay | Lưu | HT-01, CHUNG-10 | S03-02 |
-| CHUNG-08 | Tài khoản bị khoá / tạm khoá | Trang · K11 | C | Cả hai | Tất cả | Báo tài khoản bị khoá (nghỉ việc, dừng học) hoặc tạm khoá do sai nhiều lần, chỉ cách liên hệ | Quay lại | CHUNG-01 | S03-03, S03-18, R-HT-03 |
+| CHUNG-08 | Không đăng nhập được **(chốt 12/10)** | Trang · K11 | C | Cả hai | Tất cả | Thông báo chung "Không đăng nhập được", kèm hướng dẫn liên hệ quản trị. Không nói tài khoản bị khoá hay tạm khoá (đăng nhập không lộ trạng thái khoá, chốt 10/10) | Quay lại | CHUNG-01 | S03-03, S03-18, R-HT-03 |
 | CHUNG-09 | Hết phiên làm việc | Hộp thoại · K08 | C | Cả hai | Tất cả | Tự đăng xuất khi không dùng quá thời gian theo vai trò | Đăng nhập lại | CHUNG-01 | S03-19 |
 | CHUNG-10 | Khung ứng dụng CRM (menu trái, thanh trên, chọn cơ sở; điện thoại: menu thu gọn) | Trang · K01 | A | Cả hai | Tất cả NV, AD | Menu dựng từ ma trận quyền; Admin/Kế toán chọn cơ sở xem; ô tìm kiếm, thông báo, tài khoản | Chuyển phân hệ; Chọn cơ sở; Tìm kiếm; Mở thông báo | CHUNG-11, CHUNG-12, CHUNG-13, CHUNG-14 | S03-06, S03-23, R-HT-01, R-HT-02 |
 | CHUNG-11 | Tìm kiếm toàn hệ thống | Hộp thoại · K08 | B | Máy tính | Tất cả NV, AD | Tìm học sinh, phụ huynh, lead, đơn, phiếu thu, lớp theo tên, SĐT, mã mới, mã cũ | Mở bản ghi | Mọi màn bản ghi | S03-15 |
 | CHUNG-12 | Trung tâm thông báo | Danh sách · K03 | B | Cả hai | Tất cả | Cảnh báo SLA, quá hạn, cho học trước vượt hạn mức, khiếu nại nghiêm trọng, việc chờ duyệt | Đánh dấu đã đọc; Mở bản ghi | Bản ghi liên quan | R-CS-08, R-CS-04, R-GD-12, R-GV-05 |
-| CHUNG-13 | Hồ sơ cá nhân (đổi mật khẩu, hai bước, phiên đăng nhập) | Biểu mẫu · K07 | C | Cả hai | Tất cả | Xem thông tin của mình, đổi mật khẩu, quản lý hai bước | Đổi mật khẩu; Bật/đặt lại hai bước | CHUNG-03 | S03-05 |
+| CHUNG-13 | Hồ sơ cá nhân (đổi mật khẩu, hai bước, phiên đăng nhập) | Biểu mẫu · K07 | C | Cả hai | Tất cả | Xem thông tin của mình, đổi mật khẩu, quản lý hai bước. **(chốt 12/10)** Tối đa 2 thiết bị TOTP | Đổi mật khẩu; Thêm, gỡ thiết bị hai bước | CHUNG-03 | S03-05 |
 | CHUNG-14 | Trang chủ CRM theo vai trò (việc của tôi hôm nay) | Tổng quan · K09 | A | Máy tính | SA, CS, BM, KT, AD | Mỗi vai trò thấy việc cần làm: lịch hẹn hôm nay, phiếu chờ duyệt, buổi chưa điểm danh, ticket sắp quá hạn | Mở danh sách lọc sẵn | TS-12, TC-04, BUOI-01, CS-01, CHUNG-15 | R-CRM-07 |
 | CHUNG-16 | Không có quyền truy cập | Trang · K11 | C | Cả hai | Tất cả | Mở link bản ghi ngoài phạm vi: báo rõ, không lộ dữ liệu | Về trang chủ | CHUNG-14 | S03-16 |
 | CHUNG-17 | Không tìm thấy / lỗi hệ thống | Trang · K11 | C | Cả hai | Tất cả | Link sai, bản ghi không tồn tại, lỗi máy chủ (thông báo dễ hiểu, mã lỗi để báo IT) | Về trang chủ; Thử lại | CHUNG-14 | S03-16 |
@@ -73,7 +73,7 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 | QT-05 | Ma trận quyền (vai trò × phân hệ × hành động × phạm vi) | Cấu hình · K10 | A | Máy tính | AD | Sửa quyền xem, tạo, sửa, huỷ, duyệt, xuất, giao việc; có hiệu lực và nhật ký | Sửa; Xem lịch sử | QT-11 | S03-07, S03-10 |
 | QT-06 | Danh mục (danh sách các danh mục) | Danh sách · K10 | B | Máy tính | AD | Mọi danh mục: hệ thống (khoá) và mở; số mục, trạng thái | Mở danh mục | QT-07 | S03-08 |
 | QT-07 | Danh mục (sửa các mục) | Cấu hình · K10 | A | Máy tính | AD | Thêm, đổi tên hiển thị, đổi thứ tự, Ngừng; danh mục nhiều cấp (giai đoạn → nhóm con; nguồn → kênh; tỉnh → phường; nhóm → nhóm con ticket); danh mục khoá chỉ đổi tên | Thêm; Đổi tên; Kéo thứ tự; Ngừng | — | S03-08, R-CS-11, R-GV-11, R-HT-04 |
-| QT-08 | Cơ sở và phòng học | Cấu hình · K10 | B | Máy tính | AD | Cơ sở (CS3 Hội sở không có phòng), phòng học từng cơ sở, sức chứa | Thêm phòng; Ngừng | — | S03-24, R-LOP-08 |
+| QT-08 | Cơ sở và phòng học | Cấu hình · K10 | B | Máy tính | AD | Cơ sở (CS3 Hội sở không có phòng), phòng học từng cơ sở, sức chứa. **(chốt 12/10)** Cơ sở là danh mục khoá: không thêm, không ngừng trên giao diện (mở cơ sở mới qua migration); sửa được tên hiển thị, địa chỉ, hotline | Sửa tên, địa chỉ, hotline cơ sở; Thêm, sửa, ngừng phòng | — | S03-24, R-LOP-08 |
 | QT-09 | Cài đặt tham số nghiệp vụ | Cấu hình · K10 | A | Máy tính | AD | Mọi tham số: kiểu, đơn vị, khoảng cho phép, giải thích; giá trị chung và ghi đè theo cơ sở; nhật ký | Sửa; Ghi đè cơ sở; Xem lịch sử | QT-11 | S03-09, R-GD-12, R-GIO-05, R-GV-05, R-GD-07, R-GD-13, R-TIEN-05, R-TIEN-20, R-GD-09, R-TIEN-28, R-TIEN-29, R-CS-08, R-CS-06, R-HT-03 |
 | QT-10 | Công tắc tính năng theo cơ sở | Cấu hình · K10 | B | Máy tính | AD | Bật từng phân hệ cho từng cơ sở (chạy CS5 trước) | Bật; Tắt | — | S03-11, R-HT-02, R-LMS-05 |
 | QT-11 | Nhật ký thao tác | Danh sách · K03 | B | Máy tính | AD | Ai, lúc nào, bảng nào, trường nào đổi từ gì sang gì; chỉ đọc | Lọc; Xuất | — | S03-12 |
