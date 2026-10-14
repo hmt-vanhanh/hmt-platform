@@ -1,13 +1,14 @@
 # Tiến độ HMT Platform
 
-Cập nhật: 13/10/2026 (sau PR 4b; quy trình thiết kế đổi ngày 13/10, xem mục ngay dưới). Người làm tiếp đọc file này trước, rồi CLAUDE.md, `docs/quy-trinh-phoi-hop.md`, `docs/spec/` (01, 02, 03, 04, 06), `docs/design/ban-do-man-hinh.md`, `docs/nghiep-vu/`.
+Cập nhật: 14/10/2026 (sau PR 4b; quy trình thiết kế đổi 13/10 và 14/10, xem mục ngay dưới). Người làm tiếp đọc file này trước, rồi CLAUDE.md, `docs/quy-trinh-phoi-hop.md`, `docs/spec/` (01, 02, 03, 04, 06), `docs/design/ban-do-man-hinh.md`, `docs/nghiep-vu/`.
 
 ## Thay đổi quy trình thiết kế (anh Trường báo 13/10/2026): đọc trước khi làm gì
 
 - **Không bắt đầu PR dựng giao diện mới nào khi chưa có "thiết kế đã duyệt" từ anh Trường.**
 - Bộ thiết kế `design/hmt-platform/` (P5) sẽ được thay bằng bản kiểu Odoo mới. **Không dựng thêm màn nào theo bộ cũ.**
   Prompt "bước 4 giai đoạn 0" cũ (PR 4a, 4b, 4c) đã hết hiệu lực: **không làm PR 4c-1, 4c-2 phần giao diện.**
-- **Trang đăng nhập đã code: giữ nguyên**, anh thấy đẹp, không thiết kế lại.
+- **14/10: anh Trường sẽ vẽ lại wireframe màn đăng nhập và khung các cổng** (thay câu "giữ nguyên trang đăng nhập" của
+  13/10). Tạm dừng mọi việc giao diện của các màn đó; chỉ làm phần nền, dữ liệu, quyền.
 - **Việc không phụ thuộc giao diện thì làm tiếp**: cơ sở dữ liệu, quyền, pgTAP, logic đăng nhập (tự đăng xuất, tạm
   khoá, hai bước). Các luật an toàn giữ nguyên.
 - **Quy trình mới, mỗi phân hệ qua 4 cổng**: wireframe (anh duyệt) → thiết kế Claude Design (anh duyệt) → code (anh
@@ -26,7 +27,7 @@ Cập nhật: 13/10/2026 (sau PR 4b; quy trình thiết kế đổi ngày 13/10,
 | 4b (#16) | Khuôn dùng chung (bảng, bộ lọc, bản ghi, ghi chú + lịch sử, ô nhập, hộp thoại), CHUNG-11, 12, 14, 18, 19, 22, 26, màn Người dùng QT-01, QT-02 ở mức thử khuôn; migration 016 | Đã code xong, CI xanh. Dựng theo bộ P5 nên giao diện sẽ phải làm lại theo thiết kế mới; phần cơ sở dữ liệu và logic dùng lại được |
 | 4c-1, 4c-2 | Màn quản trị | **Huỷ theo prompt cũ.** Phần giao diện chờ thiết kế mới; phần cơ sở dữ liệu tách ra làm riêng (mục "Việc dở") |
 
-**Luồng đăng nhập đã code (giữ nguyên):** đăng nhập nhân viên (CHUNG-01) và học sinh (CHUNG-06); hai bước: nhập mã
+**Luồng đăng nhập đã code (giao diện chờ wireframe mới của anh Trường):** đăng nhập nhân viên (CHUNG-01) và học sinh (CHUNG-06); hai bước: nhập mã
 (CHUNG-02), thiết lập lần đầu (CHUNG-03), tối đa 2 thiết bị; quên mật khẩu (CHUNG-04) và đặt mật khẩu mới (CHUNG-05),
 chưa gửi thư nên bảo liên hệ quản trị viên; đổi mật khẩu bắt buộc lần đầu (CHUNG-07); không đăng nhập được, gồm tài
 khoản bị khoá và tạm chặn (CHUNG-08); hết phiên, tự đăng xuất (CHUNG-09); hồ sơ cá nhân (CHUNG-13); không có quyền
