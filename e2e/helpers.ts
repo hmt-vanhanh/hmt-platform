@@ -51,7 +51,17 @@ export async function expectAccessible(page: Page) {
   );
   expect(
     blocking.map(
-      (v) => `${v.id}: ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join('; ')})`,
+      (v) =>
+        `${v.id}: ${v.help} (${v.nodes
+          .map((n) => {
+            // Với color-contrast, ghi màu chữ, màu nền, tỉ lệ để biết ngay phần tử nào và vì sao trượt.
+            const data = (n.any[0]?.data ?? {}) as Record<string, unknown>;
+            const detail = data.contrastRatio
+              ? ` [chữ ${String(data.fgColor)} trên ${String(data.bgColor)}, tỉ lệ ${String(data.contrastRatio)}]`
+              : '';
+            return `${n.target.join(' ')}${detail} ${n.html.slice(0, 160)}`;
+          })
+          .join('; ')})`,
     ),
   ).toEqual([]);
 }
