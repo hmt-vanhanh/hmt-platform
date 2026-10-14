@@ -55,10 +55,15 @@ export async function expectAccessible(page: Page) {
         `${v.id}: ${v.help} (${v.nodes
           .map((n) => {
             // Với color-contrast, ghi màu chữ, màu nền, tỉ lệ để biết ngay phần tử nào và vì sao trượt.
-            const data = (n.any[0]?.data ?? {}) as Record<string, unknown>;
-            const detail = data.contrastRatio
-              ? ` [chữ ${String(data.fgColor)} trên ${String(data.bgColor)}, tỉ lệ ${String(data.contrastRatio)}]`
-              : '';
+            const data = (n.any[0]?.data ?? {}) as {
+              contrastRatio?: number;
+              fgColor?: string;
+              bgColor?: string;
+            };
+            const detail =
+              data.contrastRatio !== undefined
+                ? ` [chữ ${data.fgColor ?? '?'} trên ${data.bgColor ?? '?'}, tỉ lệ ${data.contrastRatio}]`
+                : '';
             return `${n.target.join(' ')}${detail} ${n.html.slice(0, 160)}`;
           })
           .join('; ')})`,
