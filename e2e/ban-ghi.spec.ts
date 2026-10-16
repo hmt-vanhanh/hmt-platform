@@ -57,6 +57,10 @@ test.describe('K3 Chi tiết', () => {
     await expect(crumb).toContainText('Cơ hội');
     await expect(crumb.getByRole('button', { name: 'CO000121' })).toBeVisible();
     await expect(crumb).toContainText('Lịch hẹn');
+    // Danh sách con hiện lịch hẹn của cơ hội cha (không phải danh sách Cơ hội).
+    await expect(page.getByText('LH000301').first()).toBeVisible();
+    await expect(page.getByText('LH000288').first()).toBeVisible();
+    await expect(page.getByText('CO000133')).toHaveCount(0);
   });
 
   test('chuyển lên L5: sub-stage là của L5 (không còn của L4); sang L7 thì không có sub-stage', async ({

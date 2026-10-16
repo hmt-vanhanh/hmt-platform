@@ -1,13 +1,14 @@
 // Trang mẫu của khuôn danh sách, Kanban, Calendar (PR 3). Cấu hình "Cơ hội" dưới đây chỉ là dữ liệu giả để thử
 // khuôn; bộ lọc thật của từng màn sẽ có ở đặc tả từng phân hệ. Chỉ có ở bản không phải chạy thật.
 import { useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { Button } from '../../ui/Button';
 import { Checkbox } from '../../ui/Field';
 import { Code, Tag } from '../../ui/Data';
 import { useToast } from '../../ui/toastContext';
 import { CalendarView, type CalendarMode } from '../../list/Calendar';
 import { addDays, startOfDay, type CalendarEvent } from '../../list/calendarLogic';
+import { ChildListDemo } from './ChildListDemo';
 import { forwardOnlyRule, freeMoveRule } from '../../list/kanbanLogic';
 import { KanbanBoard } from '../../list/Kanban';
 import { ListScreen } from '../../list/ListScreen';
@@ -284,29 +285,8 @@ const KINDS = [
   { key: 'pay', label: 'Thu tiền', icon: 'payment', tone: 'warning' },
 ] as const;
 
-// Danh sách con mở từ nút liên kết của K3 (smart button): tên danh sách con theo tham số `loai`.
-const CHILD_LABEL: Record<string, string> = {
-  'lich-hen': 'Lịch hẹn',
-  'bao-gia': 'Báo giá',
-  'don-hang': 'Đơn hàng',
-  'kiem-tra': 'Kiểm tra đầu vào',
-};
-
-export function ListDemoPage() {
+function OpportunityListDemo() {
   const toast = useToast();
-  const navigate = useNavigate();
-  const [params, setParams] = useSearchParams();
-  const parentCode = params.get('cha');
-  const childKey = params.get('loai') ?? 'lich-hen';
-  const parent = parentCode
-    ? {
-        entityLabel: 'Cơ hội',
-        code: parentCode,
-        childLabel: CHILD_LABEL[childKey] ?? 'Bản ghi',
-        onOpenParent: () => void navigate(`/dev/chi-tiet?ma=${parentCode}`),
-        onClear: () => setParams({}),
-      }
-    : undefined;
   const [state, setState] = useState<ListState>(() => emptyState(CONFIG));
   const [view, setView] = useState<ViewMode>('list');
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -329,8 +309,7 @@ export function ListDemoPage() {
     [state, stages],
   );
 
-  // Mở từ nút liên kết: chỉ các bản ghi con của bản ghi cha (mẫu: lịch hẹn có 2, các loại khác chưa có).
-  const rows = parent ? (childKey === 'lich-hen' ? allRows.slice(0, 2) : []) : allRows;
+  const rows = allRows;
 
   const events: CalendarEvent[] = DATA.flatMap((r, i) =>
     r.due
@@ -361,8 +340,7 @@ export function ListDemoPage() {
         onChange={(e) => setForwardOnly(e.target.checked)}
       />
       <ListScreen
-        config={parent ? { ...CONFIG, title: parent.childLabel } : CONFIG}
-        parent={parent}
+        config={CONFIG}
         state={state}
         onStateChange={setState}
         view={view}
@@ -493,4 +471,14 @@ export function ListDemoPage() {
       />
     </div>
   );
+}
+
+// Có `?cha=` là danh sách con mở từ smart button của K3; không có là danh sách Cơ hội.
+export function ListDemoPage() {
+  const [params] = useSearchParams();
+  const parentCode = params.get('cha');
+  if (parentCode) {
+    return <ChildListDemo parentCode={parentCode} childKey={params.get('loai') ?? 'lich-hen'} />;
+  }
+  return <OpportunityListDemo />;
 }
