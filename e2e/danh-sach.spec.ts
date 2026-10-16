@@ -77,6 +77,9 @@ test('K1: Group By hai cấp, gập mở nhóm; Cột; Lọc nâng cao', async (
 
 test('K2 Kanban: kéo thẻ chỉ đi tới; cột hệ thống không thả tay vào được', async ({ page }) => {
   await page.getByRole('button', { name: 'Kanban' }).click();
+  // Khung hiện đủ mọi cột được cấu hình, kể cả cột ít thẻ (L3) và cột chưa có thẻ nào (L8).
+  await expect(page.getByRole('region', { name: /^L3 Không có nhu cầu: 1 thẻ/ })).toBeVisible();
+  await expect(page.getByRole('region', { name: /^L8 Đăng ký học: 0 thẻ/ })).toBeAttached();
   const l4 = page.getByRole('region', { name: /^L4 Khách hàng tiềm năng/ });
   const card = l4.getByRole('listitem').filter({ hasText: 'CO000121' });
   await expect(card).toBeVisible();

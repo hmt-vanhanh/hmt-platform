@@ -29,6 +29,7 @@ type Opp = {
 const STAGES = [
   { code: 'L1', label: 'L1 Khách hàng mới' },
   { code: 'L2', label: 'L2 Chưa liên hệ được' },
+  { code: 'L3', label: 'L3 Không có nhu cầu' },
   { code: 'L4', label: 'L4 Khách hàng tiềm năng' },
   { code: 'L5', label: 'L5 Đồng ý tham gia test' },
   { code: 'L6', label: 'L6 Đã tham gia test' },
@@ -76,6 +77,18 @@ const DATA: Opp[] = [
     branch: 'CS1',
     created: at(-3, 10),
     due: dueOf(-3, 10),
+  },
+  {
+    id: '9',
+    code: 'CO000096',
+    name: 'Toán lớp 8 · Mai Anh Thư',
+    parent: 'Chị Mai Thanh Vân',
+    stage: 'L3',
+    source: 'Google Ads',
+    owner: 'Nguyễn Hoàng Long',
+    branch: 'CS2',
+    created: at(-14, 10),
+    due: null,
   },
   {
     id: '3',
@@ -223,9 +236,15 @@ const CONFIG: ListConfig<Opp> = {
       label: 'Source',
       type: 'select',
       get: (r) => r.source,
-      options: ['Website', 'Hotline', 'Facebook Ads', 'Referral', 'Event', 'Cold Call'].map(
-        (v) => ({ value: v, label: v }),
-      ),
+      options: [
+        'Website',
+        'Hotline',
+        'Facebook Ads',
+        'Referral',
+        'Event',
+        'Cold Call',
+        'Google Ads',
+      ].map((v) => ({ value: v, label: v })),
     },
     {
       key: 'stage',
