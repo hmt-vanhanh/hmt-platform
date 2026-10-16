@@ -39,6 +39,7 @@ Gói thiết kế hiện hành: `design/hmt-p0-p2/` (PR 0), **bản v2 từ 14/1
 Anh đã chốt: bỏ mã dự phòng, thiết lập hai bước còn 2 bước (giữ chốt 12/10); màn khoá một câu chung (S03-18); hàm công
 khai chỉ trả tên cơ sở dạy học (CS1, CS2, CS4, CS5); mỗi lần Lưu ma trận quyền là một phiên bản, hiệu lực ngay;
 **không đổi cấu trúc quyền trong cơ sở dữ liệu**, màn theo cơ sở dữ liệu.
+Giai đoạn cơ hội (anh chốt 16/10, ghi cho PR dữ liệu giai đoạn 1): **L6 do hệ thống tự chuyển**; **L8 do người dùng chọn**, và phải lên L8 trước thì mới tạo được đơn hàng.
 
 ## Đang ở đâu
 

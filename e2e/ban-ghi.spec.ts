@@ -78,14 +78,21 @@ test.describe('K3 Chi tiết', () => {
     await expect(page.getByRole('combobox', { name: 'Sub-stage' })).toHaveCount(0);
   });
 
+  test('Tạo đơn hàng chỉ bấm được khi đã ở L8', async ({ page }) => {
+    const create = page.getByRole('button', { name: 'Tạo đơn hàng' });
+    await expect(create).toBeDisabled();
+    await page.getByRole('button', { name: /^L8 / }).click();
+    await expect(create).toBeEnabled();
+  });
+
   test('chuyển giai đoạn đổi ngay có Hoàn tác; bước hệ thống tự đổi bị khoá', async ({ page }) => {
     await page.getByRole('button', { name: /L7/ }).click();
     await expect(page.getByRole('button', { name: 'Hoàn tác' })).toBeVisible();
     await page.getByRole('button', { name: 'Hoàn tác' }).click();
     // Bước khoá là aria-disabled nên Playwright không tự bấm; ép bấm như người dùng thật.
-    await page.getByRole('button', { name: /L8/ }).click({ force: true });
+    await page.getByRole('button', { name: /L6/ }).click({ force: true });
     await expect(
-      page.getByText('Hệ thống tự chuyển khi đơn hàng được duyệt.').first(),
+      page.getByText('Hệ thống tự chuyển khi có kết quả kiểm tra.').first(),
     ).toBeVisible();
   });
 });

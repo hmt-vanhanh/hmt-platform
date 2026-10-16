@@ -27,7 +27,7 @@ const STEPS: StageStep[] = [
     lockedReason: 'Hệ thống tự chuyển khi có kết quả kiểm tra.',
   },
   { code: 'L7', label: 'Tư vấn' },
-  { code: 'L8', label: 'Đăng ký học', lockedReason: 'Hệ thống tự chuyển khi đơn hàng được duyệt.' },
+  { code: 'L8', label: 'Đăng ký học' },
 ];
 // Giai đoạn con theo từng giai đoạn (chữ mẫu; danh sách thật lấy từ danh mục "Giai đoạn cơ hội").
 const SUB_STAGES: { [stage: string]: { value: string; label: string }[] } = {
@@ -286,7 +286,8 @@ export function DetailDemoPage() {
         businessActions={
           <>
             <Button>Tạo báo giá</Button>
-            <Button>Tạo đơn hàng</Button>
+            {/* Anh chốt 16/10: phải lên L8 trước, sau đó mới tạo được đơn hàng. */}
+            <Button disabled={stage !== 'L8'}>Tạo đơn hàng</Button>
           </>
         }
         subStage={
