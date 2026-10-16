@@ -29,11 +29,18 @@ const STEPS: StageStep[] = [
   { code: 'L7', label: 'Tư vấn' },
   { code: 'L8', label: 'Đăng ký học', lockedReason: 'Hệ thống tự chuyển khi đơn hàng được duyệt.' },
 ];
-const SUB_STAGES = [
-  { value: 'L4A', label: 'L4A Cần gửi thêm thông tin' },
-  { value: 'L4B', label: 'L4B Cần tư vấn thêm' },
-  { value: 'L4C', label: 'L4C Cần tham khảo ý kiến' },
-];
+// Giai đoạn con theo từng giai đoạn (chữ mẫu; danh sách thật lấy từ danh mục "Giai đoạn cơ hội").
+const SUB_STAGES: { [stage: string]: { value: string; label: string }[] } = {
+  L4: [
+    { value: 'L4A', label: 'L4A Cần gửi thêm thông tin' },
+    { value: 'L4B', label: 'L4B Cần tư vấn thêm' },
+    { value: 'L4C', label: 'L4C Cần tham khảo ý kiến' },
+  ],
+  L5: [
+    { value: 'L5A', label: 'L5A Chờ xếp lịch test' },
+    { value: 'L5B', label: 'L5B Đã xếp lịch test' },
+  ],
+};
 const PEOPLE = ['Trần Thu Hà', 'Nguyễn Hoàng Long', 'Phạm Ngọc Ánh', 'Lê Văn Nam'];
 const DUPLICATE_PHONE = '0912345678';
 const DEMO_TOTAL = 250; // allow-number: số bản ghi giả của trang mẫu
@@ -163,10 +170,18 @@ export function DetailDemoPage() {
       return;
     }
     const before = stage;
+    const beforeSub = subStage;
     setStage(step.code);
+    setSubStage('');
     toast({
       title: `Đã chuyển sang ${step.code}`,
-      action: { label: 'Hoàn tác', onClick: () => setStage(before) },
+      action: {
+        label: 'Hoàn tác',
+        onClick: () => {
+          setStage(before);
+          setSubStage(beforeSub);
+        },
+      },
     });
   };
 
@@ -275,16 +290,18 @@ export function DetailDemoPage() {
           </>
         }
         subStage={
-          <>
-            <span className="text-caption font-semibold text-fg-label">Sub-stage</span>
-            <Select
-              label="Sub-stage"
-              value={subStage}
-              onChange={setSubStage}
-              options={SUB_STAGES}
-              className="w-60"
-            />
-          </>
+          SUB_STAGES[stage] && (
+            <>
+              <span className="text-caption font-semibold text-fg-label">Sub-stage</span>
+              <Select
+                label="Sub-stage"
+                value={subStage}
+                onChange={setSubStage}
+                options={SUB_STAGES[stage]}
+                className="w-60"
+              />
+            </>
+          )
         }
         smart={[
           { key: 'lich-hen', label: 'Lịch hẹn', icon: 'calendar', count: 2 },
@@ -435,7 +452,7 @@ export function DetailDemoPage() {
             label="Sub-stage"
             value={askSub}
             onChange={setAskSub}
-            options={SUB_STAGES}
+            options={SUB_STAGES[askStage?.code ?? ''] ?? []}
             className="w-full"
           />
         </div>

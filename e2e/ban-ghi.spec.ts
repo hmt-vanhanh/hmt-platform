@@ -59,6 +59,21 @@ test.describe('K3 Chi tiết', () => {
     await expect(crumb).toContainText('Lịch hẹn');
   });
 
+  test('chuyển lên L5: sub-stage là của L5 (không còn của L4); sang L7 thì không có sub-stage', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: /^L5 / }).click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('combobox').click();
+    await expect(page.getByRole('option', { name: /^L5A/ })).toBeVisible();
+    await expect(page.getByRole('option', { name: /^L4A/ })).toHaveCount(0);
+    await page.getByRole('option', { name: /^L5B/ }).click();
+    await dialog.getByRole('button', { name: 'Chuyển', exact: true }).click();
+    await expect(page.getByRole('combobox', { name: 'Sub-stage' })).toContainText('L5B');
+    await page.getByRole('button', { name: /^L7 / }).click();
+    await expect(page.getByRole('combobox', { name: 'Sub-stage' })).toHaveCount(0);
+  });
+
   test('chuyển giai đoạn đổi ngay có Hoàn tác; bước hệ thống tự đổi bị khoá', async ({ page }) => {
     await page.getByRole('button', { name: /L7/ }).click();
     await expect(page.getByRole('button', { name: 'Hoàn tác' })).toBeVisible();
