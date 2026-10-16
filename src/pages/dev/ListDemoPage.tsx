@@ -2,11 +2,12 @@
 // khuôn; bộ lọc thật của từng màn sẽ có ở đặc tả từng phân hệ. Chỉ có ở bản không phải chạy thật.
 import { useMemo, useState } from 'react';
 import { Button } from '../../ui/Button';
+import { Checkbox } from '../../ui/Field';
 import { Code, Tag } from '../../ui/Data';
 import { useToast } from '../../ui/toastContext';
 import { CalendarView, type CalendarMode } from '../../list/Calendar';
 import { addDays, startOfDay, type CalendarEvent } from '../../list/calendarLogic';
-import { forwardOnlyRule } from '../../list/kanbanLogic';
+import { forwardOnlyRule, freeMoveRule } from '../../list/kanbanLogic';
 import { KanbanBoard } from '../../list/Kanban';
 import { ListScreen } from '../../list/ListScreen';
 import { applyFilters, emptyState } from '../../list/state';
@@ -271,6 +272,8 @@ export function ListDemoPage() {
   const [mode, setMode] = useState<CalendarMode>('week');
   const [anchor, setAnchor] = useState(startOfDay(TODAY));
   const [resourceMode, setResourceMode] = useState<'all' | 'people' | 'rooms'>('all');
+  // "Chỉ đi tới" là tuỳ chọn của từng màn: ở trang mẫu bật tắt được để thấy cả hai cách.
+  const [forwardOnly, setForwardOnly] = useState(true);
   const [stages, setStages] = useState<Record<string, string>>({});
 
   const rows = useMemo(
@@ -308,6 +311,11 @@ export function ListDemoPage() {
         Trang mẫu khuôn danh sách, Kanban, Calendar. Dữ liệu giả, không lưu. Bộ lọc nhanh, trường
         lọc nâng cao, trường nhóm là cấu hình của màn “Cơ hội” giả này.
       </p>
+      <Checkbox
+        label="Kanban: chỉ đi tới (tuỳ chọn của từng màn, tắt thì kéo tự do)"
+        checked={forwardOnly}
+        onChange={(e) => setForwardOnly(e.target.checked)}
+      />
       <ListScreen
         config={CONFIG}
         state={state}
@@ -340,17 +348,41 @@ export function ListDemoPage() {
             }))}
             cardKey={(c) => c.id}
             cardLabel={(c) => c.name}
-            rule={forwardOnlyRule(
-              STAGES.map((s) => s.code),
-              ['L6', 'L8'],
-            )}
+            rule={
+              forwardOnly
+                ? forwardOnlyRule(
+                    STAGES.map((s) => s.code),
+                    ['L6', 'L8'],
+                  )
+                : freeMoveRule(['L6', 'L8'])
+            }
+            bar={{
+              segments: [
+                { key: 'ok', label: 'Còn hạn', tone: 'success' },
+                { key: 'today', label: 'Hôm nay', tone: 'warning' },
+                { key: 'late', label: 'Quá hạn', tone: 'danger' },
+                { key: 'none', label: 'Chưa có lịch', tone: 'neutral' },
+              ],
+              of: (c) =>
+                c.due === null
+                  ? 'none'
+                  : c.due.tone === 'danger'
+                    ? 'late'
+                    : c.due.tone === 'warning'
+                      ? 'today'
+                      : 'ok',
+            }}
             onMove={(card, _from, to) => {
               setStages((m) => ({ ...m, [card.id]: to }));
               toast({ title: `Đã chuyển ${card.code} sang ${to}` });
             }}
             onBlocked={(reason) => toast({ tone: 'warning', title: reason })}
             onAdd={() => toast({ title: 'Mở ngăn kéo tạo nhanh (PR 4)' })}
-            note="Kéo thẻ chỉ thả được vào giai đoạn phía trước; L6, L8 do hệ thống tự chuyển."
+            note={
+              forwardOnly
+                ? 'Kéo thẻ chỉ thả được vào giai đoạn phía trước; L6, L8 do hệ thống tự chuyển.'
+                : 'Kéo thẻ tự do; L6, L8 do hệ thống tự chuyển.'
+            }
             renderCard={(c) => (
               <div className="flex flex-col gap-1.5">
                 <Code>{c.code}</Code>
