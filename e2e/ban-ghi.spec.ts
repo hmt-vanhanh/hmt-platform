@@ -78,11 +78,43 @@ test.describe('K3 Chi tiết', () => {
     await expect(page.getByRole('combobox', { name: 'Sub-stage' })).toHaveCount(0);
   });
 
-  test('Tạo đơn hàng chỉ bấm được khi đã ở L8', async ({ page }) => {
+  test('L8: hộp hỏi thêm bắt buộc chọn nhóm con và xác nhận thanh toán; không có Hoàn tác; mở Tạo đơn hàng', async ({
+    page,
+  }) => {
     const create = page.getByRole('button', { name: 'Tạo đơn hàng' });
     await expect(create).toBeDisabled();
+    await expect(page.getByRole('button', { name: 'Tạo báo giá' })).toBeEnabled();
     await page.getByRole('button', { name: /^L8 / }).click();
+    const dialog = page.getByRole('dialog');
+    const move = dialog.getByRole('button', { name: 'Chuyển', exact: true });
+    await expect(move).toBeDisabled();
+    await dialog.getByRole('combobox').click();
+    await expect(page.getByRole('option', { name: /^L8A PH đặt cọc/ })).toBeVisible();
+    await expect(page.getByRole('option', { name: /^L8C/ })).toBeVisible();
+    await page.getByRole('option', { name: /^L8A/ }).click();
+    await expect(move).toBeDisabled(); // còn thiếu xác nhận thanh toán
+    await dialog.getByLabel('Phụ huynh đã thanh toán?').check();
+    await move.click();
+    await expect(page.getByRole('combobox', { name: 'Sub-stage' })).toContainText('L8A');
+    await expect(page.getByRole('button', { name: 'Hoàn tác' })).toHaveCount(0);
     await expect(create).toBeEnabled();
+  });
+
+  test('thiếu tên/năm sinh học sinh: bấm L5, L7 hay L8 đều hiện hộp chặn (R-CRM-03)', async ({
+    page,
+  }) => {
+    await page.getByRole('button', { name: 'Sửa' }).click();
+    await page.getByLabel('Tên học sinh').fill('');
+    await page.getByRole('button', { name: 'Lưu' }).click();
+    await expect(page.getByRole('button', { name: 'Sửa' })).toBeVisible();
+    for (const code of ['L5', 'L7', 'L8']) {
+      await page.getByRole('button', { name: new RegExp(`^${code} `) }).click();
+      const dialog = page.getByRole('dialog').or(page.getByRole('alertdialog'));
+      await expect(dialog.getByText(`Chưa chuyển sang ${code} được`).first()).toBeVisible();
+      await expect(dialog.getByText('Thiếu tên học sinh').first()).toBeVisible();
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+    }
   });
 
   test('chuyển giai đoạn đổi ngay có Hoàn tác; bước hệ thống tự đổi bị khoá', async ({ page }) => {
@@ -92,7 +124,7 @@ test.describe('K3 Chi tiết', () => {
     // Bước khoá là aria-disabled nên Playwright không tự bấm; ép bấm như người dùng thật.
     await page.getByRole('button', { name: /L6/ }).click({ force: true });
     await expect(
-      page.getByText('Hệ thống tự chuyển khi có kết quả kiểm tra.').first(),
+      page.getByText('Hệ thống tự chuyển khi phiếu kiểm tra Hoàn thành.').first(),
     ).toBeVisible();
   });
 });

@@ -10,7 +10,7 @@ import { Button } from '../../ui/Button';
 import { Chatter, type ChatterEntry } from '../../ui/Chatter';
 import { BlockingDialog, DuplicateDialog, FormDialog } from '../../ui/Dialogs';
 import { Combobox } from '../../ui/Inputs';
-import { INPUT_CLASS, TextAreaField } from '../../ui/Field';
+import { Checkbox, INPUT_CLASS, TextAreaField } from '../../ui/Field';
 import { Select, Tabs } from '../../ui/Overlays';
 import type { StageStep } from '../../ui/Stage';
 import { useToast } from '../../ui/toastContext';
@@ -24,7 +24,7 @@ const STEPS: StageStep[] = [
   {
     code: 'L6',
     label: 'Đã tham gia test',
-    lockedReason: 'Hệ thống tự chuyển khi có kết quả kiểm tra.',
+    lockedReason: 'Hệ thống tự chuyển khi phiếu kiểm tra Hoàn thành.',
   },
   { code: 'L7', label: 'Tư vấn' },
   { code: 'L8', label: 'Đăng ký học' },
@@ -40,7 +40,16 @@ const SUB_STAGES: { [stage: string]: { value: string; label: string }[] } = {
     { value: 'L5A', label: 'L5A Chờ xếp lịch test' },
     { value: 'L5B', label: 'L5B Đã xếp lịch test' },
   ],
+  L8: [
+    { value: 'L8A', label: 'L8A PH đặt cọc' },
+    { value: 'L8B', label: 'L8B PH thanh toán chia để trả' },
+    { value: 'L8C', label: 'L8C PH hoàn thành 100% học phí' },
+  ],
 };
+// Từ L5 trở lên bắt buộc có tên và năm sinh học sinh (R-CRM-03).
+const NEEDS_STUDENT = ['L5', 'L6', 'L7', 'L8'];
+// Giai đoạn bắt buộc chọn nhóm con và xác nhận khi chuyển.
+const SUB_REQUIRED = ['L8'];
 const PEOPLE = ['Trần Thu Hà', 'Nguyễn Hoàng Long', 'Phạm Ngọc Ánh', 'Lê Văn Nam'];
 const DUPLICATE_PHONE = '0912345678';
 const DEMO_TOTAL = 250; // allow-number: số bản ghi giả của trang mẫu
@@ -90,6 +99,7 @@ export function DetailDemoPage() {
   const [askStage, setAskStage] = useState<StageStep | null>(null);
   const [askSub, setAskSub] = useState('L4A');
   const [askNote, setAskNote] = useState('');
+  const [paid, setPaid] = useState(false);
   const [missing, setMissing] = useState<{
     step: StageStep;
     fields: { key: keyof Record; label: string }[];
@@ -147,7 +157,7 @@ export function DetailDemoPage() {
 
   // Bốn kiểu đổi giai đoạn: hệ thống tự đổi (ổ khoá), cần đủ điều kiện (hộp chặn), hỏi thêm (hộp sub-stage), đổi ngay.
   const changeStage = (step: StageStep) => {
-    if (step.code === 'L5') {
+    if (NEEDS_STUDENT.includes(step.code)) {
       const lack = (['studentName', 'birthYear'] as const)
         .filter((k) => saved[k].trim() === '')
         .map((k) => ({
@@ -158,8 +168,11 @@ export function DetailDemoPage() {
         setMissing({ step, fields: lack });
         return;
       }
-      setAskSub('L5A');
+    }
+    if (step.code === 'L5' || step.code === 'L8') {
+      setAskSub(SUB_REQUIRED.includes(step.code) ? '' : 'L5A');
       setAskNote('');
+      setPaid(false);
       setAskStage(step);
       return;
     }
@@ -426,7 +439,7 @@ export function DetailDemoPage() {
         title={`Chuyển sang ${askStage?.code ?? ''}`}
         subtitle={askStage?.label}
         confirmLabel="Chuyển"
-        canSubmit
+        canSubmit={!SUB_REQUIRED.includes(askStage?.code ?? '') || (askSub !== '' && paid)}
         onSubmit={() => {
           if (!askStage) return;
           setStage(askStage.code);
@@ -448,7 +461,9 @@ export function DetailDemoPage() {
         }}
       >
         <div className="flex flex-col gap-1">
-          <span className="text-caption font-semibold text-fg-label">Sub-stage (tuỳ chọn)</span>
+          <span className="text-caption font-semibold text-fg-label">
+            {SUB_REQUIRED.includes(askStage?.code ?? '') ? 'Sub-stage *' : 'Sub-stage (tuỳ chọn)'}
+          </span>
           <Select
             label="Sub-stage"
             value={askSub}
@@ -457,6 +472,13 @@ export function DetailDemoPage() {
             className="w-full"
           />
         </div>
+        {SUB_REQUIRED.includes(askStage?.code ?? '') && (
+          <Checkbox
+            label="Phụ huynh đã thanh toán?"
+            checked={paid}
+            onChange={(e) => setPaid(e.target.checked)}
+          />
+        )}
         <TextAreaField
           label="Ghi chú"
           placeholder="Không bắt buộc"
