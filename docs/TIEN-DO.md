@@ -44,9 +44,9 @@ Luật 16/10 đã đưa vào `docs/spec/04` (R-CRM-03 bổ sung, R-CRM-12…20) 
 - Hàm tạo đơn và hàm chuyển báo giá thành đơn kiểm R-CRM-16 (phải ở L8).
 - Hàm duyệt phiếu thu gọi kiểm tra R-CRM-17 trong cùng giao dịch; đối chiếu "lệch" theo R-CRM-18.
 - Hàm/trigger phiếu test: đổi trạng thái phiếu cập nhật nhóm con L5 (R-CRM-15) và lên L6A (R-CRM-13).
-- Nạp danh mục: L5P, L6 đánh lại A–F, danh mục 33; bảng đối chiếu dữ liệu cũ L6 (R-CRM-08).
-- R-CRM-19: bấm Tạo chỉ mở form trắng, Lưu mới cấp mã. Cần đối chiếu với R-TIEN-02 ("không có nút tạo mới tay") khi làm đơn, báo giá.
-- **Còn [CẦN CHỐT]:** đơn sinh từ phiếu tái tục, chuyển phí có đi qua L8 không (giả định không); giá trị nạp sẵn danh mục 33 (đề xuất trong spec 06); cách chuyển cơ hội L6A cũ (về L5P hay giữ L6A mới).
+- Nạp danh mục: L5P, L6 đánh lại A–F, danh mục 33 (bốn giá trị đã chốt ở spec 06).
+- R-CRM-19: bấm Tạo chỉ mở form trắng, Lưu mới cấp mã; nút Tạo nằm trên bản ghi cơ hội, danh sách đơn và báo giá không có nút Tạo (R-TIEN-02).
+- Đơn từ phiếu tái tục, chuyển phí: tính khi làm màn tái tục.
 
 ## Đang ở đâu
 

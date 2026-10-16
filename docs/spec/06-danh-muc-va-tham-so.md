@@ -47,7 +47,7 @@ Không danh mục nào được xoá hay đổi mã.
 | 28 | Lý do không tái tục | 1 | Mở | Học phí, Chất lượng, Lịch học, Chuyển nhà, Học nơi khác, Đủ mục tiêu, Khác |
 | 31 | Lý do đảo khoản tiền | 1 | Mở | Nhập sai số tiền, Trùng phiếu, Sai đơn hoặc sai khách, Khác |
 | 32 | Lý do khoá tài khoản | 1 | Mở | Nghỉ việc, Dừng học, Tạm nghỉ, Nghi lộ mật khẩu, Khác |
-| 33 | Lý do bỏ qua test **(16/10)** | 1 | Mở, luôn có "Khác" (bắt buộc ghi chú) | **[CẦN CHỐT]** giá trị nạp sẵn. Đề xuất: Học sinh cũ đã biết trình độ, Phụ huynh không muốn test, Đã có kết quả test nơi khác, Khác |
+| 33 | Lý do bỏ qua test **(16/10)** | 1 | Mở, luôn có "Khác" (bắt buộc ghi chú) | Học sinh cũ đã biết trình độ, Phụ huynh không muốn test, Đã có kết quả test nơi khác, Khác |
 | 29 | Tỉnh, phường | 2 | Mở | Nạp từ file seed (126 phường, xã của Hà Nội; **chốt 12/10**: lấy theo số đã nạp trong repo) |
 | 30 | Tên hiển thị các bước trạng thái (lớp, buổi, ghi danh, đơn, phiếu thu, ticket…) | 1 | Khoá | Theo file luật mục 4 |
 
@@ -86,7 +86,6 @@ Không có C3K.
 | L7 | Tư vấn | L7A Cần đặt lịch tư vấn · L7B Đã tư vấn, khách hàng tiềm năng · L7C Đã tư vấn, dự thu · L7D Đã tư vấn, cần trao đổi thêm · L7E Đã tư vấn, PH cân nhắc học phí · L7F Đã tư vấn, PH cân nhắc chương trình học · L7G Đã tư vấn, PH cân nhắc thời gian học · L7H Đã tư vấn, PH cân nhắc địa điểm học · L7I Đã tư vấn, PH cân nhắc hình thức học · L7K Đã tư vấn, PH cần trao đổi với người thân · L7L Đã tư vấn, PH cần trao đổi với con |
 | L8 | Đăng ký học | L8A PH đặt cọc · L8B PH thanh toán chia để trả · L8C PH hoàn thành 100% học phí. **(16/10)** Cả ba chọn tay được lúc bấm L8 (R-CRM-16); tự nâng lên L8C theo R-CRM-17 |
 
-**(16/10) Bảng đối chiếu L6 khi chuyển dữ liệu cũ (nối R-CRM-08):** L6B cũ → L6A mới · L6C cũ → L6B · L6D cũ → L6C · L6E cũ → L6D · L6F cũ → L6E · L6G cũ → L6F. L6A cũ ("chưa có kết quả test"): **[CẦN CHỐT khi chuyển dữ liệu]**: anh quyết cơ hội đang L6A cũ về L5P hay giữ ở L6A mới.
 
 ### 1.4 Giai đoạn phiếu tái tục
 | Mã | Tên | Ghi chú |
