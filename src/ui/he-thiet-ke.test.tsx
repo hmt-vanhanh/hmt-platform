@@ -123,7 +123,7 @@ describe('Combobox, DateInput (PR 4a)', () => {
     expect(onChange).toHaveBeenCalledWith(['a']);
   });
 
-  it('ô ngày gõ tay luôn là dd/mm/yyyy và tự chèn dấu "/"', async () => {
+  it('ô ngày gõ tay luôn là dd/mm/yyyy và tự chèn dấu "/"', () => {
     const onChange = vi.fn();
     function Holder() {
       const [value, setValue] = useState<Date | null>(null);
