@@ -142,9 +142,11 @@ select is((select array[visible::text, coalesce(label, 'ẨN')] from app.find_du
           array['false', 'ẨN'], 'Hồ sơ cơ sở khác: chỉ lộ mã và cơ sở, không lộ tên');
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 
--- Giao việc khi tạo: giao cho người khác cần quyền Giao việc (Tuyển sinh hiện chưa có).
-select is(pg_temp.err(format($f$select app.create_lead(pg_temp.lead_data('0900000020', '{"owner_id": "%s"}'))$f$, pg_temp.uid('sales1b'))),
-          'HMT_KHONG_CO_QUYEN', 'Tuyển sinh chưa có quyền Giao việc trên Lead: không giao cho người khác khi tạo');
+-- Giao việc khi tạo: giao cho người khác cần quyền Giao việc (Tuyển sinh có từ ma trận phiên bản 3).
+select is(pg_temp.err(format($f$select app.create_lead(pg_temp.lead_data('0900000019', '{"owner_id": "%s"}'))$f$, pg_temp.uid('sales1b'))),
+          null, 'Tuyển sinh có Giao việc: giao cho nhân sự cùng cơ sở khi tạo được');
+select is(pg_temp.err(format($f$select app.create_lead(pg_temp.lead_data('0900000018', '{"owner_id": "%s"}'))$f$, pg_temp.uid('teacher5'))),
+          'HMT_NGUOI_PHU_TRACH_SAI', 'Người phụ trách không phải nhân sự cùng cơ sở: bị chặn');
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
 select is(pg_temp.err(format($f$select app.create_lead(pg_temp.lead_data('0900000020', '{"owner_id": "%s"}'))$f$, pg_temp.uid('sales1b'))),
           null, 'Trưởng cơ sở giao cho nhân sự cùng cơ sở khi tạo: được');
@@ -204,8 +206,12 @@ select ok((select count(*) from app.audit_log l join app.audited_table a on a.id
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 
 -- Giao người phụ trách.
+select pg_temp.claims(pg_temp.uid('sales5'), 'aal1');
+select is(pg_temp.err(format($f$select app.assign_owner('LEAD', array[(select lead_id from t)], '%s')$f$, pg_temp.uid('sales5'))),
+          'HMT_KHONG_CO_QUYEN', 'Giao lead của cơ sở khác: bị chặn dù có quyền Giao việc ở cơ sở mình');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 select is(pg_temp.err(format($f$select app.assign_owner('LEAD', array[(select lead_id from t)], '%s')$f$, pg_temp.uid('sales1b'))),
-          'HMT_KHONG_CO_QUYEN', 'Tuyển sinh chưa có quyền Giao việc trên Lead: không giao được');
+          null, 'Tuyển sinh có Giao việc: giao lead cho nhân sự cùng cơ sở được');
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
 select is(pg_temp.err(format($f$select app.assign_owner('LEAD', array[(select lead_id from t)], '%s')$f$, pg_temp.uid('sales1b'))),
           null, 'Trưởng cơ sở giao lead cho nhân sự cùng cơ sở: được');
