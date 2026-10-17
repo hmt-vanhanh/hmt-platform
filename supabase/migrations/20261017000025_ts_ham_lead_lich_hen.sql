@@ -19,9 +19,9 @@ declare
   v text := regexp_replace(coalesce(p_phone, ''), '[^0-9+]', '', 'g');
 begin
   if v like '+84%' then
-    v := '0' || substr(v, 4);
-  elsif v like '84%' and length(v) = 11 then
-    v := '0' || substr(v, 3);
+    v := '0' || substr(v, 4); -- allow-number: cấu trúc số điện thoại Việt Nam (+84…), không phải số nghiệp vụ
+  elsif v like '84%' and length(v) = 11 then -- allow-number: 84 + 9 số = 11 ký tự, cấu trúc số điện thoại Việt Nam
+    v := '0' || substr(v, 3); -- allow-number: bỏ mã nước 84 (2 ký tự)
   end if;
   return regexp_replace(v, '[^0-9]', '', 'g');
 end;
@@ -92,21 +92,23 @@ begin
     return;
   end if;
   return query
-    select 'LEAD'::text, l.id, l.code,
-           case when app.can_see_branch('LEAD', 'XEM', l.branch_id)
-                then l.parent_name || coalesce(' · ' || nullif(l.student_name, ''), '') end,
-           b.code, app.can_see_branch('LEAD', 'XEM', l.branch_id)
-      from app.lead l join app.branch b on b.id = l.branch_id
-     where l.parent_phone = v_phone and l.record_status = 'DANG_DUNG' and l.id is distinct from p_exclude_lead_id
-    union all
-    select 'PARENT'::text, p.id, p.code,
-           case when app.can_see_branch('PARENT', 'XEM', p.branch_id)
-                then p.full_name || ' · ' || (select count(*) from app.student s where s.parent_id = p.id) || ' con' end,
-           b.code, app.can_see_branch('PARENT', 'XEM', p.branch_id)
-      from app.parent p join app.branch b on b.id = p.branch_id
-     where p.phone = v_phone
-    order by 1, 3
-    limit 20;
+    select * from (
+      select 'LEAD'::text as kind, l.id as id, l.code as code,
+             case when app.can_see_branch('LEAD', 'XEM', l.branch_id)
+                  then l.parent_name || coalesce(' · ' || nullif(l.student_name, ''), '') end as label,
+             b.code as branch_code, app.can_see_branch('LEAD', 'XEM', l.branch_id) as visible
+        from app.lead l join app.branch b on b.id = l.branch_id
+       where l.parent_phone = v_phone and l.record_status = 'DANG_DUNG' and l.id is distinct from p_exclude_lead_id
+      union all
+      select 'PARENT'::text, p.id, p.code,
+             case when app.can_see_branch('PARENT', 'XEM', p.branch_id)
+                  then p.full_name || ' · ' || (select count(*) from app.student s where s.parent_id = p.id) || ' con' end,
+             b.code, app.can_see_branch('PARENT', 'XEM', p.branch_id)
+        from app.parent p join app.branch b on b.id = p.branch_id
+       where p.phone = v_phone
+    ) q
+    order by q.kind, q.code
+    limit app.get_setting_int('search_result_max');
 end;
 $$;
 
