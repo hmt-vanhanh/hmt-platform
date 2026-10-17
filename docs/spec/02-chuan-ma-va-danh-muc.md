@@ -64,12 +64,12 @@
 - Phụ huynh mua **tổng giờ Toán**. Gói và ghi danh chỉ có môn `TOAN`; không có giờ Đại, giờ Hình.
 
 ### Luật ghi danh và xếp lớp
-1. Mỗi lần mua sinh **một ghi danh, một quỹ giờ**. **(12/10)** Toán Đại + Hình là **một dòng đơn** gói TOAN, trên dòng chọn tối đa hai lớp (DAI, HINH), mỗi lớp một ngày vào (R-GD-14).
-2. Ghi danh có các **dòng xếp lớp**: lớp, ngày vào, ngày rời, tình trạng. Sĩ số, danh sách lớp, điểm danh đọc từ dòng xếp lớp.
+1. Mỗi lần mua sinh **một ghi danh**; **(17/10)** ghi danh có tổng giờ đăng ký, phân bổ thành **quỹ giờ riêng cho từng lớp** (R-GD-18). **(12/10)** Toán Đại + Hình là **một dòng đơn** gói TOAN, trên dòng chọn tối đa hai lớp (DAI, HINH), mỗi lớp một ngày vào (R-GD-14).
+2. Ghi danh có các **dòng xếp lớp**: lớp, ngày vào, ngày rời, tình trạng, **(17/10) giờ được phân bổ**. Sĩ số, danh sách lớp, điểm danh đọc từ dòng xếp lớp.
 3. Ghi danh Toán khối 7+ vào lớp chung: gợi ý xếp một lớp `DAI` và một lớp `HINH`. Chỉ một lớp thì cảnh báo, không chặn.
 4. Đổi lớp Hình thì đóng dòng xếp lớp Hình, mở dòng mới; lớp Đại giữ nguyên. Đại và Hình được ở hai lớp khác số.
 5. Bảo lưu, dừng, hết giờ, hoàn phí thao tác ở cấp ghi danh, áp cho mọi lớp đang xếp.
-6. Buổi Done ở lớp nào cũng trừ cùng một quỹ. Số giờ Đại/Hình xem trong báo cáo.
+6. **(17/10)** Buổi Done ở lớp nào chỉ trừ vào quỹ giờ của lớp đó (R-GD-02). Lớp hết giờ phân bổ thì chặn điểm danh có trừ giờ, muốn chuyển giờ giữa lớp phải qua ticket "Chuyển phí" (R-GD-19). Số giờ Đại/Hình xem trong báo cáo.
 7. Dự báo ngày hết giờ cộng lịch mọi lớp đang xếp.
 8. Hợp lệ khi xếp: đúng môn của gói (gói `TOAN` → lớp `TOAN`, `DAI`, `HINH`), đúng loại lớp, đúng cơ sở, không trùng giờ với bất kỳ lớp nào em đang học (chặn, R-GD-15) **(12/10)**.
 9. Lớp riêng khối 7+ giữ một lớp `TOAN`.

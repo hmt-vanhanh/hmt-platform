@@ -116,7 +116,7 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 | TS-07 | Cơ hội (danh sách / kanban L1–L8) | Danh sách · K03, K04 | B | Máy tính | SA, CS, BM, AD | Kanban theo giai đoạn chỉ kéo tới; lọc của tôi, thời gian | Mở; Xuất; Giao sale | TS-08 | R-CRM-02, R-CRM-07 |
 | TS-08 | Cơ hội (bản ghi) | Bản ghi · K06 | A | Máy tính | SA, CS, BM, AD | Thanh giai đoạn L1–L8 chỉ đi tới, nhóm con; học sinh (bắt buộc tên, năm sinh từ L5); lịch hẹn; phiếu test; báo giá; đơn | Chuyển giai đoạn; Tạo phiếu test; Tạo báo giá; Tạo đơn; Thêm lịch hẹn | TS-09, TS-15, BH-02, BH-05, TS-13 | R-CRM-02, R-CRM-03, R-CRM-04, R-TIEN-02 |
 | TS-09 | Chuyển giai đoạn cơ hội (chọn nhóm con, lý do) | Hộp thoại · K08 | C | Máy tính | SA, CS, BM, AD | Chỉ hiện giai đoạn phía trước; L5+ đòi tên, năm sinh học sinh | Xác nhận | — | R-CRM-02, R-CRM-03 |
-| TS-10 | Gộp lead / cơ hội trùng | Hộp thoại · K08 | C | Máy tính | BM, AD | Chọn bản giữ lại, gộp lịch hẹn, ghi chú | Gộp | — | R-CRM-01 |
+| TS-10 | Gộp lead / cơ hội trùng | Hộp thoại · K08 | C | Máy tính | SA, CS, BM, AD | Chọn bản giữ lại, gộp lịch hẹn, ghi chú, phiếu test; quyền Duyệt trong cơ sở mình, hai cơ sở khác nhau chỉ Admin | Gộp | — | R-CRM-01, R-CRM-22 |
 | TS-11 | Lịch hẹn (danh sách + lịch tuần) | Lịch · K03, K05 | A | Máy tính | SA, CS, BM, AD | Mọi lịch hẹn của tôi: quá hạn, hôm nay, sắp tới | Hoàn thành (1 bấm); Huỷ (1 bấm); Dời | TS-02, TS-08 | R-CRM-04, R-CRM-07 |
 | TS-12 | Việc tuyển sinh hôm nay (lọc sẵn) | Tổng quan · K09 | C | Máy tính | SA, AD | **Gộp vào trang chủ theo vai trò K09b (CHUNG-14), không làm riêng trong P3.** Lịch hẹn, phiếu test hôm nay, cơ hội quá hạn chăm | Mở | TS-11, TS-16 | R-CRM-07 |
 | TS-13 | Tạo / dời lịch hẹn | Hộp thoại · K08 | B | Máy tính | SA, CS, BM, AD | Loại hoạt động, thời gian, ghi chú; nhiều lịch song song | Lưu | — | R-CRM-04 |
@@ -128,19 +128,19 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 |---|---|---|---|---|---|---|---|---|---|
 | TS-15 | Tạo phiếu kiểm tra từ cơ hội (gồm xếp lịch, đổi lịch) | Hộp thoại · K08 | B | Máy tính | SA, CS, AD | Môn, hình thức test; **ngày giờ test bắt buộc**; phòng và giáo viên chấm chọn sau | Tạo | TS-17 | R-CRM-05 |
 | TS-16 | Phiếu kiểm tra (danh sách + Kanban + lịch) | Danh sách · K03, K05 | B | Máy tính | SA, CS, BM, AD | Lọc Tôi tạo / Tôi phụ trách / Tôi chấm bài; quá hạn, hôm nay, sắp tới (không còn "chưa có lịch"); mặc định "Tuần này" | Mở; Đổi lịch | TS-17 | R-CRM-07 |
-| TS-17 | Phiếu kiểm tra (bản ghi) | Bản ghi · K06 | A | Máy tính | SA, CS, BM, AD | Thanh trạng thái Nháp → Đang test → Chờ GV chấm → Hoàn thành; nhánh Huỷ; đính kèm đề, bài làm, phiếu đánh giá; kết quả, gợi ý lớp phù hợp | Đổi lịch; Bắt đầu; Nhập kết quả; Đính kèm; Gợi ý lớp; Huỷ; Đưa về Nháp (lý do) | GV-15, BH-02, BH-08, CHUNG-21 | R-CRM-05, R-CRM-06, R-CRM-10 |
+| TS-17 | Phiếu kiểm tra (bản ghi) | Bản ghi · K06 | A | Máy tính | SA, CS, BM, AD | Thanh trạng thái Nháp → Đang test → Chờ GV chấm → Hoàn thành; nhánh Huỷ; kết quả, gợi ý lớp phù hợp (đính kèm file làm ở giai đoạn 4) | Đổi lịch; Bắt đầu; Nhập kết quả; Gợi ý lớp; Huỷ; Đưa về Nháp (lý do) | GV-15, BH-02, BH-08, CHUNG-21 | R-CRM-05, R-CRM-06, R-CRM-10 |
 
 ### Khách hàng
 
 | Mã | Tên màn | Loại · khuôn | Mức | Thiết bị | Vai trò | Nội dung | Hành động | Dẫn tới | Luật |
 |---|---|---|---|---|---|---|---|---|---|
-| KH-01 | Phụ huynh (danh sách) | Danh sách · K03 | B | Máy tính | SA, CS, BM, KT, AD | Tìm theo tên, SĐT, mã PH, mã cũ | Tạo; Xuất | KH-02 | S03-15 |
-| KH-02 | Phụ huynh (bản ghi) | Bản ghi · K06 | B | Máy tính | SA, CS, BM, KT, AD | Thông tin, các con, đơn, phiếu thu, số dư, ticket; nút liên kết có số đếm | Sửa; Thêm con; Tạo ticket | KH-05, BH-05, TC-02, CS-04 | R-TIEN-25 |
-| KH-03 | Tạo / sửa phụ huynh | Biểu mẫu · K07 | C | Máy tính | SA, CS, AD | Thông tin liên hệ, địa chỉ (tỉnh, phường) | Lưu | KH-02 | — |
-| KH-04 | Học sinh (danh sách) | Danh sách · K03 | B | Máy tính | SA, CS, BM, KT, AD | Tình trạng Tiềm năng, Đang học, Bảo lưu, Dừng học; lọc khối, cơ sở, lớp | Tạo; Xuất | KH-05 | S02-TT-HS |
-| KH-05 | Học sinh (hồ sơ 360°) | Bản ghi · K06 | B | Máy tính | SA, CS, BM, KT, AD | Ghi danh, quỹ giờ, lớp đang học, điểm danh, nhận xét, BTVN, ticket, tài khoản học tập | Sửa; Tạo ticket; Cấp tài khoản | GD-02, LOP-02, CS-04, QT-13 | S02-TT-HS, R-GD-02 |
-| KH-06 | Tạo / sửa học sinh | Biểu mẫu · K07 | C | Máy tính | SA, CS, AD | Tên, năm sinh, khối, trường, phụ huynh | Lưu | KH-05 | R-CRM-03 |
-| KH-07 | Gộp phụ huynh / học sinh trùng | Hộp thoại · K08 | C | Máy tính | AD | Chọn hồ sơ giữ lại, gộp đơn, ghi danh, ghi chú; mã bị gộp vẫn tìm được | Gộp | — | S03-15 |
+| KH-01 | Phụ huynh (danh sách) | Danh sách · K03 | B | Máy tính | SA, CS, BM, KT, AD | Tìm theo tên, SĐT, mã PH, mã cũ | Xuất (chỉ Admin, R-CRM-29) | KH-02 | S03-15 |
+| KH-02 | Phụ huynh (bản ghi) | Bản ghi · K06 | B | Máy tính | SA, CS, BM, KT, AD | Thông tin, các con, đơn, phiếu thu, số dư, ticket; nút liên kết có số đếm | Sửa; Gộp; Tạo ticket (không có Tạo tay, R-CRM-27) | KH-05, BH-05, TC-02, CS-04 | R-TIEN-25 |
+| KH-03 | Sửa phụ huynh (không có Tạo tay) | Biểu mẫu · K07 | C | Máy tính | SA, CS, AD | Thông tin liên hệ, địa chỉ (tỉnh, phường); Cơ sở tiếp nhận chỉ Admin sửa | Lưu | KH-02 | R-CRM-27, R-CRM-28 |
+| KH-04 | Học sinh (danh sách) | Danh sách · K03 | B | Máy tính | SA, CS, BM, KT, AD | Tình trạng Tiềm năng, Đang học, Bảo lưu, Dừng học; lọc khối, cơ sở, lớp | Xuất (chỉ Admin, R-CRM-29) | KH-05 | S02-TT-HS |
+| KH-05 | Học sinh (hồ sơ 360°) | Bản ghi · K06 | B | Máy tính | SA, CS, BM, KT, AD | Ghi danh, quỹ giờ, lớp đang học, điểm danh, nhận xét, BTVN, ticket, tài khoản học tập | Sửa; Gộp; Tạo ticket; Cấp tài khoản (giai đoạn 4) | GD-02, LOP-02, CS-04, QT-13 | S02-TT-HS, R-GD-02 |
+| KH-06 | Sửa học sinh (không có Tạo tay) | Biểu mẫu · K07 | C | Máy tính | SA, CS, AD | Tên, năm sinh, khối, trường, mục tiêu (một ô chữ); Cơ sở tiếp nhận chỉ Admin sửa | Lưu | KH-05 | R-CRM-03, R-CRM-27, R-CRM-31 |
+| KH-07 | Gộp phụ huynh / học sinh trùng | Hộp thoại · K08 | C | Máy tính | SA, CS, BM, AD | Chọn hồ sơ giữ lại, gộp đơn, ghi danh, ghi chú; mã bị gộp vẫn tìm được; quyền Duyệt trong cơ sở mình, hai cơ sở khác nhau chỉ Admin | Gộp | — | S03-15, R-CRM-25 |
 
 ### Bán hàng
 
