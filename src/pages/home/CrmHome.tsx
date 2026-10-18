@@ -103,7 +103,7 @@ function AppointmentsBlock() {
           </span>
         </div>
         {rows.length === 0 ? (
-          <p className="py-4 text-fg-muted">Hôm nay chưa có lịch hẹn nào.</p>
+          <p className="py-4 text-fg-muted">Hôm nay không còn lịch hẹn nào cần làm.</p>
         ) : (
           <ul className="flex flex-col divide-y divide-border">
             {rows.map((row) => (
