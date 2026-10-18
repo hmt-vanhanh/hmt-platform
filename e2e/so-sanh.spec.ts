@@ -80,7 +80,7 @@ test('màn đăng nhập và các trang đơn (K11)', async ({ page, browser }) 
   await save(browser, page, 'CHUNG-04');
   await page.goto('/dat-mat-khau');
   await save(browser, page, 'CHUNG-05');
-  await page.goto('/khong-dang-nhap-duoc?ly-do=tam-chan');
+  await page.goto('/khong-dang-nhap-duoc');
   await save(browser, page, 'CHUNG-08');
   await page.goto('/khong-ton-tai');
   await save(browser, page, 'CHUNG-17');
