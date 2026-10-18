@@ -89,10 +89,15 @@ Môi trường thử nghiệm tự cập nhật sau mỗi lần gộp.
 
 Claude Design: P4 xong; P5a (v6) đóng băng chờ anh; P5b mới xong cụm Ghi danh (xem `docs/nhat-ky/design.md`).
 
+## Đã chốt 18/10 (tối)
+
+- **Giờ test ở quá khứ:** giữ chặn khi tạo và đổi lịch như #47 (không có trường hợp test tại chỗ rồi mới tạo phiếu).
+- **Ngưỡng dung lượng gói tải:** giữ "chỉ báo số" (`npm run size`, bước CI chỉ in số), **không đặt ngưỡng trượt** (anh chốt 18/10). Đo hiện tại: trang đầu CRM 238 KB nén. `CLAUDE.md` mục Hiệu năng còn dòng "vượt thì trượt": chờ anh OK sửa cho khớp.
+- **R-CRM-36** (cơ hội mới luôn bắt đầu ở L1) đã vào `docs/spec/04` [CHỐT]; `create_opportunity` khớp (xem `code.md`).
+
 ## Đang chờ anh Trường
 
 - **Lịch nhắc tự sinh của phiếu:** có tự đóng khi phiếu sang Đang test không (đề xuất ở mục "Cho P3e" bên dưới); anh quyết trước khi dựng màn P3e.
-- Ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén; bước CI hiện chỉ báo số).
 - Cài hạn xử lý ticket chăm sóc tháng (R-CRM-30) trong màn Cấu hình khi có.
 
 ## Việc phải nhớ khi viết hàm (luật đã chốt)

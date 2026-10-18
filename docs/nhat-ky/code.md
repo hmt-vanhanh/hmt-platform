@@ -39,6 +39,10 @@
 - Quyền theo phạm vi của phiếu (`test_scope_ok`): toàn hệ thống, cơ sở của cơ hội, được phân công (giáo viên chấm, người phụ trách). Lỗi bắt được nhờ bài kiểm: so với null cho null chứ không false, nên giáo viên chưa phân công lọt qua kiểm quyền.
 - Kiểm bản vẽ TS15: Khối chọn được (không khoá). Đã sửa bản đồ TS-15 và dòng tương ứng ở `dac-ta/P3-tuyen-sinh.md`.
 
+## R-CRM-36 đối chiếu (18/10)
+- R-CRM-36 (cơ hội mới luôn bắt đầu ở L1) đã vào spec. `create_opportunity` (migration 028) khớp: câu `insert` ghi cứng `stage_code = 'L1'`, `substage_code` trống; `p_data` không có đường nào đặt giai đoạn (chỉ đọc nhu cầu, học sinh, người phụ trách, người hỗ trợ). Thêm bài pgTAP: truyền giai đoạn, nhóm con, lý do bỏ qua trong `p_data` vẫn ra L1.
+- **Màn tạo cơ hội:** chưa dựng (P3d); bản vẽ TS-06 chỉ có hộp cảnh báo "lead đã có cơ hội", không có ô giai đoạn. Khi dựng màn tạo, không đặt ô chọn giai đoạn.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
