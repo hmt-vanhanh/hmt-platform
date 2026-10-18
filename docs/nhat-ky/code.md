@@ -15,6 +15,11 @@
 - Thêm ngoài đề xuất: hàm công khai `public.login_branch_names()` (migration 027, chỉ mã và tên cơ sở dạy học đang hoạt động) cho cột giới thiệu.
 - Nền động chưa làm (5c); robot đứng yên.
 
+## PR 5b (18/10)
+- CHUNG-04 chỉ còn hướng dẫn liên hệ quản trị viên, không gửi email (anh OK 18/10). CHUNG-05 giữ trang, không dẫn tới. CHUNG-07, 08, 09, 25 theo P1 v4.
+- Hết phiên (DN09): số thời gian lấy từ tham số có sẵn `staff_idle_logout_minutes` (60), `teacher_idle_logout_minutes`, `student_idle_logout_minutes` (10080), theo `idleGroup`; hiện phút, giờ hoặc ngày. Số phút lưu cùng lúc bị đăng xuất (`sessionEnd.ts`), không tạo tham số mới.
+- Sửa lỗi của 5a: nền cam cột giới thiệu không hiện (khai báo `background-image` lẫn màu nên trình duyệt bỏ cả dòng); có bài kiểm tái hiện.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
