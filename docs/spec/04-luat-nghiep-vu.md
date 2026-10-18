@@ -313,5 +313,6 @@ Luật mới phát sinh thì thêm vào đúng mục, đánh dấu [CẦN CHỐT
 - R-GIO-03, R-GIO-04: "số dư" là quỹ của ghi danh; chỉ khi hai ghi danh cùng xếp vào một lớp mới xét hạn sử dụng sớm nhất.
 - Spec 02 mục 3 (gợi ý Đại + Hình chuyển lên bước lập đơn, khi xếp lớp chỉ nhắc nếu thiếu lớp còn lại), mục 6, 7 (quỹ và dự báo hết giờ theo từng ghi danh).
 - Kiểm môn theo khối khi tạo lớp (R-LOP-14).
+- **[CHỜ] Nhóm con L6B…L6F của cơ hội (18/10):** luật chưa nói ai chọn (người dùng hay hệ thống theo kết quả test) và khi nào; R-CRM-13 chỉ nói người dùng không bấm L6. Hiện hàm cho đổi nhóm con trong cùng giai đoạn L6 (trừ về L6A) theo quy tắc đổi nhóm con tự do (anh chốt 18/10: lùi được, có lịch sử; không rời L8C, không tay đổi nhóm con L5, không tay đổi về L6A). Chưa thành luật cho tới khi anh quyết.
 - **Phát hiện khi đưa luật vào, chưa ai quyết:** spec 02 mục "Toán tách Đại số và Hình học" còn ghi "Phụ huynh mua tổng giờ Toán; gói và ghi danh chỉ có môn `TOAN`; không có giờ Đại, giờ Hình", vênh R-GD-14 mới (hai ghi danh riêng, mỗi ghi danh một quỹ giờ riêng) và mục 8 ("gói `TOAN` → lớp `TOAN`, `DAI`, `HINH`").
 - `docs/nghiep-vu/phan-quyen.md` còn ghi "Trưởng cơ sở được Xuất file mọi phân hệ trong cơ sở": R-CRM-29 chỉ để Admin xuất Phụ huynh, Học sinh; sửa ở ma trận phiên bản 4.
