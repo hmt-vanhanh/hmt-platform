@@ -46,6 +46,8 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-CRM-31 | **(17/10)** **Mục tiêu học tập** của HS là **một ô chữ tự do** (không có bảng mục tiêu, mốc ngày). Điểm bài kiểm tra tháng do giáo viên nhập trong App Giáo viên. Nhận xét từng buổi nằm ở App Giáo viên; hồ sơ HS chỉ có đường dẫn tới nhận xét đó, không lặp lại. | [CHỐT] |
 | R-CRM-32 | **(17/10)** **Tài khoản app học sinh** (giai đoạn sau): hồ sơ có ba thao tác Cấp tài khoản, Đặt lại mật khẩu, Khoá tài khoản (quyền như QT-13). **Mật khẩu không bao giờ hiển thị**, chỉ đặt lại để tạo mật khẩu mới. Giai đoạn 1: nút mờ, chưa làm. | [CHỐT]; làm ở giai đoạn 4 |
 | R-CRM-33 | **(17/10)** **Mã học sinh cũ.** Hồ sơ học sinh (KH-05) hiện ô **"Mã cũ (Sheet)"** cạnh mã HS, tìm được ở KH-04; cùng cách dùng như R-LOP-15. **Phụ huynh không có mã cũ** (anh Trường xác nhận 17/10: hệ thống Sheet hiện tại không có mã phụ huynh); KH-01, KH-02 không có ô mã cũ. | [CHỐT] |
+| R-CRM-34 | **(18/10)** **Nhóm con L6.** Cơ hội vào L6 là do hệ thống chuyển, nhóm con L6A "Có kết quả, cần phân loại" (R-CRM-13). Sau đó người dùng tự chọn L6B, L6C, L6D, L6E hoặc L6F (xuất sắc đến yếu), mỗi lần chọn ghi lịch sử. Người dùng không chọn lại được L6A. | [CHỐT] |
+| R-CRM-35 | **(18/10)** Đổi nhóm con trong cùng một giai đoạn được phép, kể cả lùi (ví dụ L7C về L7B), có ghi lịch sử. Ba ngoại lệ: (1) cơ hội đã ở L8C không đổi sang nhóm con khác (R-CRM-17); (2) nhóm con của L5 do hệ thống gắn, người dùng không đổi tay (R-CRM-15); (3) L6A do hệ thống gắn, người dùng không chọn lại (R-CRM-34). L8A và L8B do người dùng chọn tay, đổi qua lại giữa hai nhóm được. Luật này không làm thay R-CRM-02: giai đoạn vẫn chỉ đi tới. | [CHỐT] |
 
 ## 2. Bán hàng và tiền
 
@@ -313,6 +315,5 @@ Luật mới phát sinh thì thêm vào đúng mục, đánh dấu [CẦN CHỐT
 - R-GIO-03, R-GIO-04: "số dư" là quỹ của ghi danh; chỉ khi hai ghi danh cùng xếp vào một lớp mới xét hạn sử dụng sớm nhất.
 - Spec 02 mục 3 (gợi ý Đại + Hình chuyển lên bước lập đơn, khi xếp lớp chỉ nhắc nếu thiếu lớp còn lại), mục 6, 7 (quỹ và dự báo hết giờ theo từng ghi danh).
 - Kiểm môn theo khối khi tạo lớp (R-LOP-14).
-- **[CHỜ] Nhóm con L6B…L6F của cơ hội (18/10):** luật chưa nói ai chọn (người dùng hay hệ thống theo kết quả test) và khi nào; R-CRM-13 chỉ nói người dùng không bấm L6. Hiện hàm cho đổi nhóm con trong cùng giai đoạn L6 (trừ về L6A) theo quy tắc đổi nhóm con tự do (anh chốt 18/10: lùi được, có lịch sử; không rời L8C, không tay đổi nhóm con L5, không tay đổi về L6A). Chưa thành luật cho tới khi anh quyết.
 - **Phát hiện khi đưa luật vào, chưa ai quyết:** spec 02 mục "Toán tách Đại số và Hình học" còn ghi "Phụ huynh mua tổng giờ Toán; gói và ghi danh chỉ có môn `TOAN`; không có giờ Đại, giờ Hình", vênh R-GD-14 mới (hai ghi danh riêng, mỗi ghi danh một quỹ giờ riêng) và mục 8 ("gói `TOAN` → lớp `TOAN`, `DAI`, `HINH`").
 - `docs/nghiep-vu/phan-quyen.md` còn ghi "Trưởng cơ sở được Xuất file mọi phân hệ trong cơ sở": R-CRM-29 chỉ để Admin xuất Phụ huynh, Học sinh; sửa ở ma trận phiên bản 4.

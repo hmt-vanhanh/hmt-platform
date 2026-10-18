@@ -453,7 +453,7 @@ $$;
 -- Kết quả: {id, code, parent_id, parent_code}.
 -- Luật: R-CRM-01 (lead đã có cơ hội thì cảnh báo kèm mã, xác nhận lần hai mới tạo thêm; KHÔNG chặn theo C4C);
 --   R-CRM-09 (tạo xong, lead tự về C4D "Tạo cơ hội thành công"); R-CRM-27, 28 (tìm hoặc tạo phụ huynh theo SĐT,
---   hồ sơ cũ khớp thì không ghi đè tên); R-CRM-23 (một học sinh). Giai đoạn đầu L1 (anh chốt 18/10).
+--   hồ sơ cũ khớp thì không ghi đè tên); R-CRM-23 (một học sinh). Giai đoạn đầu L1 (anh chốt 18/10, luật chưa nói).
 -- ---------------------------------------------------------------------------
 create or replace function app.create_opportunity(
   p_lead_id uuid, p_data jsonb default '{}'::jsonb, p_confirm_existing boolean default false)
@@ -543,7 +543,7 @@ $$;
 -- Sửa cơ hội: các ô thông tin (nhu cầu, học sinh, người hỗ trợ). Giai đoạn, người phụ trách, trạng thái có hàm riêng.
 -- Ai gọi: người có quyền Cơ hội · Sửa ở cơ sở của cơ hội. Bản "Đã gộp" chỉ đọc (R-CRM-22).
 -- Luật: R-CRM-03 (từ L5 trở lên không được xoá tên, năm sinh học sinh); đã có hồ sơ học sinh thì sửa ở đây là sửa luôn
---   hồ sơ học sinh trong cùng giao dịch (một nguồn, anh chốt 18/10), cần quyền Học sinh · Sửa ở cơ sở của hồ sơ.
+--   hồ sơ học sinh trong cùng giao dịch (một nguồn, anh chốt 18/10 cho bốn câu P3b2), cần quyền Học sinh · Sửa ở cơ sở của hồ sơ.
 -- ---------------------------------------------------------------------------
 create or replace function app.update_opportunity(p_id uuid, p_data jsonb)
 returns void
@@ -606,8 +606,8 @@ $$;
 --   R-CRM-13 người dùng không bấm L6, không tay đổi về L6A; R-CRM-15 nhóm con L5 do hệ thống gắn;
 --   R-CRM-12 còn phiếu dang dở thì không sang L7, L8; R-CRM-14 không có phiếu hoàn thành thì sang L7, L8 bắt lý do bỏ
 --   qua test ("Khác" bắt ghi chú); R-CRM-16 L8 bắt nhóm con L8A, L8B, L8C và xác nhận.
--- Đổi nhóm con trong cùng giai đoạn: được, cả lùi, có lịch sử (nhật ký), trừ: rời L8C (R-CRM-17), đổi tay nhóm con L5
---   (R-CRM-15), đổi tay về L6A (R-CRM-13) (anh chốt 18/10).
+-- Đổi nhóm con trong cùng giai đoạn (R-CRM-35): được, cả lùi, có lịch sử (nhật ký), trừ: rời L8C (R-CRM-17), đổi tay nhóm con L5
+--   (R-CRM-15), chọn lại L6A (R-CRM-34). Ở L6, người dùng chọn L6B…L6F sau khi hệ thống gắn L6A (R-CRM-34).
 -- ---------------------------------------------------------------------------
 create or replace function app.change_opportunity_stage(
   p_id uuid, p_stage_code text, p_substage_code text default null, p_skip_reason_code text default null,
