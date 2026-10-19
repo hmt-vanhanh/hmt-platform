@@ -28,7 +28,7 @@ declare
   v_test uuid := nullif(p_filters ->> 'student_test_id', '')::uuid;
   v_branch uuid := nullif(p_filters ->> 'branch_id', '')::uuid;
   v_owner uuid := nullif(p_filters ->> 'owner_id', '')::uuid;
-  v_q text := app.fold_text(nullif(btrim(coalesce(p_filters ->> 'q', '')), ''));
+  v_q text := nullif(app.fold_text(btrim(coalesce(p_filters ->> 'q', ''))), '');
   v_result jsonb;
 begin
   if v_scope is null then

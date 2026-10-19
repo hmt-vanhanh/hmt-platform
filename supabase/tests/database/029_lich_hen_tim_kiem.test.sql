@@ -79,8 +79,8 @@ select is(pg_temp.n('{"q": "khong co ai ten the"}'), 0, 'q: không khớp thì r
 select is(pg_temp.n('{}') >= 2, true, 'Không có q: không lọc');
 select is(pg_temp.n('{"q": "   "}') >= 2, true, 'q chỉ có khoảng trắng: coi như không lọc');
 -- ================= Người phụ trách owner_id =================
-select is(pg_temp.n(jsonb_build_object('owner_id', pg_temp.uid('sales1'), 'q', 'báo giá')), 1, 'owner_id: đúng người phụ trách thì có');
-select is(pg_temp.n(jsonb_build_object('owner_id', pg_temp.uid('sales1b'), 'q', 'báo giá')), 0, 'owner_id: người khác thì không');
+select is(pg_temp.n(jsonb_build_object('owner_id', pg_temp.uid('sales1'), 'q', 'khac beta')), 1, 'owner_id: đúng người phụ trách thì có');
+select is(pg_temp.n(jsonb_build_object('owner_id', pg_temp.uid('sales1b'), 'q', 'khac beta')), 0, 'owner_id: người khác thì không');
 -- ================= Phạm vi không đổi =================
 select pg_temp.claims(pg_temp.uid('sales5'), 'aal1');
 select is(pg_temp.n('{"q": "alpha"}'), 0, 'Tuyển sinh CS5 không tìm thấy lịch hẹn của CS1 dù khớp q');
