@@ -1,15 +1,15 @@
 # Nhật ký Claude Design (bản lưu 19/10/2026, sau khi gộp ba canvas)
 
-Ba canvas (HMT Platform, P5a, P5b) đã gộp thành một canvas "HMT Platform" ngày 19/10 (v64). Số liệu dưới đây là của canvas gộp; hai canvas P5a, P5b cũ vẫn còn, giữ nguyên, chưa ghi "đã chuyển".
+Ba canvas (HMT Platform, P5a, P5b) đã gộp thành một canvas "HMT Platform" ngày 19/10 (v64; v65 sửa câu ở 4 khung không có quyền; v66 cập nhật khung Ghi chú cuối). Số liệu dưới đây là của canvas gộp; hai canvas P5a, P5b cũ vẫn còn, giữ nguyên, chưa ghi "đã chuyển".
 
 Mục đích: tài khoản Claude mới mở phiên Design đọc file này là làm tiếp được ngay. Nguồn các canvas đã lưu ở `design/nguon-canvas/` (xem mục 5).
 
 ## 1. Canvas, link, phiên bản
 | Canvas | Link | Phiên bản lúc lưu | Tình trạng |
 |---|---|---|---|
-| "HMT Platform" (gộp P0 khuôn, P1 đăng nhập, P2 cấu hình, P3 tuyển sinh, P4 khách hàng, P5a bán hàng và thu chi, P5b đào tạo): 308 khung = 285 khung màn hình + 23 khung mục lục, tiêu đề nhóm, bảng tổng hợp | https://claude.ai/artifact/RkrASNia4wUgbRwXiYRmFY | v64 (mã phiên bản 1792378411-e276) | P3 đã duyệt 16/10 (v48); P4 xong, chờ anh duyệt; P5a xong, đóng băng; P5b đang làm (Ghi danh, LOP-01..03 xong). Làm tiếp P5b ngay trên canvas này. |
+| "HMT Platform" (gộp P0 khuôn, P1 đăng nhập, P2 cấu hình, P3 tuyển sinh, P4 khách hàng, P5a bán hàng và thu chi, P5b đào tạo): 308 khung = 285 khung màn hình + 23 khung mục lục, tiêu đề nhóm, bảng tổng hợp | https://claude.ai/artifact/RkrASNia4wUgbRwXiYRmFY | v66 (mã phiên bản 1792379582-46a6) | P3 đã duyệt 16/10 (v48); P4 xong, chờ anh duyệt; P5a xong, đóng băng; P5b đang làm (Ghi danh, LOP-01..03 xong). Làm tiếp P5b ngay trên canvas này. |
 | "P5a Bán hàng và Thu chi" (canvas cũ): 86 khung | https://claude.ai/artifact/7NZAWMvx8QkYgMArFSkULp | v6 (mã 1792232446-fbdd) | Đã chép nguyên sang HMT Platform (hash trùng từng khung). Giữ nguyên, chưa ghi "đã chuyển", chờ anh nói. Bình luận cũ không sang canvas gộp. |
-| "P5b Đào tạo" (canvas cũ): 53 khung | https://claude.ai/artifact/RjJn6GwhSHkycVRNiCXvpU | v4 (mã 1792316717-d2b7) | Đã chép sang HMT Platform (chỉ đổi một câu ở GD01_khong_quyen). Giữ nguyên, chưa ghi "đã chuyển", chờ anh nói. Bình luận cũ không sang canvas gộp. Không vẽ thêm ở đây. |
+| "P5b Đào tạo" (canvas cũ): 53 khung | https://claude.ai/artifact/RjJn6GwhSHkycVRNiCXvpU | v4 (mã 1792316717-d2b7) | Đã chép sang HMT Platform (chỉ đổi một câu ở 5 khung không có quyền). Giữ nguyên, chưa ghi "đã chuyển", chờ anh nói. Bình luận cũ không sang canvas gộp. Không vẽ thêm ở đây. |
 | Hệ thống thiết kế "HMT Platform" | https://claude.ai/artifact/3Yco5qmVbyDiyfZm9HcJqN | bản chép trong canvas: 1792124962-8639 | Dùng chung cho mọi canvas |
 
 Khung tạo canvas mới: tạo từ loại Design (https://claude.ai/artifact/QKN21svewxgyPb6SYRqWnd), rồi xuất bản tệp vào link của canvas đó.
@@ -41,11 +41,11 @@ Khung tạo canvas mới: tạo từ loại Design (https://claude.ai/artifact/Q
 6. Mã cũ (Sheet): chỉ ở lớp (LOP-02, ô chỉ đọc cạnh mã lớp; tìm kiếm ở LOP-01 nhận mã cũ) và học sinh. Phụ huynh không có mã cũ.
 7. K4f (19/10): khuôn mới "hộp Gộp trùng" cho TS-10 và KH-07 (khung `K4f`, 3 trạng thái: chưa tick, đã tick, bị chặn); thêm một dòng vào `design/hmt-p3/P0_v5_thay_doi.md`. Chưa sửa TS-10, KH-07 để dùng khuôn này, chờ anh bảo. Ví dụ vẽ dùng R-CRM-22; điều kiện chặn của KH-07 còn [CHỜ] ở R-CRM-25.
 8. TS-06 (18/10): nút "Gộp vào cơ hội cũ" đổi thành "Mở cơ hội cũ". Còn lệch chữ ở đoạn cảnh báo ("Chọn Gộp…") và ở `docs/design/ban-do-man-hinh.md` dòng TS-06; Design chưa sửa, chờ anh.
-9. Câu mẫu "phân hệ Bán hàng và thu chi" còn ở khung không có quyền của GD-02, GD-04, GD-06, GD-07 (GD-01 đã sửa thành "phân hệ Đào tạo" ngày 19/10 theo lệnh anh). Chờ anh OK mới sửa.
+9. Câu mẫu "phân hệ Bán hàng và thu chi" ở khung không có quyền của GD-01, GD-02, GD-04, GD-06, GD-07: đã đổi thành "phân hệ Đào tạo" (19/10, anh OK, v64 và v65). Chỉ đổi câu đó.
 10. Câu hỏi từ LOP-01..03 (cũng ghi ở khung cạnh LOP-02): "Tình trạng vận hành" của lớp chưa có giá trị trong luật (đang vẽ tạm Chưa khai giảng, Đang học, Đã kết thúc); định dạng mã cũ CLS-2609-0014 là mẫu tự đặt; chặn môn theo khối khi tạo lớp chờ anh quyết (hiện chỉ nhắc nhẹ).
 
 ## 5. Nguồn đã lưu trong repo
-- **`design/nguon-canvas/hmt-platform-gop/project/` (nguồn hiện hành):** canvas.json và 308 khung của canvas gộp v64 (kèm `ds/hmt/`). Các thư mục `p4-hmt-platform/`, `p5a/`, `p5b/` là bản cũ trước khi gộp, chỉ để tham khảo.
+- **`design/nguon-canvas/hmt-platform-gop/project/` (nguồn hiện hành):** canvas.json và 308 khung của canvas gộp v66 (kèm `ds/hmt/`). Các thư mục `p4-hmt-platform/`, `p5a/`, `p5b/` là bản cũ trước khi gộp, chỉ để tham khảo.
 - `design/nguon-canvas/p4-hmt-platform/`, `p5a/`, `p5b/`: bản chép cũ ba canvas riêng (P4 không có K4f, TS06 mới, khung LOP; P5b dừng ở 33 khung).
 - `design/nguon-canvas/ds-hmt/`: bản chép hệ thống thiết kế HMT (tokens.json, components/bundle.css, handoff/hmt-tokens.css). Đặt vào `project/ds/hmt/` khi xuất bản lại một canvas.
 - `design/nguon-canvas/script-dung/`: script Python dựng khung P5a/P5b (`p5a_*.py`, `p5b_*.py`, gồm `p5b_lop.py`), script P4 (`kh_common.py`, `build_kh_*.py`, `build_k4f.py`…), script gộp canvas (`gop_*.py`: sơ đồ vị trí, khung tiêu đề, bảng chưa vẽ), kiểm thử Playwright (`t*.js`), chụp màn hình (`shot5.js`).
@@ -83,7 +83,7 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
 
 ## 7. Canvas gộp (19/10): bố cục và việc đã làm
 - Thứ tự từ trên xuống: Mục lục (bảng trạng thái từng nhóm) · P0 · P1 · P2 · P3 (Lead, Lịch hẹn, Cơ hội, Phiếu kiểm tra, Gộp trùng và Nhập lô) · P4 · P5a (BH rồi TC) · P5b (GD, LOP, BUOI, TT) · Giai đoạn sau (chưa vẽ: P13, P14 và bảng mã màn chưa có khung) · Ghi chú cuối. Mỗi nhóm có khung tiêu đề (tên, số khung, trạng thái).
-- Chỉ chuyển và xếp lại khung. Không đổi tên tệp, không đổi mã màn. Nội dung khung chỉ đổi đúng một câu: `GD01_khong_quyen` "phân hệ Bán hàng và thu chi" thành "phân hệ Đào tạo" (anh duyệt). P5a: 86 khung giống hệt bản gốc; P5b: 53 khung, khác bản gốc đúng ở câu đó.
+- Chỉ chuyển và xếp lại khung. Không đổi tên tệp, không đổi mã màn. Nội dung khung chỉ đổi đúng một câu "phân hệ Bán hàng và thu chi" thành "phân hệ Đào tạo", ở 5 khung không có quyền của P5b (GD01_khong_quyen, GD02_quyen, GD04_khong_quyen, GD06_khong_quyen, GD07_khong_quyen; anh duyệt). P5a: 86 khung giống hệt bản gốc; P5b: 53 khung, khác bản gốc đúng ở câu đó.
 - Sửa lỗi của bản v59: khung K4f chưa nằm trong chỉ mục `project/canvas.json` (bản v59 lỡ ghi vào `canvas.json` thư mục gốc), nên chưa hiện trên canvas. Đã thêm vào P0 (cạnh P0 v5). `canvas.json` thư mục gốc là bản cũ lệch (có KH02_day_du không tệp, thiếu KH05_diem_danh); v64 ghi cùng nội dung vào cả hai chỗ để khỏi lệch.
 - Hai khung trống TS18, TS19 bỏ khỏi canvas. Ghi chú trên canvas: bỏ các tiêu đề nhóm cũ (đã có khung tiêu đề), mã ghi chú P5a, P5b thêm tiền tố `p5a_`, `p5b_`; ghi chú trạng thái và ghi chú trên từng cụm giữ nguyên. Ghi chú P4 cũ "CHƯA VẼ 2 CHỖ" (HS-03, HS-05) chỉ còn trong `canvas.json` gốc lệch, đã xong nên không đưa sang.
 - Bảng "Màn chưa vẽ" (khung `Chua_ve`): đối chiếu `ban-do-man-hinh.md` (195 mã) với canvas: 72 mã có khung, 123 mã chưa có khung (Mức C không vẽ 27, đang làm tiếp ở P5b 21, chưa vẽ trong giai đoạn đã mở 30, giai đoạn sau 45). Mã PH-01, PH-03, HS-01..07 ghi trên khung P4 là tab của KH-02, KH-05, trùng tên mã PH-, HT- của bản đồ.
