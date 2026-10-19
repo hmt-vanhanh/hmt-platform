@@ -4066,6 +4066,24 @@
       "title": "TC-03 · Tạo phiếu thu · Chặn khi quá số tiền còn lại",
       "expand": "fill",
       "is_interactive": true
+    },
+    "K4g.dc.html": {
+      "x": 9120,
+      "y": 8484,
+      "w": 1440,
+      "h": 1000,
+      "title": "K4g · Hộp thoại mật khẩu tạm (hiện một lần)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "K4e4.dc.html": {
+      "x": 12050,
+      "y": 3230,
+      "w": 390,
+      "h": 844,
+      "title": "K4e4 · K4e · Bottom sheet: Mật khẩu tạm (điện thoại)",
+      "expand": "fill",
+      "is_interactive": true
     }
   },
   "order": [
@@ -4536,7 +4554,9 @@
     "P5a_Ghi_chu.dc.html",
     "Ghi_chu_cuoi.dc.html",
     "BH02_chan_l8.dc.html",
-    "TC03_loi.dc.html"
+    "TC03_loi.dc.html",
+    "K4g.dc.html",
+    "K4e4.dc.html"
   ],
   "notes": {
     "P0_s": {

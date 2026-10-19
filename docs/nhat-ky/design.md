@@ -104,7 +104,7 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
 - Đã làm 19/10 (anh duyệt v68, "Việc còn mở: không có"): clone ra bản mới tên "HMT Platform · v68"; canvas trước đổi tên "HMT Platform (cũ, dừng)". Từ đó anh comment thẳng lên khung của bản mới, em sửa ngay trên bản mới.
 - Trước khi clone: xử lý hết bình luận đang mở, hoặc ghi vào Mục lục mục "Việc còn mở" (mã màn, nội dung, ai nhắc). Bình luận không mang theo khi clone.
 - Sau khi clone: anh comment thử một câu, em đọc lại và trích đúng câu đó; nếu không đọc được thì nói rõ ngay, anh dán chữ vào chat kèm mã màn.
-- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là canvas "HMT Platform · v68" phiên bản 21 (lưu 20/10, anh chốt QĐ-D4).
+- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là canvas "HMT Platform · v68" phiên bản 22 (lưu 20/10, anh chốt QĐ-D4; phiên bản 21 là lần lưu đầu).
 - Chưa làm P5b (LOP-04, 05 đến 07, 08, 10, Buổi, Tái tục): chờ anh xem v68 và nhắn "làm tiếp". Không đẩy commit vào nhánh `design/luu-nguon-20261019-0954` (chờ gộp #55).
 
 ## 9. Việc làm trên canvas mới 19/10 (đã lưu cùng nguồn phiên bản 21)
@@ -129,3 +129,4 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
 - Tuyển sinh (đồng bộ với luật): TS-07 bỏ nút Tạo, Nhập; cột "Cơ hội" và thẻ Kanban chỉ hiện tên học sinh; TS-09 hộp chuyển sang L5 bỏ ô Sub-stage (R-CRM-15).
 - Chữ hiện cho người dùng bỏ mã quyết định (TD15, KD7), dùng mã luật. Còn TD14 ở TC02_trinh_kt, TC02_tu_choi, TC02_quan_ly_ad (cùng câu TD15) và TC05_*: chờ anh quyết.
 - P0_v5: ví dụ chặn gộp là "hai phụ huynh cùng có đơn đang sống trên một cơ hội".
+- Khuôn P0 mới (phiên bản 22, chờ anh duyệt): K4g "Hộp thoại mật khẩu tạm" (máy tính) và K4e4 (điện thoại, tấm trượt). Hiện đúng một lần sau khi Admin tạo tài khoản hoặc đặt lại mật khẩu: ô mật khẩu, nút Sao chép, nhắc "Đóng hộp là không xem lại được", ô tick "Tôi đã ghi lại mật khẩu này"; nút Đóng khoá cho tới khi bấm Sao chép hoặc tick. Biến thể của K08, không thêm màn trong bản đồ. Dùng ở QT-02 (Đặt lại mật khẩu) và QT-03 (sau Tạo). QT-01, QT-02, QT-03 chưa vẽ trên canvas.
