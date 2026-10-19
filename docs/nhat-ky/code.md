@@ -65,6 +65,9 @@
 ## PR P3c-2a DB trang Lead (19/10)
 - Migration `20261019000035` (`get_lead`, `reschedule_appointment` mở rộng) tách khỏi PR giao diện: DB thử nghiệm chỉ áp migration sau khi gộp nên bản xem trước của #57 (cần `get_lead`) báo lỗi khi anh thử. Quy trình ghi ở `quy-trinh-phoi-hop.md` mục 4. R-CRM-38 vào spec 04.
 
+## PR P3c-3a DB Lịch hẹn (19/10)
+- Migration `20261019000037`: `list_appointments` thêm bộ lọc `q` và `owner_id` (màn TS-11). Bài kiểm 029. EXPLAIN trên seed lớn (120.000 lịch hẹn, 50.000 lead): tìm khó chọn lọc 68 ms, chọn lọc 28 ms.
+
 ## PR P3c-2b Giao diện trang Lead (19/10)
 - Giao diện: `src/pages/lead/LeadRecordPage.tsx` (K3), `src/features/appointments/` (hộp lịch hẹn, Hoạt động sắp tới), `src/layout/CrumbTail.ts` (chữ cuối của đường dẫn). Theo anh 19/10: Tỉnh/Thành phố trên Phường/Xã, ô bắt buộc trống viền cam nền cam nhạt (trạng thái `requiredEmpty` của ô dùng chung), thanh giai đoạn chiếm hết chiều ngang, bấm cả dòng mở lead.
 - **Lỗi đã sửa kèm (phát hiện khi viết bài kiểm Tạo lead):** màn Lead P3c-1b (#56) và hộp Giao bắt lỗi bằng `toHmtError(e)` cho lỗi đã qua `rpc` (HmtError, không có `hint`), nên mọi lỗi nghiệp vụ hiện câu chung "Có lỗi xảy ra". Thêm `errorOf` (giữ mã và câu của hàm DB), có bài Vitest tái hiện và bài Playwright hộp trùng SĐT.
@@ -77,8 +80,8 @@
 - Khuôn: ô nhập và nút cỡ lớn (`size="lg"` của TextField, PasswordInput; `xl` của Button), nút con mắt thay chữ "Hiện", `authParts.tsx` (thông báo, dòng chú, liên kết, biểu tượng tròn), hộp hết phiên `SessionEndDialog`.
 - Bài kiểm giữ các nét chính của bản vẽ: `e2e/dang-nhap-thiet-ke.spec.ts` (cao 44px, không `*`, con mắt, lỗi nằm trên ô, liên kết căn giữa không gạch chân, "Chào em", hộp hết phiên không nút đóng).
 
-## PR P3c-3a DB Lịch hẹn (19/10)
-- Migration `20261019000037`: `list_appointments` thêm bộ lọc `q` và `owner_id` (màn TS-11). Bài kiểm 029. EXPLAIN trên seed lớn (120.000 lịch hẹn, 50.000 lead): tìm khó chọn lọc 68 ms, chọn lọc 28 ms.
+## PR 5c Nền động đăng nhập (19/10)
+- CSS động của `.auth-*` (chép từ DN01), tắt khi `prefers-reduced-motion`; bài Playwright `e2e/nen-dong.spec.ts` (bình thường: có chuyển động, `?` đổi thành `5`; giảm chuyển động: `animation-name: none`).
 
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
