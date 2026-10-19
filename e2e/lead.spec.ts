@@ -228,11 +228,11 @@ test('Kanban: số thẻ và thanh màu của cột, chuyển giai đoạn bằn
     })
     .click();
   await page.getByRole('menuitem', { name: 'Chuyển sang C2 Chưa liên hệ được' }).click();
-  await expect(page.getByText(/^Đã chuyển LD\d+ sang C2\./)).toBeVisible();
+  await expect(page.getByText(/^Đã chuyển LD\d+ sang C2\./).first()).toBeVisible();
   const c2 = page.getByRole('region', { name: /^C2 Chưa liên hệ được/ });
   await expect(c2.getByText(seeded.names.soon)).toBeVisible();
   await page.getByRole('button', { name: 'Hoàn tác' }).click();
-  await expect(page.getByText(/^Đã hoàn tác, LD\d+ về C1/)).toBeVisible();
+  await expect(page.getByText(/^Đã hoàn tác, LD\d+ về C1/).first()).toBeVisible();
   await expect(c1.getByText(seeded.names.soon)).toBeVisible();
 });
 
@@ -285,7 +285,7 @@ test('Trưởng cơ sở xuất file: có nút Xuất, file CSV có BOM và lead
   const path = await file.path();
   const text = readFileSync(path, 'utf8');
   expect(text.startsWith('﻿Mã,Phụ huynh')).toBe(true);
-  await expect(page.getByText(/^Đã xuất \d+ dòng\./)).toBeVisible();
+  await expect(page.getByText(/^Đã xuất \d+ dòng\./).first()).toBeVisible();
 });
 
 test('Hộp Assign: chọn nhiều lead, giao cho nhân sự cùng cơ sở', async ({ page }, testInfo) => {
@@ -304,6 +304,6 @@ test('Hộp Assign: chọn nhiều lead, giao cho nhân sự cùng cơ sở', as
   await dialog.getByRole('combobox', { name: 'Nhân sự phụ trách' }).click();
   await page.getByRole('option', { name: /^Sale CS5 \(giả\) · / }).click();
   await dialog.getByRole('button', { name: 'Assign', exact: true }).click();
-  await expect(page.getByText('Đã giao 2 lead cho Sale CS5 (giả).')).toBeVisible();
+  await expect(page.getByText('Đã giao 2 lead cho Sale CS5 (giả).').first()).toBeVisible();
   await expect(page.getByText('Đã chọn 2')).toHaveCount(0);
 });
