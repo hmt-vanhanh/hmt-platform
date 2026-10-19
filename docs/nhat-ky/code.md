@@ -72,6 +72,9 @@
 - R-CRM-39 (lead mới luôn ở C1) vào spec 04 theo lời anh "OK ĐƯA VÀO LUẬT" 19/10. `create_lead` đã khớp (câu `insert` ghi cứng C1), thêm bài 027.
 - Bài học quy trình: bản xem trước nối DB thử nghiệm chỉ có migration đã gộp; PR có migration mới tách PR DB gộp trước (đã ghi `quy-trinh-phoi-hop.md`).
 
+## PR Quản lý trực tiếp (19/10)
+- Migration `20261019000036`: cột `manager_id` (chỉ mục từng phần), trigger toàn vẹn (chỉ qua `set_manager`, không tự quản, không vòng, không học sinh), `set_manager`, `approval_route`, `can_approve_as_manager` (đơn khác phiếu thu ở chỗ Admin duyệt thay). Bài kiểm 028 (38 bài). Màn QT-01 chưa dựng nên trường giao diện hoãn.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
