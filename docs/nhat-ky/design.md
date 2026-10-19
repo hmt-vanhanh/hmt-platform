@@ -1,13 +1,13 @@
 # Nhật ký Claude Design (bản lưu 19/10/2026, sau khi gộp ba canvas)
 
-Ba canvas (HMT Platform, P5a, P5b) đã gộp thành một canvas "HMT Platform" ngày 19/10 (v64; v65 sửa câu ở 4 khung không có quyền; v66 cập nhật khung Ghi chú cuối; v67 sắp lại theo phân hệ, xem mục 7). Số liệu dưới đây là của canvas gộp; hai canvas P5a, P5b cũ vẫn còn, giữ nguyên, chưa ghi "đã chuyển".
+Ba canvas (HMT Platform, P5a, P5b) đã gộp thành một canvas "HMT Platform" ngày 19/10 (v64; v65 sửa câu ở 4 khung không có quyền; v66 cập nhật khung Ghi chú cuối; v67 sắp lại theo phân hệ; v68 gộp P5 thành một nhóm, xem mục 7 và 8). Số liệu dưới đây là của canvas gộp; hai canvas P5a, P5b cũ vẫn còn, giữ nguyên, chưa ghi "đã chuyển".
 
 Mục đích: tài khoản Claude mới mở phiên Design đọc file này là làm tiếp được ngay. Nguồn các canvas đã lưu ở `design/nguon-canvas/` (xem mục 5).
 
 ## 1. Canvas, link, phiên bản
 | Canvas | Link | Phiên bản lúc lưu | Tình trạng |
 |---|---|---|---|
-| "HMT Platform" (gộp P0 khuôn, P1 đăng nhập, P2 cấu hình, P3 tuyển sinh, P4 khách hàng, P5a bán hàng và thu chi, P5b đào tạo): 339 khung = 285 khung màn hình + 54 khung mục lục, tiêu đề nhóm và màn, hướng dẫn, bảng tổng hợp | https://claude.ai/artifact/RkrASNia4wUgbRwXiYRmFY | v67 (mã phiên bản 1792380801-0006) | P0 đến P4 đã duyệt; Bán hàng và Thu chi (trước đây P5a) xong, đóng băng, chưa duyệt; Đào tạo (trước đây P5b) đang làm (Ghi danh, LOP-01..03 xong). Làm tiếp P5b ngay trên canvas này. |
+| "HMT Platform" (gộp P0 khuôn, P1 đăng nhập, P2 cấu hình, P3 tuyển sinh, P4 khách hàng, P5a bán hàng và thu chi, P5b đào tạo): 340 khung = 285 khung màn hình + 55 khung mục lục, tiêu đề nhóm và màn, hướng dẫn, bảng tổng hợp | https://claude.ai/artifact/RkrASNia4wUgbRwXiYRmFY | v68 (mã phiên bản 1792383579-01f0; v69 chỉ thêm dòng link vào Mục lục). Đây là canvas chính duy nhất | P0 đến P4 đã duyệt; nhóm P5 gồm Bán hàng, Thu chi (xong, đóng băng, chưa duyệt) và Đào tạo (đang làm) (Ghi danh, LOP-01..03 xong). Làm tiếp P5b ngay trên canvas này. |
 | "P5a Bán hàng và Thu chi" (canvas cũ): 86 khung | https://claude.ai/artifact/7NZAWMvx8QkYgMArFSkULp | v6 (mã 1792232446-fbdd) | Đã chép nguyên sang HMT Platform (hash trùng từng khung). Giữ nguyên, chưa ghi "đã chuyển", chờ anh nói. Bình luận cũ không sang canvas gộp. |
 | "P5b Đào tạo" (canvas cũ): 53 khung | https://claude.ai/artifact/RjJn6GwhSHkycVRNiCXvpU | v4 (mã 1792316717-d2b7) | Đã chép sang HMT Platform (chỉ đổi một câu ở 5 khung không có quyền). Giữ nguyên, chưa ghi "đã chuyển", chờ anh nói. Bình luận cũ không sang canvas gộp. Không vẽ thêm ở đây. |
 | Hệ thống thiết kế "HMT Platform" | https://claude.ai/artifact/3Yco5qmVbyDiyfZm9HcJqN | bản chép trong canvas: 1792124962-8639 | Dùng chung cho mọi canvas |
@@ -96,3 +96,12 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
   - Bỏ 14 nhãn cụm cũ trên canvas ("BH · BÁO GIÁ"...) vì mỗi màn đã có khung tiêu đề; các ghi chú nội dung (tổng quan, câu hỏi LOP, chỗ MỨC C) giữ nguyên.
   - Nội dung 285 khung màn hình không đổi (so sánh hash với v66).
   - Sinh bố cục bằng `design/nguon-canvas/script-dung/gop_build.py` + `gop_gen2.py` (nhiều đường dẫn máy làm việc, chỉ để tham khảo).
+
+## 8. Quy trình canvas (anh chốt 19/10)
+- Chỉ có MỘT canvas chính tại mỗi thời điểm: "HMT Platform" https://claude.ai/artifact/RkrASNia4wUgbRwXiYRmFY (v68; v69 chỉ thêm dòng link vào Mục lục). Link này cũng ghi ở khung Mục lục. Mỗi lần đổi bản thì cập nhật link ở cả hai chỗ và báo anh.
+- Bản sao thử (tạo 19/10 để thử đọc bình luận, chụp trước khi gộp P5): https://claude.ai/artifact/VnstRrjoc6ojprgEzLip68, tên "HMT Platform bản sao (cũ, dừng)". Không sửa, không xoá, không vẽ gì lên đó.
+- Khi anh duyệt v68 và nhắn "clone từ v68": clone ra bản mới tên "HMT Platform · v68"; canvas trước đổi tên "HMT Platform (cũ, dừng)". Từ đó anh comment thẳng lên khung của bản mới, em sửa ngay trên bản mới.
+- Trước khi clone: xử lý hết bình luận đang mở, hoặc ghi vào Mục lục mục "Việc còn mở" (mã màn, nội dung, ai nhắc). Bình luận không mang theo khi clone.
+- Sau khi clone: anh comment thử một câu, em đọc lại và trích đúng câu đó; nếu không đọc được thì nói rõ ngay, anh dán chữ vào chat kèm mã màn.
+- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là v67; v68 chưa lưu.
+- Chưa làm P5b (LOP-04, 05 đến 07, 08, 10, Buổi, Tái tục): chờ anh xem v68 và nhắn "làm tiếp". Không đẩy commit vào nhánh `design/luu-nguon-20261019-0954` (chờ gộp #55).
