@@ -77,6 +77,9 @@
 - Khuôn: ô nhập và nút cỡ lớn (`size="lg"` của TextField, PasswordInput; `xl` của Button), nút con mắt thay chữ "Hiện", `authParts.tsx` (thông báo, dòng chú, liên kết, biểu tượng tròn), hộp hết phiên `SessionEndDialog`.
 - Bài kiểm giữ các nét chính của bản vẽ: `e2e/dang-nhap-thiet-ke.spec.ts` (cao 44px, không `*`, con mắt, lỗi nằm trên ô, liên kết căn giữa không gạch chân, "Chào em", hộp hết phiên không nút đóng).
 
+## PR P3c-3a DB Lịch hẹn (19/10)
+- Migration `20261019000037`: `list_appointments` thêm bộ lọc `q` và `owner_id` (màn TS-11). Bài kiểm 029. EXPLAIN trên seed lớn (120.000 lịch hẹn, 50.000 lead): tìm khó chọn lọc 68 ms, chọn lọc 28 ms.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
