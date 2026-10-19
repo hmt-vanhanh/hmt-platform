@@ -173,6 +173,14 @@ select is(app.export_leads(pg_temp.base()) - 'rows', '{"total": 6, "exported": 2
 select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
 select is((app.export_leads(pg_temp.base() || '{"include_merged": true}') ->> 'total')::int, 8, 'Admin xuất toàn hệ thống');
 
+-- Xem toàn hệ thống nhưng Xuất chỉ trong cơ sở: phạm vi dòng theo quyền Xuất.
+reset role;
+update app.permission set scope_code = 'TOAN_HE_THONG' where role_code = 'BRANCH_MANAGER' and module_code = 'LEAD' and action_code = 'XEM';
+set local role authenticated;
+select pg_temp.claims(pg_temp.uid('bm1'), 'aal2');
+select is((app.export_leads('{"q": "Cơ Sở Năm"}') ->> 'exported')::int, 0, 'Xem toàn hệ thống + Xuất trong cơ sở: không xuất lead cơ sở khác');
+select is(pg_temp.n('{"q": "Cơ Sở Năm"}'), 1::bigint, 'Cùng vai trò đó vẫn xem được lead cơ sở khác trên danh sách');
+
 -- ================= change_lead_stage: C4 không tự gắn C4D (R-CRM-09) =================
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 select app.change_lead_stage((select id from ld where k = 'L5'), 'C4');

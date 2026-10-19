@@ -381,7 +381,7 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Xuất danh sách lead ra file (CHUNG-18, R-CRM-29). Ai gọi: người có quyền Lead · Xuất (Trưởng cơ sở trong cơ sở mình, Admin).
+-- Xuất danh sách lead ra file (CHUNG-18, R-CRM-29). Ai gọi: người có quyền Lead · Xuất theo ma trận quyền (hiện: Trưởng cơ sở trong cơ sở mình, Admin). R-CRM-29 chỉ nói phụ huynh và học sinh; xuất lead dựa trên ma trận quyền.
 -- Gom việc kiểm quyền, ghi nhật ký xuất (app.log_export) và lấy dữ liệu trong MỘT giao dịch: ghi nhật ký không được thì không có
 -- dữ liệu. Chỉ lấy tối đa export_max_rows dòng (mới nhất trước); quá thì truncated = true.
 -- Bộ lọc (p_filters): q (tìm không dấu, mã, SĐT), stage[], substage[], source_type[], source[], channel[], campaign_id, branch_id,
@@ -424,7 +424,9 @@ declare
   v_rows jsonb;
   v_count integer;
 begin
-  if v_scope is null or app.permission_scope('LEAD', 'XUAT') is null then
+  -- Phạm vi dòng lấy từ quyền Xuất (không phải Xem): vai trò Xem toàn hệ thống nhưng Xuất trong cơ sở chỉ xuất được cơ sở mình.
+  v_scope := app.permission_scope('LEAD', 'XUAT');
+  if v_scope is null then
     perform app.raise_error('HMT_KHONG_CO_QUYEN', 'Bạn không có quyền xuất danh sách lead.');
   end if;
   select count(*) into v_total
