@@ -17,7 +17,7 @@ body{margin:0;font-family:var(--font-ui);background:var(--bg-page);color:var(--t
 a{color:var(--text-link)}a:hover{color:var(--brand-800)}
 </style>
 </helmet>
-<div data-ix="root" style="position:relative;width:1440px;height:1000px;overflow:hidden"><style>.ix-toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:var(--neutral-900);color:var(--neutral-0);padding:10px 16px;border-radius:var(--radius-md);font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .15s;max-width:760px;text-align:center}
+<div data-ix="root" style="position:relative;width:1440px;height:1000px;overflow:hidden"><style>.hmt-table tbody tr{cursor:pointer}.ix-toast{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);background:var(--neutral-900);color:var(--neutral-0);padding:10px 16px;border-radius:var(--radius-md);font-size:13px;z-index:300;opacity:0;pointer-events:none;transition:opacity .15s;max-width:760px;text-align:center}
 .ix-toast.on{opacity:1}
 .ix-pop{position:absolute;left:0;min-width:100%;top:calc(100% + 4px);z-index:90;background:var(--bg-surface);border:1px solid var(--divider);border-radius:var(--radius-md);box-shadow:var(--shadow-md);max-height:240px;overflow:auto;padding:4px;display:flex;flex-direction:column}
 .ix-pop .hmt-opt{display:block;width:100%;text-align:left}
@@ -823,6 +823,7 @@ function onClick(e) {
   if (t.closest && t.closest('.ix-cf')) { cfClick(t); return; }
   if (t.closest && t.closest('[data-cfedit]') && !t.closest('button')) { openCF(); return; }
   if (t.closest && t.closest('.hmt-sb')) return;
+  { const tr = t.closest('tbody tr'); if (tr && !t.closest('label,input,button')) { e.preventDefault(); const c = tr.querySelector('.hmt-code'); const nm = tr.querySelector('a'); toast('Mở hồ sơ học sinh ' + tx(c) + (nm ? ' · ' + tx(nm) : '') + ' (màn KH-05).'); return; } }
   const a = t.closest('a[href="#"]'); if (a) { e.preventDefault(); if (CFG.link) toast(CFG.link); return; }
   if (!ROOT.contains(t)) { closePops(); return; }
   const pickedPop = t.closest('.ix-pop');

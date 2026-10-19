@@ -104,5 +104,28 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
 - Đã làm 19/10 (anh duyệt v68, "Việc còn mở: không có"): clone ra bản mới tên "HMT Platform · v68"; canvas trước đổi tên "HMT Platform (cũ, dừng)". Từ đó anh comment thẳng lên khung của bản mới, em sửa ngay trên bản mới.
 - Trước khi clone: xử lý hết bình luận đang mở, hoặc ghi vào Mục lục mục "Việc còn mở" (mã màn, nội dung, ai nhắc). Bình luận không mang theo khi clone.
 - Sau khi clone: anh comment thử một câu, em đọc lại và trích đúng câu đó; nếu không đọc được thì nói rõ ngay, anh dán chữ vào chat kèm mã màn.
-- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là v67; v68 chưa lưu.
+- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là canvas "HMT Platform · v68" phiên bản 21 (lưu 20/10, anh chốt QĐ-D4).
 - Chưa làm P5b (LOP-04, 05 đến 07, 08, 10, Buổi, Tái tục): chờ anh xem v68 và nhắn "làm tiếp". Không đẩy commit vào nhánh `design/luu-nguon-20261019-0954` (chờ gộp #55).
+
+## 9. Việc làm trên canvas mới 19/10 (đã lưu cùng nguồn phiên bản 21)
+- P5b Đào tạo đã vẽ trên canvas https://claude.ai/artifact/KvsUknP8PTirpsVh8utRTR (phiên bản 5): Lớp LOP-04, 05, 06, 07, 10; Buổi BUOI-01, 02, 04 đến 13; Tái tục TT-01, TT-02. Thêm 73 khung màn và 19 khung tiêu đề `Man_…`. Đào tạo 126 khung, P5 211 khung. Dừng chờ khuôn: LOP-08 (K05 thiếu chế độ theo phòng, theo giáo viên, viền màu theo nhóm lớp, đánh dấu trùng) và BUOI-03 (thiếu khuôn K12). Mức C không vẽ: LOP-09, BUOI-14, TT-03.
+- Chỉnh P3 theo anh Trường (19/10, phiên bản 6): (1) Tỉnh/Thành phố đặt trên Phường/Xã (chọn tỉnh trước, rồi phường) ở TS02, TS03, TS06, TS08_K3, TS08b_K3, TS10, TS10b, TS10c; (2) TS03 (Tạo lead): thanh giai đoạn làm nổi C1 Data mới, lead mới luôn ở C1.
+- Còn cặp Phường/Xã trước Tỉnh/Thành phố ở khung P4 (KH02 và các trạng thái, KH03, KH03_loi, KH07 và các trạng thái) và khuôn P0 K3: chưa đổi, chờ anh quyết.
+- Thanh giai đoạn (stage) cân đối, anh Trường yêu cầu 19/10: các bước chia đều bề ngang, chữ ở giữa; chỉ áp dụng khung P5 trở đi (BH, TC, GD, LOP, BUOI, TT), P0 đến P4 giữ nguyên vì anh đã rà. Cách làm: lớp `hmt-stage-bal` trong `ds/hmt/components/bundle.css`, gắn vào 81 khung P5 có thanh stage.
+- Lưu ý đăng canvas: file khung phải nằm dưới `project/` (root = thư mục chứa `project/`); lần đăng phiên bản 5 và 6 nhầm thư mục nên chưa hiện, đã dọn và đăng lại ở phiên bản 9.
+
+### 19/10 · Sắp thứ tự khung theo thao tác (BH-02, BH-05, TC-03, LOP-03)
+- Anh Trường duyệt đề xuất trên comment BH-02. Nguyên tắc: khung đầu nhóm = cái người dùng thấy ngay sau khi bấm nút; màn tạo đứng trước màn bản ghi.
+- BH-02, BH-05: thêm khung "Đường vào" (TS-08 khoanh Tạo báo giá; BH-02 khoanh Chuyển thành đơn) và khung "Tạo mới (form trắng, chưa có mã)" theo R-CRM-19.
+- TC-03 đứng trước TC-02; LOP-03 đứng trước LOP-02. Khoanh nút Tạo ở LOP-01, Tạo phiếu thu ở BH-05 (đã duyệt).
+- Còn mở: bản đồ màn hình chưa có thao tác "Thêm dòng gói" cho báo giá nên form trắng BH-02 để trống dòng gói; chờ anh quyết. BUOI-07/08/09 giữ chỗ.
+- Canvas v11 (đã lưu repo ở phiên bản 21).
+
+## 10. Từ phiên bản 12 đến 21 (19/10 đến 20/10), nguồn lưu 20/10 ở phiên bản 21
+- Bán hàng: BH-02 bỏ Hết hạn/Tạo lại; thêm khung chặn `BH02_chan_l8` (cơ hội chưa L8, chưa tạo được đơn, R-CRM-16); bấm Tạo báo giá chỉ mở form trắng, chưa lưu, chưa có mã (R-CRM-19); chưa chọn chính sách thì không giảm (R-TIEN-36); học sinh trên dòng báo giá là con của phụ huynh đang xem; trình đơn chỉ chặn khi đã chọn lớp mà thiếu ngày vào lớp (R-GD-06); ô tìm BH-01, BH-06 tìm theo mã, phụ huynh, SĐT, học sinh (D17); sửa mã trùng BG-CS1-2610-0006; ghi chú "Thêm bỏ dòng hoạt động thật ở bản code" ở BH05_nhap.
+- Lý do từ chối lọc theo cột "Áp dụng cho" của danh mục 24: báo giá và đơn (Thiếu thông tin · Không đúng chính sách · Khác), phiếu thu (Thiếu thông tin · Sai số tiền · Sai chứng từ · Khác).
+- Thu chi: trạng thái "Chờ kế toán", TC-17 (quản lý duyệt phiếu thu), khung TC02 15 trạng thái, TC03_loi (chặn khi số tiền vượt phần còn lại), TC-04 có cột Tình trạng và khoảng đệm 5px.
+- Khách hàng: KH-02 thêm ba tab (Đơn hàng, Phiếu thu, Ticket), KH03_trung_sdt, KH06_trung (giữ báo lỗi, chờ Q-P7 và KD6), KH07_chan (chặn gộp khi hai phụ huynh cùng có đơn đang sống trên một cơ hội, KD7, R-CRM-25).
+- Tuyển sinh (đồng bộ với luật): TS-07 bỏ nút Tạo, Nhập; cột "Cơ hội" và thẻ Kanban chỉ hiện tên học sinh; TS-09 hộp chuyển sang L5 bỏ ô Sub-stage (R-CRM-15).
+- Chữ hiện cho người dùng bỏ mã quyết định (TD15, KD7), dùng mã luật. Còn TD14 ở TC02_trinh_kt, TC02_tu_choi, TC02_quan_ly_ad (cùng câu TD15) và TC05_*: chờ anh quyết.
+- P0_v5: ví dụ chặn gộp là "hai phụ huynh cùng có đơn đang sống trên một cơ hội".

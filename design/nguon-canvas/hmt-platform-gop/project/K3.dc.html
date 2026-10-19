@@ -422,7 +422,7 @@ class Component extends DCLogic {
       dlgTitle: dlgTitles[s.dlg] || '', dlgOk: dlgOks[s.dlg] || '',
       owner: s.owner, campus: s.campus, assignDate: s.assignDate, dd: this.assignDropdowns(),
       openAssign: () => this.setState({ dlg: 'assign', asOpen: '', as: { campus: s.campus, owner: '', stage: s.stage, sub: s.sub } }),
-      openQuote: () => this.setState({ dlg: 'quote' }), openOrder: () => this.setState({ dlg: 'order' }),
+      openQuote: () => this.flash('Mở form báo giá trắng (BH-02). Chưa lưu, chưa có mã.'), openOrder: () => this.setState({ dlg: 'order' }),
       openAppt: () => this.setState({ dlg: 'appt', apType: 'Gọi điện', apDate: '2026-10-14', apTime: '09:00', apNote: '' }),
       openTest: () => this.setState({ dlg: 'test', tsName: s.saved.hs, tsYear: s.saved.ns, tsGender: 'Nam', tsGrade: 'Lớp 9', tsSubject: 'Toán', tsCampus: s.campus, tsMode: 'Trực tiếp tại cơ sở', tsLevel: 'Khá', tsDate: '2026-10-15', tsTime: '18:30', tsEnd: '19:30', tsNote: '' }),
       closeDlg: () => this.closeDlg(), confirmDlg: () => this.confirmDlg(), dlgClick: (e) => { e.stopPropagation(); if (s.asOpen) this.setState({ asOpen: '' }); },

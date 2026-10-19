@@ -47,7 +47,7 @@ class Component extends DCLogic {
     const CFG = { layout2:true, stage:'free', noun:'báo giá', pcol:'Mã',
   tfields:[{n:'Mã',col:'Mã'},{n:'Phụ huynh',col:'Phụ huynh'},{n:'Cơ hội',col:'Cơ hội'}],
   favs:[{n:'Báo giá đã gửi CS1',shared:true,def:false,s:{pills:{'Của tôi':[],'Lịch hẹn':[]},FX:{'Tình trạng':['Đã gửi'],'Cơ sở':['CS1']}}},{n:'Báo giá sắp hết hạn',shared:false,def:false,s:{pills:{'Của tôi':[],'Lịch hẹn':[]},FX:{'Tình trạng':['Đã gửi']}}}],
-  gfields:[{n:'Tình trạng',col:'Tình trạng'},{n:'Cơ sở',col:'Cơ sở'},{n:'Người lập',col:'Người lập'}], filters:[{g:'Tình trạng', items:[['Nháp','Nháp'],['Đã gửi','Đã gửi'],['Đã chuyển đơn','Đã chuyển đơn'],['Từ chối','Từ chối'],['Hết hạn','Hết hạn']]},{g:'Cơ sở', items:[['CS1','CS1'],['CS2','CS2'],['CS4','CS4'],['CS5','CS5']]}], link:'Mở báo giá (màn BH-02).', views:{},
+  gfields:[{n:'Tình trạng',col:'Tình trạng'},{n:'Cơ sở',col:'Cơ sở'},{n:'Người lập',col:'Người lập'}], filters:[{g:'Tình trạng', items:[['Nháp','Nháp'],['Đã gửi','Đã gửi'],['Đã chuyển đơn','Đã chuyển đơn'],['Từ chối','Từ chối']]},{g:'Cơ sở', items:[['CS1','CS1']]}], link:'Mở báo giá (màn BH-02).', views:{},
   toasts:{'Xuất':'Đang xuất danh sách báo giá ra file.'} };
 const ROOT = document.querySelector('[data-ix=root]');
 if (!ROOT) { return; }

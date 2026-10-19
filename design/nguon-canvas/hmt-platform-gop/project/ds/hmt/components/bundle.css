@@ -423,3 +423,6 @@ dl.hmt-panel-b { margin: 0; }
 .hmt-rbar-r { flex: 1 1 0; min-width: 340px; display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
 
 .hmt-ph { color: var(--text-secondary); }
+
+/* Thanh giai đoạn cân đối (chỉ khung P5 trở đi, lớp hmt-stage-bal): các bước chia đều bề ngang, chữ ở giữa */
+.hmt-stage-bal .hmt-step { flex: 1 1 auto; justify-content: center; }

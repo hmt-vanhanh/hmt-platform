@@ -47,7 +47,7 @@ class Component extends DCLogic {
     const CFG = { layout2:true, stage:'free', noun:'đơn hàng', pcol:'Mã',
   tfields:[{n:'Mã',col:'Mã'},{n:'Phụ huynh',col:'Phụ huynh'},{n:'Học sinh',col:'Học sinh'}],
   favs:[{n:'Đơn đã duyệt chưa thu đủ',shared:true,def:false,s:{pills:{'Của tôi':[],'Lịch hẹn':[]},FX:{'Tình trạng':['Đã duyệt · khoá'],'Thu tiền':['Chưa thu','Thu một phần']}}},{n:'Đơn nháp của tôi',shared:false,def:false,s:{pills:{'Của tôi':[],'Lịch hẹn':[]},FX:{'Tình trạng':['Nháp']}}}],
-  gfields:[{n:'Tình trạng',col:'Tình trạng'},{n:'Cơ sở',col:'Cơ sở'},{n:'Sale',col:'Sale'}], filters:[{g:'Tình trạng', items:[['Nháp','Nháp'],['Đã trình','Đã trình'],['Đã duyệt · khoá','Đã duyệt · khoá'],['Từ chối','Từ chối'],['Huỷ','Huỷ']]},{g:'Thu tiền', items:[['Chưa thu','Chưa thu'],['Thu một phần','Thu một phần'],['Đã thu đủ','Đã thu đủ']]},{g:'Cơ sở', items:[['CS1','CS1'],['CS2','CS2'],['CS4','CS4'],['CS5','CS5']]}], link:'Mở đơn hàng (màn BH-05).', views:{},
+  gfields:[{n:'Tình trạng',col:'Tình trạng'},{n:'Cơ sở',col:'Cơ sở'},{n:'Sale',col:'Sale'}], filters:[{g:'Tình trạng', items:[['Nháp','Nháp'],['Đã trình','Đã trình'],['Đã duyệt · khoá','Đã duyệt · khoá'],['Từ chối','Từ chối'],['Huỷ','Huỷ']]},{g:'Thu tiền', items:[['Chưa thu','Chưa thu'],['Thu một phần','Thu một phần'],['Đã thu đủ','Đã thu đủ']]},{g:'Cơ sở', items:[['CS1','CS1']]}], link:'Mở đơn hàng (màn BH-05).', views:{},
   toasts:{'Xuất':'Đang xuất danh sách đơn hàng ra file.'} };
 const ROOT = document.querySelector('[data-ix=root]');
 if (!ROOT) { return; }
