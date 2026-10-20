@@ -67,8 +67,8 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 | Mã | Tên màn | Loại · khuôn | Mức | Thiết bị | Vai trò | Nội dung | Hành động | Dẫn tới | Luật |
 |---|---|---|---|---|---|---|---|---|---|
 | QT-01 | Người dùng (danh sách) | Danh sách · K03 | B | Máy tính | AD | Danh sách tài khoản nhân viên, giáo viên, trợ giảng; lọc theo vai trò, cơ sở, trạng thái | Tạo; Khoá; Mở khoá; Xuất | QT-02, QT-03 | S03-03, R-HT-02 |
-| QT-02 | Người dùng (bản ghi) | Bản ghi · K06 | B | Máy tính | AD | Thông tin, vai trò (nhiều), cơ sở (một), mã NV/GV/TG, trạng thái, lịch sử đăng nhập | Sửa vai trò, cơ sở; Khoá; Đặt lại mật khẩu; Đặt lại hai bước; Thu hồi phiên | QT-04, QT-13 | S03-03, S03-20, S03-23 |
-| QT-03 | Tạo người dùng | Biểu mẫu · K07 | B | Máy tính | AD | Tạo tài khoản, cấp mật khẩu tạm | Tạo | QT-02 | S03-01 |
+| QT-02 | Người dùng (bản ghi) | Bản ghi · K06 | B | Máy tính | AD | Thông tin, vai trò (nhiều), cơ sở (một), mã NV/GV/TG, trạng thái, lịch sử đăng nhập | Sửa vai trò, cơ sở; Khoá; Đặt lại mật khẩu (mật khẩu tạm hiện đúng một lần ở hộp **K4g** máy tính, **K4e4** điện thoại); Đặt lại hai bước; Thu hồi phiên | QT-04, QT-13 | S03-03, S03-20, S03-23 |
+| QT-03 | Tạo người dùng | Biểu mẫu · K07 | B | Máy tính | AD | Tạo tài khoản, cấp mật khẩu tạm (sau khi tạo, mật khẩu tạm hiện đúng một lần ở hộp **K4g** máy tính, **K4e4** điện thoại; đóng hộp rồi không xem lại được) | Tạo | QT-02 | S03-01 |
 | QT-04 | Vai trò (danh sách + mô tả) | Danh sách · K10 | B | Máy tính | AD | Các vai trò hệ thống và phạm vi mặc định | Mở ma trận | QT-05 | S03-06 |
 | QT-05 | Ma trận quyền (vai trò × phân hệ × hành động × phạm vi) | Cấu hình · K10 | A | Máy tính | AD | Sửa quyền xem, tạo, sửa, huỷ, duyệt, xuất, giao việc; có hiệu lực và nhật ký | Sửa; Xem lịch sử | QT-11 | S03-07, S03-10 |
 | QT-06 | Danh mục (danh sách các danh mục) | Danh sách · K10 | B | Máy tính | AD | Mọi danh mục: hệ thống (khoá) và mở; số mục, trạng thái | Mở danh mục | QT-07 | S03-08 |
@@ -163,7 +163,7 @@ Danh sách bắt buộc cho Claude Design (chốt 11/10/2026). Mỗi dòng là m
 | Mã | Tên màn | Loại · khuôn | Mức | Thiết bị | Vai trò | Nội dung | Hành động | Dẫn tới | Luật |
 |---|---|---|---|---|---|---|---|---|---|
 | TC-01 | Phiếu thu (danh sách) | Danh sách · K03 | B | Máy tính | SA, CS, BM, KT, AD | Nháp, Đã trình, **Chờ kế toán** (quản lý đã duyệt), Đã duyệt, Từ chối, Huỷ; lọc chờ quản lý duyệt, chờ kế toán duyệt | Mở; Xuất | TC-02 | R-TIEN-01 |
-| TC-02 | Phiếu thu (bản ghi) | Bản ghi · K06 | A | Máy tính | SA, CS, BM, KT, AD | Số tiền, hình thức, ngày nhận, tài khoản, mã giao dịch, ảnh chứng từ, cấn vào dòng (khoá khi rời nháp) | Trình kế toán; Sửa và trình lại khi bị từ chối; Huỷ; In | TC-05, TC-06, TC-07 | R-TIEN-04, R-TIEN-23, R-TIEN-06 |
+| TC-02 | Phiếu thu (bản ghi) | Bản ghi · K06 | A | Máy tính | SA, CS, BM, KT, AD | Số tiền, hình thức, ngày nhận, tài khoản, mã giao dịch, ảnh chứng từ, cấn vào dòng (khoá khi rời nháp) | Trình quản lý; Sửa và trình lại khi bị từ chối; Huỷ; In (chỉ in được sau khi phiếu đã duyệt) | TC-05, TC-06, TC-07 | R-TIEN-04, R-TIEN-23, R-TIEN-06 |
 | TC-03 | Tạo phiếu thu từ đơn hàng | Hộp thoại · K08 | B | Máy tính | SA, CS, AD | Số tiền gợi ý = còn lại; chọn cấn vào dòng (trống = chia tỉ lệ) | Tạo nháp | TC-02 | R-TIEN-02, R-TIEN-22, R-TIEN-23 |
 | TC-04 | Hàng chờ kế toán duyệt | Danh sách · K03 | B | Máy tính | KT, AD | Phiếu thu **đã qua quản lý** (trạng thái Chờ kế toán) mọi cơ sở, đối chiếu sao kê | Duyệt; Từ chối | TC-05 | R-TIEN-01, S03-22 |
 | TC-05 | Kế toán duyệt / từ chối phiếu thu | Hộp thoại · K08 | A | Máy tính | KT, AD | Duyệt sinh khoản tiền vào và ghi danh (nếu đủ cọc); cảnh báo "đã qua N buổi" | Duyệt; Từ chối (lý do) | TC-08, GD-02 | R-TIEN-01, R-TIEN-20, R-TIEN-21, R-TIEN-24, R-TIEN-27, S03-22, R-HT-01 |
