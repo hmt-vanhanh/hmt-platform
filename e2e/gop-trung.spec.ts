@@ -1,6 +1,6 @@
 // P3f-2: hộp Gộp trùng lead, cơ hội (TS-10) mở từ Hành động ở trang bản ghi. Dữ liệu giả dựng bằng hàm nghiệp vụ (xem gop-trung-seed.ts).
 import { expect, test, type Page } from '@playwright/test';
-import { PASSWORD, expectAccessible, loginStaff } from './helpers';
+import { PASSWORD, enterAs, expectAccessible } from './helpers';
 import { DB_URL, clearMark, seed, setupOf, type Seeded } from './gop-trung-seed';
 
 test.skip(!PASSWORD || !DB_URL, 'Cần SEED_PASSWORD và DB_URL (dựng lead, cơ hội giả).');
@@ -18,7 +18,7 @@ test.afterAll(async ({}, testInfo) => {
 });
 
 async function openRecord(page: Page, account: string, path: string) {
-  await loginStaff(page, account);
+  await enterAs(page, account);
   await expect(page).toHaveURL(/\/crm$/);
   await page.goto(path);
   await expect(page.getByRole('heading', { level: 1, name: /^(Lead|Cơ hội)$/ })).toBeVisible();

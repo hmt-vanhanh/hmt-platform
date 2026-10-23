@@ -5,8 +5,10 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { PASSWORD, loginStaff } from './helpers';
-import { DB_URL, clearMark, seed, setupOf } from './gop-trung-seed';
+import { DOMAIN, PASSWORD, loginStaff } from './helpers';
+import { generateSync } from 'otplib';
+import pg from 'pg';
+import { DB_URL, clearMark, seed, seedOtherBranchLead, setupOf } from './gop-trung-seed';
 
 const DESIGN_DIR = join(process.cwd(), 'design', 'hmt-p3', 'png');
 const OUT_DIR = process.env.SO_SANH_GHI_VAO_REPO
@@ -87,6 +89,43 @@ test('Gộp trùng và Nhập file (máy tính)', async ({ page, browser }, test
     await page.goto(`/crm/lead/${seeded.lead.b.id}`);
     await expect(page.getByText(/Lead này đã gộp vào/)).toBeVisible();
     await save(browser, page, 'TS10b_pc', 'TS10b');
+  } finally {
+    await clearMark(setup.mark);
+  }
+});
+
+// TS10c: Admin (xác thực hai bước) mở hộp Gộp trùng và thấy bản cùng SĐT ở cơ sở khác. Bài này gắn thiết bị hai bước mới cho
+// admin.cs1: chạy xong thì chạy lại `npm run db:seed-users`.
+test('TS10c: Admin thấy bản ở cơ sở khác (máy tính)', async ({ page, browser }, testInfo) => {
+  const setup = setupOf(testInfo.project.name);
+  const seeded = await seed(setup);
+  try {
+    const other = await seedOtherBranchLead(setup, seeded.phone, seeded.run);
+    const db = new pg.Client({ connectionString: DB_URL });
+    await db.connect();
+    await db.query(
+      'delete from auth.mfa_factors where user_id = (select id from auth.users where email = $1)',
+      [`admin.cs1@${DOMAIN}`],
+    );
+    await db.end();
+    await page.setViewportSize(DESKTOP);
+    await loginStaff(page, 'admin.cs1');
+    await expect(page).toHaveURL(/\/thiet-lap-hai-buoc$/);
+    const secret = (await page.locator('code').first().textContent())?.replace(/\s+/g, '') ?? '';
+    await page.getByRole('button', { name: 'Tiếp', exact: true }).click();
+    await page.getByLabel('Mã xác thực').fill(generateSync({ secret }));
+    await page.getByRole('button', { name: 'Hoàn tất' }).click();
+    await expect(page).toHaveURL(/\/crm$/);
+    await page.goto(`/crm/lead/${seeded.lead.a.id}`);
+    await page.getByRole('button', { name: 'Hành động' }).click();
+    await page.getByRole('menuitem', { name: 'Gộp trùng' }).click();
+    const merge = page.getByRole('dialog', { name: 'Gộp lead trùng' });
+    // Bản mới nhất (cơ sở khác) được chọn sẵn.
+    await expect(
+      merge.getByRole('heading', { name: new RegExp(`sang ${seeded.lead.a.code}$`) }),
+    ).toBeVisible();
+    await expect(merge.getByText(other.code).first()).toBeVisible();
+    await save(browser, page, 'TS10c_pc', 'TS10c');
   } finally {
     await clearMark(setup.mark);
   }

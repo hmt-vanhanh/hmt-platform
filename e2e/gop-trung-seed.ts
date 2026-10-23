@@ -19,6 +19,8 @@ type Rec = { id: string; code: string };
 /** Hai lead cùng SĐT (lead.a, lead.b; b có lịch hẹn và hai ghi chú), hai cơ hội cùng phụ huynh (opp.a, opp.b; b có lịch hẹn), một lead không trùng. */
 export type Seeded = {
   run: string;
+  /** SĐT chung của lead a, b. */
+  phone: string;
   lead: { a: Rec; b: Rec; alone: Rec };
   opp: { a: Rec; b: Rec };
 };
@@ -82,7 +84,41 @@ export async function seed(setup: Setup): Promise<Seeded> {
       [b.id],
     );
     await db.query('commit');
-    return { run, lead: { a, b, alone }, opp: { a: oa, b: ob } };
+    return { run, phone: phone(0), lead: { a, b, alone }, opp: { a: oa, b: ob } };
+  } catch (error) {
+    await db.query('rollback');
+    throw error;
+  } finally {
+    await db.end();
+  }
+}
+
+/**
+ * Lead cùng SĐT ở CƠ SỞ KHÁC (tài khoản Tuyển sinh CS1): dựng để Admin thấy bản ở cơ sở khác trong hộp Gộp trùng (R-CRM-22).
+ * Tên có dấu của dự án nên `clearMark` dọn được.
+ */
+export async function seedOtherBranchLead(setup: Setup, phone: string, run: string): Promise<Rec> {
+  const db = new pg.Client({ connectionString: DB_URL });
+  await db.connect();
+  try {
+    await db.query('begin');
+    await db.query(
+      `select set_config('request.jwt.claims', (app.custom_access_token_hook(jsonb_build_object(
+         'user_id', u.id, 'claims', jsonb_build_object('sub', u.id, 'role', 'authenticated', 'aal', 'aal1'))) -> 'claims')::text, true)
+         from app.user_account u where u.login_name = $1`,
+      [`sale.cs1@${DOMAIN}`],
+    );
+    await db.query('set local role authenticated');
+    const r = await db.query<Rec>(
+      `select r ->> 'id' as id, r ->> 'code' as code from (select app.create_lead(jsonb_build_object(
+         'parent_name', $1::text, 'parent_phone', $2::text, 'student_name', 'Em Một', 'student_birth_year', 2012,
+         'source_type_code', 'MARKETING', 'source_code', 'FACEBOOK_ADS',
+         'channel_code', 'FACEBOOK_ADS_LEAD_FORM'), true) as r) x`,
+      [`Chị ${setup.mark} khac co so ${run}`, phone],
+    );
+    await db.query('reset role');
+    await db.query('commit');
+    return r.rows[0] ?? { id: '', code: '' };
   } catch (error) {
     await db.query('rollback');
     throw error;

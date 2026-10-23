@@ -2,7 +2,7 @@
 // dấu ";" như Excel tiếng Việt). Lead nhập được tìm bằng dấu riêng của từng dự án rồi dọn.
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
-import { PASSWORD, expectAccessible, loginStaff } from './helpers';
+import { PASSWORD, enterAs, expectAccessible } from './helpers';
 import { clearMark } from './co-hoi-seed';
 
 const DB_URL = process.env.DB_URL ?? '';
@@ -59,7 +59,7 @@ function csv(mark: string, base: number): { name: string; content: string; phone
 }
 
 async function openImport(page: Page, account: string) {
-  await loginStaff(page, account);
+  await enterAs(page, account);
   await expect(page).toHaveURL(/\/crm$/);
   await page.goto('/crm/lead');
   await expect(page.getByRole('heading', { level: 1, name: 'Lead' })).toBeVisible();
