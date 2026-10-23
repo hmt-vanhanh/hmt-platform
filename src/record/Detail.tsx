@@ -19,6 +19,8 @@ export type SmartItem = {
   label: string;
   icon: IconName;
   count: number;
+  /** Nút chưa dùng được (chưa có màn đích): mờ, kèm chú thích. */
+  unavailable?: string | undefined;
   /** Gọi khi bấm: `target` cho biết mở danh sách (nhiều), mở thẳng bản ghi (một) hay danh sách rỗng (không có). */
   onOpen: (target: Exclude<SmartTarget, 'none'>) => void;
 };
@@ -50,7 +52,8 @@ export function SmartButtons({
           >
             <button
               type="button"
-              disabled={disabled || target === 'none'}
+              disabled={disabled || target === 'none' || item.unavailable !== undefined}
+              title={item.unavailable}
               aria-label={`${item.label}: ${item.count}`}
               onClick={() => target !== 'none' && item.onOpen(target)}
               className="focus-ring flex min-h-14 w-full items-center gap-2.5 px-3 py-2 text-left hover:bg-hover disabled:cursor-not-allowed disabled:hover:bg-transparent"
@@ -149,6 +152,7 @@ export function RecordDetail({
   menu,
   pager,
   onRefresh,
+  readOnly = false,
   stage,
   businessActions,
   subStage,
@@ -174,6 +178,8 @@ export function RecordDetail({
   menu?: { label: string; items: MenuItem[] } | undefined;
   pager?: DetailPager | undefined;
   onRefresh?: (() => void) | undefined;
+  /** Chỉ đọc (bản "Đã gộp", hoặc người xem không có quyền Sửa): ẩn Sửa và các nút cạnh Sửa, khoá thanh giai đoạn. */
+  readOnly?: boolean | undefined;
   stage?:
     | {
         steps: StageStep[];
@@ -208,9 +214,11 @@ export function RecordDetail({
           </>
         ) : (
           <>
-            <Button variant="primary" icon="edit" onClick={onEdit}>
-              Sửa
-            </Button>
+            {!readOnly && (
+              <Button variant="primary" icon="edit" onClick={onEdit}>
+                Sửa
+              </Button>
+            )}
             {headerActions}
           </>
         )}
@@ -268,7 +276,7 @@ export function RecordDetail({
                 forwardOnly={stage.forwardOnly}
                 onSelect={stage.onSelect}
                 onLockedClick={stage.onLockedClick}
-                disabled={creating}
+                disabled={creating || readOnly}
               />
             </div>
           )}

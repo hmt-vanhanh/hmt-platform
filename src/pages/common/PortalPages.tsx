@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { useAccess } from '../../nav/AccessContext';
 import { CRM_MENU, checkRoute } from '../../nav/crmMenu';
@@ -27,4 +28,32 @@ export function CrmSectionPage() {
 /** Trang trống của cổng Giáo viên, Học tập: khung và quyền đã đúng, nội dung làm ở giai đoạn 3, 4. */
 export function PortalTabPage({ title, stage }: { title: string; stage: string }) {
   return <ComingSoonView title={title} stage={stage} />;
+}
+
+/**
+ * Màn thật của một mục menu CRM: kiểm quyền và công tắc phân hệ như CrmSectionPage (CHUNG-16, CHUNG-24),
+ * qua cửa thì hiện `children`.
+ */
+export function GatedCrmEntry({
+  slug,
+  need,
+  children,
+}: {
+  slug: string;
+  /** Thêm một quyền (phân hệ, hành động) bắt buộc, vd màn Tạo cần Lead · Tạo. */
+  need?: [string, string] | undefined;
+  children: ReactNode;
+}) {
+  const access = useAccess();
+  const result = checkRoute(CRM_MENU, slug, access);
+  switch (result.status) {
+    case 'ok':
+      return need && !access.can(need[0], need[1]) ? <ForbiddenView /> : <>{children}</>;
+    case 'forbidden':
+      return <ForbiddenView />;
+    case 'feature-off':
+      return <FeatureOffView />;
+    case 'not-found':
+      return <NotFoundView />;
+  }
 }

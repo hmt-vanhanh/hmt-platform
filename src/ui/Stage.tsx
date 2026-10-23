@@ -1,6 +1,7 @@
 // Thanh Stage của bản ghi (.hmt-stage của gói): các bước hình mũi tên; bước đang ở nền cam, chữ đậm.
 // Bấm vào một Stage để đổi giai đoạn (không có nút "chuyển giai đoạn"). Bước đã qua mờ, không bấm được
 // khi luật chỉ cho đi tới (R-CRM-02); luật chặn nào thì hàm cơ sở dữ liệu trả lý do, hộp thoại chặn hiện ra.
+import { useEffect, useRef } from 'react';
 import { cn } from './cn';
 import { Icon } from './icons';
 
@@ -35,9 +36,14 @@ export function StageBar({
   disabled?: boolean | undefined;
 }) {
   const index = steps.findIndex((s) => s.code === current);
+  // Thanh dài (L1–L8) cuộn ngang: đưa bước hiện tại vào tầm nhìn khi mở và khi đổi giai đoạn.
+  const currentRef = useRef<HTMLLIElement | null>(null);
+  useEffect(() => {
+    currentRef.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }, [current]);
   return (
     <nav aria-label={label} className={cn('overflow-x-auto', disabled && 'opacity-50')}>
-      <ol className="flex flex-nowrap">
+      <ol className="flex w-full flex-nowrap">
         {steps.map((step, i) => {
           const isCurrent = i === index;
           const isPast = i < index;
@@ -49,7 +55,11 @@ export function StageBar({
               ? '[clip-path:polygon(0_0,calc(100%-12px)_0,100%_50%,calc(100%-12px)_100%,0_100%)] pl-3.5'
               : '[clip-path:polygon(0_0,calc(100%-12px)_0,100%_50%,calc(100%-12px)_100%,0_100%,12px_50%)] -ml-2 pl-6';
           return (
-            <li key={step.code} className="flex">
+            <li
+              key={step.code}
+              ref={isCurrent ? currentRef : undefined}
+              className="flex min-w-max flex-1"
+            >
               <button
                 type="button"
                 aria-current={isCurrent ? 'step' : undefined}
@@ -61,7 +71,7 @@ export function StageBar({
                   else if (!blocked) onSelect?.(step);
                 }}
                 className={cn(
-                  'focus-ring inline-flex h-stage shrink-0 items-center gap-1.5 pr-4.5 text-body whitespace-nowrap',
+                  'focus-ring inline-flex h-stage w-full shrink-0 items-center gap-1.5 pr-4.5 text-body whitespace-nowrap',
                   shape,
                   isCurrent
                     ? 'cursor-default bg-stage-current font-bold text-fg'

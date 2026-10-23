@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react';
 import { Button, IconButton } from '../ui/Button';
 import { cn } from '../ui/cn';
-import { Table, type Column, type SortState } from '../ui/Data';
+import { Table, type Column, type SortState, type TableGroup } from '../ui/Data';
 import { StateView } from '../ui/Feedback';
 import { Icon, type IconName } from '../ui/icons';
 import { Select } from '../ui/Overlays';
@@ -30,7 +30,13 @@ const VIEW_ICON: Record<ViewMode, { icon: IconName; label: string }> = {
   calendar: { icon: 'calendar', label: 'Calendar' },
 };
 
-type Action = { label: string; icon?: IconName; onClick: () => void; primary?: boolean };
+type Action = {
+  label: string;
+  icon?: IconName;
+  onClick: () => void;
+  primary?: boolean;
+  loading?: boolean;
+};
 
 export function ListScreen<Row>({
   config,
@@ -57,6 +63,12 @@ export function ListScreen<Row>({
   calendar,
   emptyMessage,
   parent,
+  groupTree,
+  groupsOpenByDefault,
+  belowToolbar,
+  onGroupToggle,
+  rowMuted,
+  onRowClick,
 }: {
   config: ListConfig<Row>;
   state: ListState;
@@ -85,6 +97,20 @@ export function ListScreen<Row>({
   kanban?: ReactNode;
   calendar?: ReactNode;
   emptyMessage?: { title: string; hint: string } | undefined;
+  /**
+   * Group By ở máy chủ: cây nhóm do màn dựng từ số đếm của máy chủ (nhóm lá tải dòng khi mở). Có thì khung không tự nhóm
+   * `rows` ở trình duyệt, mọi nhóm đóng tới khi mở; `rows` chỉ là các dòng đã tải (để chọn tất cả).
+   */
+  groupTree?: TableGroup<Row>[] | undefined;
+  /** Nhóm mở sẵn hay đóng sẵn khi truyền `groupTree`; mặc định đóng (nhóm của máy chủ tải dòng khi mở). Nhóm do màn tự dựng từ dòng đã tải thì đặt true. */
+  groupsOpenByDefault?: boolean | undefined;
+  /** Dải thông báo của màn dưới thanh lọc (ví dụ "Còn N lịch quá hạn đang bị ẩn bởi bộ lọc thời gian"). */
+  belowToolbar?: ReactNode;
+  onGroupToggle?: ((key: string, open: boolean) => void) | undefined;
+  /** Dòng làm mờ (bản "Đã gộp": chỉ đọc). */
+  rowMuted?: ((row: Row) => boolean) | undefined;
+  /** Bấm cả dòng để mở bản ghi (giữ liên kết ở cột tên cho bàn phím, trình đọc màn hình). */
+  onRowClick?: ((row: Row) => void) | undefined;
   /**
    * Danh sách mở từ nút liên kết (smart button) của một bản ghi cha: hiện đường dẫn "Cơ hội / CO000121 / Lịch hẹn"
    * (bấm mã để quay lại bản ghi) và chip lọc "Cơ hội: CO000121" (bỏ chip thì bỏ lọc theo bản ghi cha).
@@ -134,7 +160,8 @@ export function ListScreen<Row>({
       : [];
   });
   const tree =
-    state.group.length > 0 ? buildGroupTree(rows, state.group, config.groupFields) : undefined;
+    groupTree ??
+    (state.group.length > 0 ? buildGroupTree(rows, state.group, config.groupFields) : undefined);
 
   const sheetFooter = (
     <>
@@ -260,6 +287,7 @@ export function ListScreen<Row>({
             key={a.label}
             variant={a.primary ? 'primary' : 'secondary'}
             icon={a.icon}
+            loading={a.loading}
             onClick={a.onClick}
           >
             {a.label}
@@ -430,6 +458,8 @@ export function ListScreen<Row>({
           </span>
         </div>
       )}
+      {belowToolbar}
+
       <p className="sr-only" aria-live="polite">
         {activeCount(state, config)} điều kiện đang áp dụng
       </p>
@@ -460,6 +490,10 @@ export function ListScreen<Row>({
           rowLabel={rowLabel}
           loading={loading}
           groups={tree}
+          groupsDefaultOpen={groupsOpenByDefault ?? groupTree === undefined}
+          onGroupToggle={onGroupToggle}
+          rowMuted={rowMuted}
+          onRowClick={onRowClick}
           sort={sort}
           onSortChange={onSortChange}
           selected={selected}

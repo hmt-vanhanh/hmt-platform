@@ -3,7 +3,7 @@
 (Claude Code viết đè file này cuối mỗi phiên; tối đa một trang.)
 
 ## Đang làm
-- Vừa gộp #41 đến #53. PR P3c-1a (dữ liệu màn Lead: bộ lọc, Kanban, Group By, Giao, Xuất) chờ OK. Việc kế: P3c-1b (giao diện) sau khi 1a gộp; P5 thay thân `opportunity_sales_documents`.
+- Vừa gộp #41 đến #58 (#58: DB trang Lead, migration 035). PR P3c-2b (giao diện trang Lead, #57) chờ anh thử trên bản xem trước rồi OK. Việc kế: PR sửa nhóm đăng nhập; P3c-3 (TS-11 Lịch hẹn, kèm Mở lại lịch hẹn); P5 thay thân `opportunity_sales_documents`.
 
 ## Đã chốt (chưa vào repo)
 - Anh OK 18/10: PR 5 theo đề xuất (giữ trang đặt mật khẩu mới nhưng không dẫn tới; sửa bản đồ CHUNG-04, 05, 08 cho khớp thiết kế); bốn câu P3b2 như em đề xuất (không chặn tạo cơ hội theo C4C; sửa học sinh ở cơ hội = sửa hồ sơ học sinh; phụ huynh khớp SĐT khác tên: dùng hồ sơ cũ không ghi đè tên; học sinh trùng tên khác năm sinh = hai hồ sơ); **bảng quyền phiên bản 4** (17 ô Phụ huynh, Học sinh): nạp trong P3b2a.
@@ -56,6 +56,50 @@
 - Điều kiện lọc lặp ở bốn hàm (cùng khuôn) nên có bài kiểm tổng khớp giữa chúng. Thanh màu Kanban tính trên cả cột, "hôm nay" theo giờ Việt Nam trong DB.
 - Bài kiểm C4/C4D (anh dặn): kéo sang C4 không tự gắn C4D.
 - Sửa bài 017: danh sách cột của `list_leads` thêm bốn cột mới.
+
+## PR P3c-1b Giao diện Lead (19/10)
+- Màn `/crm/lead` (`src/pages/lead/`): K1 và K2 nối `list_leads`, `lead_board`, `lead_group_counts`, `export_leads`; hộp Giao ở `src/features/assign/`. Khuôn chung sửa: bảng có nhóm tải dòng khi mở, dòng mờ, "Xem thêm"; Kanban nhận tổng và số đếm thanh màu từ máy chủ, ẩn thanh khi cột chưa có lịch hẹn (P0 v5 số 12), có thể giới hạn cột có dấu "+".
+- Phát hiện khi dựng: bản 033 nối các mốc Lịch hẹn bằng VÀ nên không chọn được "Quá hạn" cùng "Hôm nay" (trái R-CRM-07). Migration `034` thêm bộ lọc dạng danh sách `appointment[]`, `mine_roles[]` cho bốn hàm, mốc "hôm nay" tính trong DB.
+- Ghi chú vênh bản vẽ và quyết định nằm trong mô tả PR.
+
+## PR P3c-2a DB trang Lead (19/10)
+- Migration `20261019000035` (`get_lead`, `reschedule_appointment` mở rộng) tách khỏi PR giao diện: DB thử nghiệm chỉ áp migration sau khi gộp nên bản xem trước của #57 (cần `get_lead`) báo lỗi khi anh thử. Quy trình ghi ở `quy-trinh-phoi-hop.md` mục 4. R-CRM-38 vào spec 04.
+
+## PR P3c-3a DB Lịch hẹn (19/10)
+- Migration `20261019000037`: `list_appointments` thêm bộ lọc `q` và `owner_id` (màn TS-11). Bài kiểm 029. EXPLAIN trên seed lớn (120.000 lịch hẹn, 50.000 lead): tìm khó chọn lọc 68 ms, chọn lọc 28 ms.
+
+## PR P3c-2b Giao diện trang Lead (19/10)
+- Giao diện: `src/pages/lead/LeadRecordPage.tsx` (K3), `src/features/appointments/` (hộp lịch hẹn, Hoạt động sắp tới), `src/layout/CrumbTail.ts` (chữ cuối của đường dẫn). Theo anh 19/10: Tỉnh/Thành phố trên Phường/Xã, ô bắt buộc trống viền cam nền cam nhạt (trạng thái `requiredEmpty` của ô dùng chung), thanh giai đoạn chiếm hết chiều ngang, bấm cả dòng mở lead.
+- **Lỗi đã sửa kèm (phát hiện khi viết bài kiểm Tạo lead):** màn Lead P3c-1b (#56) và hộp Giao bắt lỗi bằng `toHmtError(e)` cho lỗi đã qua `rpc` (HmtError, không có `hint`), nên mọi lỗi nghiệp vụ hiện câu chung "Có lỗi xảy ra". Thêm `errorOf` (giữ mã và câu của hàm DB), có bài Vitest tái hiện và bài Playwright hộp trùng SĐT.
+- Khuôn: `RecordDetail` thêm `readOnly`; `DuplicateDialog` thêm danh sách nhóm (TS-14); `RecordChatter` nhận nút nghiệp vụ, khối Hoạt động sắp tới; `Table` thêm `onRowClick`.
+- R-CRM-39 (lead mới luôn ở C1) vào spec 04 theo lời anh "OK ĐƯA VÀO LUẬT" 19/10. `create_lead` đã khớp (câu `insert` ghi cứng C1), thêm bài 027.
+- Bài học quy trình: bản xem trước nối DB thử nghiệm chỉ có migration đã gộp; PR có migration mới tách PR DB gộp trước (đã ghi `quy-trinh-phoi-hop.md`).
+
+## PR Quản lý trực tiếp (19/10)
+- Migration `20261019000036`: cột `manager_id` (chỉ mục từng phần), trigger toàn vẹn (chỉ qua `set_manager`, không tự quản, không vòng, không học sinh), `set_manager`, `approval_route`, `can_approve_as_manager` (đơn khác phiếu thu ở chỗ Admin duyệt thay). Bài kiểm 028 (38 bài). Màn QT-01 chưa dựng nên trường giao diện hoãn.
+
+## PR P1-sửa Nhóm đăng nhập (19/10)
+- Nguyên nhân: màn đăng nhập (P1) dựng và so sánh theo gói cũ `design/hmt-platform/screens/CHUNG-xx`, gói hiện hành là `design/hmt-p0-p2` (DN01 đến DN10). Đã so từng màn máy tính và điện thoại, sửa mọi chỗ lệch; ảnh `docs/so-sanh/DN*.jpg` (kịch bản `e2e/so-sanh-dang-nhap.spec.ts`). Các ảnh `CHUNG-01..09, 25` của gói cũ đã xoá.
+- Khuôn: ô nhập và nút cỡ lớn (`size="lg"` của TextField, PasswordInput; `xl` của Button), nút con mắt thay chữ "Hiện", `authParts.tsx` (thông báo, dòng chú, liên kết, biểu tượng tròn), hộp hết phiên `SessionEndDialog`.
+- Bài kiểm giữ các nét chính của bản vẽ: `e2e/dang-nhap-thiet-ke.spec.ts` (cao 44px, không `*`, con mắt, lỗi nằm trên ô, liên kết căn giữa không gạch chân, "Chào em", hộp hết phiên không nút đóng).
+
+## PR 5c Nền động đăng nhập (19/10)
+- CSS động của `.auth-*` (chép từ DN01), tắt khi `prefers-reduced-motion`; bài Playwright `e2e/nen-dong.spec.ts` (bình thường: có chuyển động, `?` đổi thành `5`; giảm chuyển động: `animation-name: none`).
+
+## PR P3c-3b Màn Lịch hẹn (19/10)
+- `src/pages/lich-hen/*`: danh sách, Kanban, Lịch trên khuôn K1, K2, K5; lọc, tìm, phân trang ở máy chủ (`list_appointments`, migration 037); Kanban mỗi cột một lần gọi; Lịch tải từng trang (tối đa 5) rồi báo nếu còn thừa. Thao tác dùng chung hộp Dời, Huỷ của trang Lead; thêm hộp Mở lại (`reopen_appointment`).
+- Khuôn: `ListScreen` thêm `groupsOpenByDefault` (nhóm do màn tự dựng từ dòng đã tải) và `belowToolbar` (dải thông báo); `AppointmentDialog` nhận `targetPicker` (ô chọn lead, `LeadPicker`).
+- Luật thể hiện: Quá hạn = Chưa làm và trước đầu ngày hôm nay giờ Việt Nam; Hoàn thành ⇄ Huỷ không kéo thả (chỉ qua Mở lại); không đổi giai đoạn, không tạo việc, không báo ai.
+- Bài kiểm: Vitest `appointmentFilters.test.ts` (bộ lọc), Playwright `e2e/lich-hen.spec.ts` (máy tính và điện thoại; có chờ chọn chip, mở ô chọn lại khi hộp đang hiện hiệu ứng), ảnh so sánh bản vẽ `e2e/so-sanh-lich-hen.spec.ts`.
+
+## PR P3d-1 DB Cơ hội (20/10)
+- Migration `20261019000038`: `get_opportunity`, `list_opportunities` và `opportunity_board` mở rộng bộ lọc như Lead, `opportunity_group_counts`, `export_opportunities`. Bài kiểm 030 (59 bài). EXPLAIN trên seed lớn trong mô tả PR.
+
+## PR P3d-2 Giao diện Cơ hội (20/10)
+- `src/pages/co-hoi/*`: danh sách + Kanban (khuôn K1, K2; lọc dùng chung `buildLeadFilters` với Lead), trang bản ghi (K3), hộp chuyển giai đoạn `StageDialog` + `StageMoveHost` (tải cơ hội để chọn đúng dạng khi kéo thẻ), `CreateOpportunityDialog` (TS-06). Luật chọn hộp nằm ở `oppStage.ts` (hàm thuần, có kiểm thử); DB kiểm lại mọi luật.
+- Khuôn: `StageBar` tự cuộn bước hiện tại vào tầm nhìn; `SmartItem.unavailable` (nút liên kết chưa có màn đích: mờ, kèm chú thích); `OptionalSelect` tách ra `src/ui`; `useLeafRows`, `buildLeadGroupTree` thành hàm chung theo kiểu dòng; ô "Gắn với" của Lịch hẹn thành `RecordPicker` (lead và cơ hội).
+- Bài kiểm: Vitest `oppStage.test.ts`, `oppRecord.test.ts`; Playwright `e2e/co-hoi.spec.ts` (máy tính và điện thoại, 10 bài: danh sách, Kanban, bản ghi, đủ năm dạng hộp, Sửa, lịch hẹn, tạo từ lead); ảnh so sánh `e2e/so-sanh-co-hoi.spec.ts`.
+- Bài học: bước giai đoạn `aria-disabled` không bấm được bằng `click()` thường của Playwright (chờ "enabled" mãi), dùng `force`; truy vấn của hộp cảnh báo phải `gcTime: 0` để không dùng bản nhớ của lần mở trước.
 
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
