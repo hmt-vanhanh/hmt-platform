@@ -194,7 +194,8 @@ $$;
 -- Kanban phiếu (TS-16 K2): một lần gọi trả các cột Nháp, Đang test, Chờ giáo viên chấm, Hoàn thành, Đã huỷ: tổng của cột và N phiếu
 -- (N theo kanban_cards_per_column, tối đa list_page_size_max). Bộ lọc như list_student_tests (bỏ status). Cột đang làm xếp theo giờ
 -- test gần nhất trước; Hoàn thành, Đã huỷ xếp theo giờ test mới nhất trước.
--- Thêm so với 030: cùng các bộ lọc mới của list_student_tests; thẻ có người tạo.
+-- Thêm so với 030: cùng các bộ lọc mới của list_student_tests; thẻ có người tạo; mỗi cột có bar = số đếm cho thanh đầu cột TÍNH TRÊN
+-- CẢ CỘT (không chỉ N thẻ): upcoming = giờ test từ ngày mai, today = hôm nay, overdue = phiếu Nháp quá giờ test (nhãn "Quá giờ").
 -- ---------------------------------------------------------------------------
 create or replace function app.student_test_board(p_filters jsonb default '{}'::jsonb, p_per_column integer default null)
 returns jsonb
@@ -268,9 +269,17 @@ begin
        and (v_to is null or t.scheduled_at < v_to)
        and (v_late is null or (t.status_code = 'DRAFT' and t.scheduled_at < v_late))
   ),
-  counts as (select status_code, count(*) as n from f group by status_code)
+  counts as (
+    select status_code, count(*) as n,
+           count(*) filter (where scheduled_at >= v_day_end) as n_upcoming,
+           count(*) filter (where scheduled_at >= v_day_start and scheduled_at < v_day_end) as n_today,
+           count(*) filter (where status_code = 'DRAFT' and scheduled_at < v_day_start) as n_overdue
+      from f group by status_code)
   select coalesce(jsonb_agg(jsonb_build_object(
-           'status_code', s.code, 'name', s.name, 'total', coalesce(c.n, 0), 'rows', cards.rows) order by s.sort_order),
+           'status_code', s.code, 'name', s.name, 'total', coalesce(c.n, 0),
+           'bar', jsonb_build_object('upcoming', coalesce(c.n_upcoming, 0), 'today', coalesce(c.n_today, 0),
+                                     'overdue', coalesce(c.n_overdue, 0)),
+           'rows', cards.rows) order by s.sort_order),
            '[]'::jsonb)
     into v_result
     from app.catalog_item s
