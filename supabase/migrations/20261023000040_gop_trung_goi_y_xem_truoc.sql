@@ -180,7 +180,8 @@ as $$
     'notes', coalesce((
       select jsonb_agg(jsonb_build_object(
                'author', (select u.display_name from app.user_account u where u.id = n.created_by),
-               'created_at', n.created_at, 'body', left(n.body, 200)) order by n.created_at, n.id)
+               'created_at', n.created_at, 'body', left(n.body, 200)) -- allow-number: độ dài hiển thị ghi chú trong hộp xem trước, không phải số nghiệp vụ
+               order by n.created_at, n.id)
         from (select * from app.note x where x.entity_type = p_entity and x.entity_id = p_id
                order by x.created_at, x.id limit app.get_setting_int('merge_preview_max_items')) n), '[]'::jsonb));
 $$;

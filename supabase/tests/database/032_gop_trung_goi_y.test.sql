@@ -178,6 +178,25 @@ select is(pg_temp.err($$select app.merge_preview('LEAD', pg_temp.lid('LD000001')
 select pg_temp.claims(pg_temp.uid('teacher5'), 'aal1');
 select is(pg_temp.err($$select app.merge_preview('LEAD', pg_temp.lid('LD000001'), pg_temp.lid('LD000002'))$$), 'HMT_KHONG_CO_QUYEN', 'Giáo viên không xem trước gộp được');
 
+-- ================= Người xem nhiều cơ sở mà không phải Admin (R-CRM-22: HMT_GOP_KHAC_CO_SO) =================
+-- Cấp TẠM quyền Xem toàn hệ thống cho vai trò Tuyển sinh (Duyệt vẫn trong cơ sở mình), trong giao dịch này; cuối bài rollback.
+-- Không thêm vai trò vào ma trận quyền.
+select pg_temp.sudo($$update app.permission set scope_code = 'TOAN_HE_THONG' where role_code = 'SALES' and module_code = 'LEAD' and action_code = 'XEM'$$);
+select pg_temp.sudo($$update app.permission set scope_code = 'TOAN_HE_THONG' where role_code = 'SALES' and module_code = 'OPPORTUNITY' and action_code = 'XEM'$$);
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select is((select (e ->> 'can_merge')::boolean from jsonb_array_elements(pg_temp.cands('LEAD', pg_temp.lid('LD000001'))) e where e ->> 'code' = 'LD000005'), false,
+          'Xem được nhiều cơ sở nhưng không phải Admin: lead cơ sở khác hiện ra, không gộp được');
+select is((select e ->> 'blocker_code' from jsonb_array_elements(pg_temp.cands('LEAD', pg_temp.lid('LD000001'))) e where e ->> 'code' = 'LD000005'), 'HMT_GOP_KHAC_CO_SO',
+          'R-CRM-22: lead khác cơ sở, người không phải Admin: mã HMT_GOP_KHAC_CO_SO');
+select is((select e ->> 'blocker_message' from jsonb_array_elements(pg_temp.cands('LEAD', pg_temp.lid('LD000001'))) e where e ->> 'code' = 'LD000005'),
+          'Hai hồ sơ thuộc hai cơ sở khác nhau: chỉ Admin gộp được.', 'Câu tiếng Việt của HMT_GOP_KHAC_CO_SO');
+select is((select e ->> 'blocker_code' from jsonb_array_elements(pg_temp.cands('OPPORTUNITY', pg_temp.oid('CO000001'))) e where e ->> 'code' = 'CO000004'), 'HMT_GOP_KHAC_CO_SO',
+          'R-CRM-22: cơ hội khác cơ sở, người không phải Admin: mã HMT_GOP_KHAC_CO_SO (xét trước điều kiện học sinh)');
+select is((select (e ->> 'can_merge')::boolean from jsonb_array_elements(pg_temp.cands('LEAD', pg_temp.lid('LD000001'))) e where e ->> 'code' = 'LD000002'), true,
+          'Cùng cơ sở mình vẫn gộp được khi xem được nhiều cơ sở');
+select is(pg_temp.err($$select app.merge_leads(pg_temp.lid('LD000001'), pg_temp.lid('LD000005'), true)$$), 'HMT_GOP_KHAC_CO_SO',
+          'Gợi ý khớp hàm gộp thật: gộp hai lead khác cơ sở vẫn bị chặn');
+
 -- ================= Sau khi gộp =================
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 select app.merge_leads(pg_temp.lid('LD000001'), pg_temp.lid('LD000002'), true);
