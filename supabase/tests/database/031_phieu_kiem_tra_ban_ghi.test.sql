@@ -178,6 +178,7 @@ select is(pg_temp.col('{"mine_roles": ["GRADER"]}', 'DRAFT'), 0, 'Lọc "Tôi ch
 select is((select c -> 'bar' ->> 'overdue' from jsonb_array_elements(app.student_test_board('{}')) c where c ->> 'status_code' = 'DRAFT')::int, 1, 'Thanh đầu cột Nháp: 1 phiếu quá giờ');
 select is((select (c -> 'bar' ->> 'upcoming')::int from jsonb_array_elements(app.student_test_board('{}')) c where c ->> 'status_code' = 'TESTING'), 1, 'Thanh đầu cột Đang test: 1 phiếu sắp tới');
 select is((select (c -> 'bar' ->> 'today')::int from jsonb_array_elements(app.student_test_board('{}')) c where c ->> 'status_code' = 'TESTING'), 0, 'Thanh đầu cột Đang test: chưa có phiếu hôm nay');
+select ok((select c -> 'rows' -> 0 ? 'level_code' and c -> 'rows' -> 0 ? 'owner_id' and c -> 'rows' -> 0 ? 'grader_id' and c -> 'rows' -> 0 ? 'created_by' from jsonb_array_elements(app.student_test_board('{}')) c where c ->> 'status_code' = 'DRAFT'), 'Thẻ có cấp độ và mã người tạo, phụ trách, chấm (nhãn "Tôi")');
 select ok((select c -> 'rows' -> 0 ? 'created_by_name' from jsonb_array_elements(app.student_test_board('{}')) c where c ->> 'status_code' = 'DRAFT'), 'Thẻ có người tạo');
 select pg_temp.claims(pg_temp.uid('sales5'), 'aal1');
 select is(pg_temp.col('{}', 'DRAFT'), 1, 'Kanban chỉ trong phạm vi cơ sở (CS5: 1 phiếu Nháp)');

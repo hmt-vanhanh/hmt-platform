@@ -194,7 +194,7 @@ $$;
 -- Kanban phiếu (TS-16 K2): một lần gọi trả các cột Nháp, Đang test, Chờ giáo viên chấm, Hoàn thành, Đã huỷ: tổng của cột và N phiếu
 -- (N theo kanban_cards_per_column, tối đa list_page_size_max). Bộ lọc như list_student_tests (bỏ status). Cột đang làm xếp theo giờ
 -- test gần nhất trước; Hoàn thành, Đã huỷ xếp theo giờ test mới nhất trước.
--- Thêm so với 030: cùng các bộ lọc mới của list_student_tests; thẻ có người tạo; mỗi cột có bar = số đếm cho thanh đầu cột TÍNH TRÊN
+-- Thêm so với 030: cùng các bộ lọc mới của list_student_tests; thẻ có cấp độ, mã người phụ trách, giáo viên chấm, người tạo (để hiện nhãn "Tôi"); mỗi cột có bar = số đếm cho thanh đầu cột TÍNH TRÊN
 -- CẢ CỘT (không chỉ N thẻ): upcoming = giờ test từ ngày mai, today = hôm nay, overdue = phiếu Nháp quá giờ test (nhãn "Quá giờ").
 -- ---------------------------------------------------------------------------
 create or replace function app.student_test_board(p_filters jsonb default '{}'::jsonb, p_per_column integer default null)
@@ -287,10 +287,11 @@ begin
     cross join lateral (
       select coalesce(jsonb_agg(jsonb_build_object(
                'id', t.id, 'code', t.code, 'student_name', st.full_name, 'parent_name', pa.full_name,
-               'subject_code', t.subject_code, 'grade_code', t.grade_code, 'mode_code', t.mode_code,
+               'subject_code', t.subject_code, 'grade_code', t.grade_code, 'mode_code', t.mode_code, 'level_code', t.level_code,
                'scheduled_at', t.scheduled_at, 'test_branch_code', tb.code, 'room_name', r.name,
-               'grader_name', app.staff_display_name(t.grader_id), 'owner_name', app.staff_display_name(t.owner_id),
-               'created_by_name', app.staff_display_name(t.created_by),
+               'grader_id', t.grader_id, 'grader_name', app.staff_display_name(t.grader_id),
+               'owner_id', t.owner_id, 'owner_name', app.staff_display_name(t.owner_id),
+               'created_by', t.created_by, 'created_by_name', app.staff_display_name(t.created_by),
                'score', t.score, 'status_code', t.status_code)
                order by case when s.code in ('COMPLETED', 'CANCELLED') then t.scheduled_at end desc,
                         t.scheduled_at asc, t.id), '[]'::jsonb) as rows
