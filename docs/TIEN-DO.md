@@ -94,7 +94,7 @@ Luật 16/10 đã đưa vào `docs/spec/04` (R-CRM-03 bổ sung, R-CRM-12…20) 
 
 **Đã gộp 23/10:** #68 (nợ nhỏ: sửa gốc bài kiểm chập chờn, Hoàn tác), #70 (luật TD14, QĐ-Đ7, bản đồ màn hình, TIEN-DO).
 
-**Đang mở:** #69 (lưu canvas Design, khuôn K4g, K4e4): bản 23 đã đẩy (commit 7eedb2d) nên không còn chờ bản 23; chờ bản cuối của Design (bản 25 trở đi, sau khi Design bỏ thanh Filters/Group By/Favorites trên K12, QĐ-Đ12) và anh nói "lưu" mới gộp. Chờ OK của anh cho PR dọn nhỏ (#73: GD-02 thêm Tạo phiếu tái tục thủ công, xoá hai khung cũ).
+**Đang mở:** #69 (lưu canvas Design, khuôn K4g, K4e4): bản 23 đã đẩy (commit 7eedb2d) nên không còn chờ bản 23; chờ bản cuối của Design (bản 25 trở đi, sau khi Design bỏ thanh Filters/Group By/Favorites, nút Làm mới, nút Cột và ô tìm kiếm trên K12, QĐ-Đ12, QĐ-Đ17) và anh nói "lưu" mới gộp. Chờ OK của anh cho PR dọn nhỏ (#73: GD-02 thêm Tạo phiếu tái tục thủ công, xoá hai khung cũ).
 
 **Bản chạy thật** (`hmt-prod.pages.dev`, `app.hoamatoan.edu.vn`) còn ở tag `staging-20261010-1642-75637cf`, tụt nhiều migration (013 đến 038) và toàn bộ giao diện mới.
 Anh cập nhật khi sẵn sàng: `hmt-deploy` > Deploy production (chọn tag đã qua staging), kèm chép `deploy/.github/workflows/bootstrap-admin.yml` mới sang `hmt-deploy`.
@@ -119,7 +119,7 @@ Claude Design: P4 xong; P5a (v6) đóng băng chờ anh; P5b mới xong cụm Gh
 
 ## Đang chờ anh Trường
 
-- Comment OK cho #73 và PR tài liệu QĐ-Đ10 đến Đ16 (#69 chờ bản cuối của Design và anh nói "lưu").
+- Comment OK cho #73 và PR tài liệu QĐ-Đ10 đến Đ17 (#69 chờ bản cuối của Design và anh nói "lưu").
 - Cài hạn xử lý ticket chăm sóc tháng (R-CRM-30) trong màn Cấu hình khi có.
 - Chưa có quyết định nào khác đang chờ (23/10). Việc sắp tới cần anh duyệt: kế hoạch P3f (khi tới lượt), kế hoạch P5a-DB1 (khi tới lượt).
 
