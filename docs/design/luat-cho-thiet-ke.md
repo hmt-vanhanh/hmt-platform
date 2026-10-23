@@ -144,7 +144,7 @@ Thanh trạng thái đặt trên đầu bản ghi. Bước nào chỉ đi tới 
 
 ### Lớp học
 - **Thời khoá biểu:** mỗi thứ có thể nhiều khung giờ; mỗi khung có giờ, giáo viên, trợ giảng, phòng.
-  - Trùng phòng thì **cảnh báo, không chặn** (R-LOP-08).
+  - Trùng phòng thì **cảnh báo, không chặn** (R-LOP-08). Trùng giáo viên (cùng ngày, cùng giờ, ở cấp buổi thật) cũng chỉ cảnh báo, không chặn; lớp luân phiên không bị coi là trùng (23/10).
 - **Duyệt lớp** bắt buộc có thời khoá biểu. Duyệt xong **tự sinh buổi**; hộp thoại duyệt hiện trước số buổi và ngày kết thúc dự kiến, đã bỏ ngày nghỉ lễ (R-LOP-03, 09).
 - **Đóng lớp** bị chặn khi còn em còn giờ: liệt kê tên các em. **Huỷ lớp** bị chặn khi đã có buổi Done (R-LOP-04).
 - **Khung chương trình** bắt buộc với lớp chung, tuỳ chọn với lớp riêng. Lớp có "bài bắt đầu" (R-LOP-07).
