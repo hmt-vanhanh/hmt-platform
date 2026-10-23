@@ -106,7 +106,7 @@ async function openRecord(page: Page, account: string, id: string) {
 
 const toastText = (page: Page, text: string | RegExp) => page.getByText(text).first();
 
-test('Trang Lead: thông tin, thanh giai đoạn, nút liên kết, ghi chú và hoạt động; không có Gộp trùng, Đính kèm', async ({
+test('Trang Lead: thông tin, thanh giai đoạn, nút liên kết, ghi chú và hoạt động; có Gộp trùng (quyền Duyệt), không có Đính kèm', async ({
   page,
 }, testInfo) => {
   const setup = setupOf(testInfo.project.name);
@@ -132,7 +132,7 @@ test('Trang Lead: thông tin, thanh giai đoạn, nút liên kết, ghi chú và
   await expect(page.getByText(/^Hoạt động sắp tới \(0\)/)).toBeVisible();
   await page.getByRole('button', { name: 'Hành động' }).click();
   await expect(page.getByRole('menuitem', { name: 'Giao người phụ trách' })).toBeVisible();
-  await expect(page.getByRole('menuitem', { name: 'Gộp trùng' })).toHaveCount(0);
+  await expect(page.getByRole('menuitem', { name: 'Gộp trùng' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expectAccessible(page);
 });

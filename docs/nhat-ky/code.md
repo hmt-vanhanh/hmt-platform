@@ -119,6 +119,12 @@
 ## PR P3f-1 DB Gộp trùng gợi ý, xem trước (23/10)
 - Migration `20261023000040`: `merge_candidates` (gợi ý bản trùng, chỉ trong phạm vi xem của người gọi), `merge_preview` thêm `sides`, `items`; tham số `merge_preview_max_items`. Bài kiểm 032 (50 bài: đúng và bị chặn theo từng vai trò, cơ sở khác không lộ, HMT_GOP_KHAC_CO_SO bằng quyền Xem tạm trong giao dịch). Bài học: trigger chuẩn hoá `created_at` nên bài kiểm không dựa vào thứ tự ghi chú tạo cùng giao dịch.
 
+## PR P3f-2 Giao diện Gộp trùng và Nhập file (23/10)
+- `src/features/merge/*`: hộp TS-10 (`FormDialog`): gợi ý bản trùng (`merge_candidates`) hoặc tìm tay ở máy chủ, chọn bản giữ lại, `merge_preview` (so sánh hai bên, danh sách lịch hẹn, ghi chú chuyển, điều kiện chặn, cảnh báo), xác nhận "không hoàn tác", gọi `merge_leads` hoặc `merge_opportunities`. Mở từ Hành động → Gộp trùng ở trang Lead và Cơ hội (quyền Duyệt).
+- `src/pages/lead/ImportLeadsDialog.tsx` (`StepDialog` 3 bước), `importCsv.ts` (đọc CSV: BOM, dấu "," hoặc ";", ngoặc kép), `importMapping.ts` (đoán và ghép cột, đổi tên nguồn, kênh sang mã). Nút Nhập ở màn Lead cho ai có quyền Lead · Tạo.
+- Bài kiểm: Vitest `importCsv`, `importMapping`, `mergeLogic`; Playwright `gop-trung.spec.ts` (3 bài) và `nhap-lead.spec.ts` (4 bài), cả máy tính và điện thoại; sửa hai bài cũ (`lead.spec`, `lead-ban-ghi.spec`) vì Nhập, Gộp trùng nay có.
+- Bài học: bộ Playwright chạy liên tiếp ở máy local dễ chạm giới hạn đăng nhập của Supabase local (30 lần mỗi 5 phút): lỗi hiện là đứng ở trang đăng nhập, không phải lỗi mã.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
