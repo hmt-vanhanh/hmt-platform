@@ -104,7 +104,7 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
 - Đã làm 19/10 (anh duyệt v68, "Việc còn mở: không có"): clone ra bản mới tên "HMT Platform · v68"; canvas trước đổi tên "HMT Platform (cũ, dừng)". Từ đó anh comment thẳng lên khung của bản mới, em sửa ngay trên bản mới.
 - Trước khi clone: xử lý hết bình luận đang mở, hoặc ghi vào Mục lục mục "Việc còn mở" (mã màn, nội dung, ai nhắc). Bình luận không mang theo khi clone.
 - Sau khi clone: anh comment thử một câu, em đọc lại và trích đúng câu đó; nếu không đọc được thì nói rõ ngay, anh dán chữ vào chat kèm mã màn.
-- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là canvas "HMT Platform · v68" phiên bản 22 (lưu 20/10, anh chốt QĐ-D4; phiên bản 21 là lần lưu đầu).
+- Lưu nguồn vào `design/nguon-canvas/hmt-platform-gop/`: chỉ khi anh nói, và ghi link canvas với số phiên bản. Nguồn lưu hiện tại trong repo là canvas "HMT Platform · v68" phiên bản 23 (lưu 23/10; phiên bản 22 lưu 20/10, anh chốt QĐ-D4; phiên bản 21 là lần lưu đầu).
 - Chưa làm P5b (LOP-04, 05 đến 07, 08, 10, Buổi, Tái tục): chờ anh xem v68 và nhắn "làm tiếp". Không đẩy commit vào nhánh `design/luu-nguon-20261019-0954` (chờ gộp #55).
 
 ## 9. Việc làm trên canvas mới 19/10 (đã lưu cùng nguồn phiên bản 21)
@@ -121,12 +121,12 @@ Cách dựng lại canvas từ repo: tạo canvas mới từ loại Design; ché
 - Còn mở: bản đồ màn hình chưa có thao tác "Thêm dòng gói" cho báo giá nên form trắng BH-02 để trống dòng gói; chờ anh quyết. BUOI-07/08/09 giữ chỗ.
 - Canvas v11 (đã lưu repo ở phiên bản 21).
 
-## 10. Từ phiên bản 12 đến 21 (19/10 đến 20/10), nguồn lưu 20/10 ở phiên bản 21
+## 10. Từ phiên bản 12 đến 23 (19/10 đến 20/10), nguồn lưu 23/10 ở phiên bản 23
 - Bán hàng: BH-02 bỏ Hết hạn/Tạo lại; thêm khung chặn `BH02_chan_l8` (cơ hội chưa L8, chưa tạo được đơn, R-CRM-16); bấm Tạo báo giá chỉ mở form trắng, chưa lưu, chưa có mã (R-CRM-19); chưa chọn chính sách thì không giảm (R-TIEN-36); học sinh trên dòng báo giá là con của phụ huynh đang xem; trình đơn chỉ chặn khi đã chọn lớp mà thiếu ngày vào lớp (R-GD-06); ô tìm BH-01, BH-06 tìm theo mã, phụ huynh, SĐT, học sinh (D17); sửa mã trùng BG-CS1-2610-0006; ghi chú "Thêm bỏ dòng hoạt động thật ở bản code" ở BH05_nhap.
 - Lý do từ chối lọc theo cột "Áp dụng cho" của danh mục 24: báo giá và đơn (Thiếu thông tin · Không đúng chính sách · Khác), phiếu thu (Thiếu thông tin · Sai số tiền · Sai chứng từ · Khác).
 - Thu chi: trạng thái "Chờ kế toán", TC-17 (quản lý duyệt phiếu thu), khung TC02 15 trạng thái, TC03_loi (chặn khi số tiền vượt phần còn lại), TC-04 có cột Tình trạng và khoảng đệm 5px.
 - Khách hàng: KH-02 thêm ba tab (Đơn hàng, Phiếu thu, Ticket), KH03_trung_sdt, KH06_trung (giữ báo lỗi, chờ Q-P7 và KD6), KH07_chan (chặn gộp khi hai phụ huynh cùng có đơn đang sống trên một cơ hội, KD7, R-CRM-25).
 - Tuyển sinh (đồng bộ với luật): TS-07 bỏ nút Tạo, Nhập; cột "Cơ hội" và thẻ Kanban chỉ hiện tên học sinh; TS-09 hộp chuyển sang L5 bỏ ô Sub-stage (R-CRM-15).
-- Chữ hiện cho người dùng bỏ mã quyết định (TD15, KD7), dùng mã luật. Còn TD14 ở TC02_trinh_kt, TC02_tu_choi, TC02_quan_ly_ad (cùng câu TD15) và TC05_*: chờ anh quyết.
+- Chữ hiện cho người dùng bỏ mã quyết định (TD15, KD7), dùng mã luật. TD14 và TD15 đã bỏ khỏi chữ hiện ở TC02_trinh_kt, TC02_tu_choi, TC02_quan_ly_ad và TC05_* (phiên bản 23); anh đã OK đưa TD14 vào luật (23/10).
 - P0_v5: ví dụ chặn gộp là "hai phụ huynh cùng có đơn đang sống trên một cơ hội".
 - Khuôn P0 mới (phiên bản 22, chờ anh duyệt): K4g "Hộp thoại mật khẩu tạm" (máy tính) và K4e4 (điện thoại, tấm trượt). Hiện đúng một lần sau khi Admin tạo tài khoản hoặc đặt lại mật khẩu: ô mật khẩu, nút Sao chép, nhắc "Đóng hộp là không xem lại được", ô tick "Tôi đã ghi lại mật khẩu này"; nút Đóng khoá cho tới khi bấm Sao chép hoặc tick. Biến thể của K08, không thêm màn trong bản đồ. Dùng ở QT-02 (Đặt lại mật khẩu) và QT-03 (sau Tạo). QT-01, QT-02, QT-03 chưa vẽ trên canvas.
