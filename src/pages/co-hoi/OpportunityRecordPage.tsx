@@ -1,7 +1,7 @@
 // TS-08 Trang Cơ hội (xem, Sửa): khuôn K3 nối cơ sở dữ liệu. Đọc bằng get_opportunity (một lần gọi), sửa bằng update_opportunity
 // (chỉ thông tin học sinh, nhu cầu, người hỗ trợ; phụ huynh và nguồn sửa ở nơi khác, R-CRM-27), đổi giai đoạn bằng
 // change_opportunity_stage qua hộp TS-09 (chỉ đi tới, không Hoàn tác, R-CRM-02). Lịch hẹn ở cột phải (TS-13, R-CRM-04).
-// Nút Tạo lịch Test (P3e), Tạo báo giá, Tạo đơn hàng (P5), Đính kèm (giai đoạn 4), Gộp trùng (P3f) chưa dùng được nên mờ hoặc ẩn.
+// Nút Tạo báo giá, Tạo đơn hàng (P5), Đính kèm (giai đoạn 4), Gộp trùng (P3f) chưa dùng được nên mờ hoặc ẩn.
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { AssignDialog } from '../../features/assign/AssignDialog';
