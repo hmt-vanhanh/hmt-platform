@@ -127,8 +127,8 @@
 - Ảnh TS10c dựng bằng Admin giả (có thiết lập hai bước cho admin.cs1; chạy xong chạy lại `npm run db:seed-users`) và một lead cùng SĐT ở CS1 dựng bằng tài khoản Tuyển sinh CS1.
 
 ## PR Lịch hẹn bổ sung-1 DB (24/10)
-- Migration `20261024000041`: `export_appointments` (ghi nhật ký xuất), `appointment_group_counts`, `assign_appointments` (giao hàng loạt, trả lý do từng nhóm bị bỏ), `list_appointments` thêm bộ lọc `kind`. Bài kiểm 033 (67 bài: đúng và bị chặn theo từng vai trò, lô chọn lẫn, lịch nhắc tự sinh, cơ sở khác). `assign_appointments` là hàm riêng (không mở rộng `assign_owner`) vì cần kết quả từng nhóm.
-- Hiện trạng đã kiểm cho anh: lịch nhắc tự sinh theo người phụ trách phiếu (đúng Đ36) nhưng Dời lịch vẫn cho đổi từng lịch; phạm vi xem lịch hẹn của Tuyển sinh, CSKH là cơ sở (xem ghi chú ở TIEN-DO).
+- Migration `20261024000041`: `export_appointments` (ghi nhật ký xuất), `appointment_group_counts`, `assign_appointments` (giao hàng loạt, trả lý do từng nhóm bị bỏ), `list_appointments` thêm bộ lọc `kind`. Bài kiểm 033 (77 bài: đúng và bị chặn theo từng vai trò, lô chọn lẫn, lịch nhắc tự sinh, cơ sở khác). `assign_appointments` là hàm riêng (không mở rộng `assign_owner`) vì cần kết quả từng nhóm.
+- Anh chốt Đ37 trong cùng PR: `reschedule_appointment` (thay thân) chặn đổi người phụ trách lịch nhắc tự sinh (`HMT_LICH_NHAC_THEO_PHIEU`), dời giờ và ghi chú vẫn được; 10 bài kiểm thêm (77 bài). Đ38: phạm vi xem của Tuyển sinh, CSKH giữ nguyên (không đổi ma trận quyền).
 
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).

@@ -207,5 +207,21 @@ select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
 select is((app.assign_appointments(array[pg_temp.aid('A7 cơ sở 5')], pg_temp.uid('sales5b')) ->> 'assigned')::int, 1, 'Admin giao được lịch hẹn ở cơ sở khác');
 select is(pg_temp.owner_of('A7 cơ sở 5'), 'sales5b@ts.hoamatoan.invalid', 'Người phụ trách lịch hẹn CS5 đã đổi bởi Admin');
 
+-- ================= Dời lịch hẹn: lịch nhắc tự sinh không đổi người phụ trách (Đ37, R-CRM-38) =================
+select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
+select pg_temp.sudo($$create function pg_temp.auto_id() returns uuid language sql stable security definer as 'select id from app.appointment where is_auto_reminder'$$);
+select pg_temp.sudo($$grant execute on function pg_temp.auto_id() to public$$);
+select is(pg_temp.err($$select app.reschedule_appointment(pg_temp.auto_id(), now() + interval '9 days', pg_temp.uid('sales1b'))$$), 'HMT_LICH_NHAC_THEO_PHIEU', 'Đ37: Trưởng cơ sở có quyền Giao việc vẫn không đổi được người phụ trách của lịch nhắc tự sinh khi Dời');
+select is(pg_temp.msg($$select app.reschedule_appointment(pg_temp.auto_id(), now() + interval '9 days', pg_temp.uid('sales1b'))$$), 'Lịch nhắc tự sinh của phiếu kiểm tra đi theo người phụ trách phiếu: đổi người phụ trách ở phiếu, không đổi ở lịch nhắc.', 'Đ37: câu tiếng Việt cho giao diện hiện thẳng');
+select is((select u.login_name from app.appointment a join app.user_account u on u.id = a.owner_id where a.is_auto_reminder), 'sales1@ts.hoamatoan.invalid', 'Bị chặn thì lịch nhắc không đổi người phụ trách');
+select is((select scheduled_at > now() + interval '8 days' and scheduled_at < now() + interval '10 days' from app.appointment where is_auto_reminder), false, 'Bị chặn thì cũng không dời giờ (cả lần gọi bị huỷ)');
+select is(pg_temp.err($$select app.reschedule_appointment(pg_temp.auto_id(), now() + interval '9 days')$$), null, 'Đ37: dời giờ lịch nhắc tự sinh vẫn được (không đổi người phụ trách)');
+select is((select scheduled_at > now() + interval '8 days' and scheduled_at < now() + interval '10 days' from app.appointment where is_auto_reminder), true, 'Giờ của lịch nhắc đã dời');
+select is(pg_temp.err($$select app.reschedule_appointment(pg_temp.auto_id(), now() + interval '9 days', pg_temp.uid('sales1'), 'Ghi chú dời')$$), null, 'Đ37: truyền chính người phụ trách hiện tại thì không phải đổi người, dời giờ và ghi chú được');
+select is(pg_temp.err($$select app.reschedule_appointment(pg_temp.aid('A4 cơ hội'), now() + interval '10 days', pg_temp.uid('sales1b'))$$), null, 'Lịch hẹn thường vẫn đổi được người phụ trách khi Dời (R-CRM-38 b)');
+select is(pg_temp.owner_of('A4 cơ hội'), 'sales1b@ts.hoamatoan.invalid', 'Lịch hẹn thường đã đổi người phụ trách qua Dời');
+select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
+select is(pg_temp.err($$select app.reschedule_appointment(pg_temp.auto_id(), now() + interval '9 days', pg_temp.uid('sales1b'))$$), 'HMT_LICH_NHAC_THEO_PHIEU', 'Đ37: Admin cũng không đổi tay người phụ trách lịch nhắc tự sinh');
+
 select * from finish();
 rollback;

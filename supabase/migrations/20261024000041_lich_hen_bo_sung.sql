@@ -5,6 +5,7 @@
 --   3. app.assign_appointments: giao người phụ trách cho nhiều lịch hẹn (Đ33, Đ36). Hàm riêng, không mở rộng app.assign_owner,
 --      vì assign_owner trả một số nguyên còn lô lịch hẹn cần trả kết quả từng nhóm bị bỏ.
 --   4. app.list_appointments (thay thân): thêm bộ lọc `kind` (loại hồ sơ gắn) để mở một nhóm Group By.
+--   5. app.reschedule_appointment (thay thân): Đ37, lịch nhắc tự sinh của phiếu không đổi người phụ trách bằng tay.
 -- Lịch "Theo người" (Đ34) không cần hàm mới: dòng lịch hẹn đã có người phụ trách.
 -- Chỉ mục: không thêm. Mọi bộ lọc dùng cột đã có chỉ mục (appointment_branch_time_idx, appointment_owner_idx,
 -- appointment_status_time_idx, appointment_lead_idx, appointment_opportunity_idx, appointment_student_test_idx); các trường nhóm
@@ -423,6 +424,68 @@ begin
   end loop;
   return jsonb_build_object('requested', v_requested, 'assigned', v_assigned, 'skipped', v_requested - v_assigned,
                             'reasons', v_reasons);
+end;
+$$;
+
+-- ---------------------------------------------------------------------------
+-- Dời lịch hẹn (thay thân hàm của migration 035; thêm luật Đ37 ngày 24/10).
+-- Làm gì: đổi giờ hẹn, có thể kèm đổi người phụ trách của lịch hẹn và ghi chú; ghi ghi chú hệ thống trên hồ sơ gắn.
+-- Ai gọi: người có quyền Lịch hẹn · Sửa (đổi người phụ trách cần thêm Giao việc). Đầu vào: id, giờ mới, người phụ trách mới (tuỳ
+--   chọn), ghi chú (tuỳ chọn).
+-- Luật: R-CRM-38 (a) chỉ lịch Chưa làm; (b) đổi người phụ trách cần Giao việc và người mới thuộc đúng cơ sở; (c) ghi chú dời.
+--   Đ37 (mới): LỊCH NHẮC TỰ SINH của phiếu kiểm tra KHÔNG đổi người phụ trách bằng tay (kể cả Trưởng cơ sở có Giao việc), vì nó đi
+--   theo người phụ trách phiếu: HMT_LICH_NHAC_THEO_PHIEU. Dời giờ và ghi chú của lịch nhắc vẫn như cũ.
+-- ---------------------------------------------------------------------------
+create or replace function app.reschedule_appointment(
+  p_id uuid, p_scheduled_at timestamptz, p_owner_id uuid default null, p_note text default null)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_appt app.appointment := app.appointment_for_update(p_id, 'SUA');
+  v_owner uuid := coalesce(p_owner_id, v_appt.owner_id);
+  v_entity_type text;
+  v_entity_id uuid;
+  v_line text;
+begin
+  -- Luật R-CRM-38 (a): chỉ lịch hẹn Chưa làm dời được.
+  if v_appt.status <> 'CHUA_LAM' then
+    perform app.raise_error('HMT_LICH_HEN_TRANG_THAI_SAI', 'Chỉ dời được lịch hẹn chưa làm. Mở lại trước nếu cần dời.');
+  end if;
+  if p_scheduled_at is null then
+    perform app.raise_error('HMT_THIEU_THONG_TIN', 'Chọn ngày giờ mới của lịch hẹn.');
+  end if;
+  -- Luật Đ37, R-CRM-38 (ngoại lệ 24/10): lịch nhắc tự sinh của phiếu kiểm tra không đổi người phụ trách bằng tay, kể cả người có
+  -- quyền Giao việc (đi theo người phụ trách phiếu). Chỉ chặn việc đổi người; dời giờ, ghi chú vẫn như cũ.
+  if v_owner <> v_appt.owner_id and v_appt.is_auto_reminder then
+    perform app.raise_error('HMT_LICH_NHAC_THEO_PHIEU',
+      'Lịch nhắc tự sinh của phiếu kiểm tra đi theo người phụ trách phiếu: đổi người phụ trách ở phiếu, không đổi ở lịch nhắc.');
+  end if;
+  -- Luật R-CRM-38 (b): đổi người phụ trách cần quyền Giao việc; người mới thuộc đúng cơ sở của lịch hẹn.
+  if v_owner <> v_appt.owner_id then
+    perform app.assert_can('APPOINTMENT', 'GIAO_VIEC', v_appt.branch_id);
+    perform app.assert_staff_in_branch(v_owner, v_appt.branch_id);
+  end if;
+
+  update app.appointment set scheduled_at = p_scheduled_at, owner_id = v_owner where id = p_id;
+
+  -- Luật R-CRM-38 (c): ghi chú dời trên hồ sơ gắn (nhật ký của lịch hẹn đã tự ghi giờ và người phụ trách).
+  select case when v_appt.lead_id is not null then 'LEAD' when v_appt.opportunity_id is not null then 'OPPORTUNITY'
+              else 'STUDENT_TEST' end,
+         coalesce(v_appt.lead_id, v_appt.opportunity_id, v_appt.student_test_id)
+    into v_entity_type, v_entity_id;
+  v_line := format('Dời lịch hẹn "%s" từ %s sang %s.', v_appt.title,
+                   to_char(v_appt.scheduled_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI'),
+                   to_char(p_scheduled_at at time zone 'Asia/Ho_Chi_Minh', 'DD/MM/YYYY HH24:MI'));
+  if v_owner <> v_appt.owner_id then
+    v_line := v_line || format(' Người phụ trách mới: %s.', app.staff_display_name(v_owner));
+  end if;
+  if btrim(coalesce(p_note, '')) <> '' then
+    v_line := v_line || format(' Ghi chú: %s', btrim(p_note));
+  end if;
+  perform app.add_system_note(v_entity_type, v_entity_id, v_line);
 end;
 $$;
 
