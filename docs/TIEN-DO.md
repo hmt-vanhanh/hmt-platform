@@ -122,8 +122,8 @@ Claude Design: P4 xong; P5a (v6) đóng băng chờ anh; P5b mới xong cụm Gh
 
 ## Đang chờ anh Trường
 
-- Comment OK cho #77, #78 và PR tài liệu này (sau commit cuối của từng PR); #69 chờ bản cuối của Design và anh nói "lưu".
-- **Chỗ vênh khi chép luật 24/10, cần anh xác nhận:** (1) anh ghi "R-GIO-05 (THÊM)" nhưng R-GIO-05 đã là "Tự chốt buổi"; em thêm thành **R-GIO-08** (số trống kế tiếp). (2) QĐ-Đ27 và Đ31 chưa nhận được nội dung nên chưa ghi. (3) R-GV-14 đã có câu "tháng đã chốt giữ nguyên, chênh lệch đưa vào tháng sau"; em chỉ thêm "tháng tính theo ngày buổi diễn ra". (4) D-12 ghi vào quyết định thiết kế (không có số R- trong spec).
+- Comment OK cho #77, #78 và PR tài liệu #79 (sau commit cuối của từng PR); #69 chờ bản cuối của Design và anh nói "lưu".
+- **Chỗ vênh khi chép luật 24/10 (anh xác nhận 24/10, đã xử lý):** R-GIO-05 trùng số với "Tự chốt buổi" nên luật giáo viên không thấy danh sách điểm danh trước khi Đã chốt là **R-GIO-08**; QĐ-Đ27 = duyệt khuôn K09 (báo cáo tháng) và GV-15 "đã nộp, chỉ xem"; không có Đ31 riêng (nằm trong Đ29); R-GV-14 chỉ thêm "tháng tính theo ngày buổi diễn ra"; D-12 ghi ở quyết định thiết kế.
 - Cài hạn xử lý ticket chăm sóc tháng (R-CRM-30) trong màn Cấu hình khi có.
 - Chưa có quyết định nào khác đang chờ (23/10). Việc sắp tới cần anh duyệt: kế hoạch P5a-DB1 (khi tới lượt).
 
