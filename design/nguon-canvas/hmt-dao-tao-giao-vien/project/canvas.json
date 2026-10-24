@@ -1,0 +1,1363 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-10-23T14:00:00Z"
+ },
+ "title": "HMT Đào tạo & Giáo viên",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1440,
+   "h": 880,
+   "title": "Mục lục mã màn theo canvas"
+  },
+  "KG_K02.dc.html": {
+   "x": 0,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "KG · K02 Khung điện thoại, thanh tab dưới",
+   "is_interactive": true
+  },
+  "KG_danh_sach_the.dc.html": {
+   "x": 470,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "KG · Danh sách thẻ (điện thoại)",
+   "is_interactive": true
+  },
+  "KG_lich_ngay.dc.html": {
+   "x": 940,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "KG · Lịch ngày (điện thoại)",
+   "is_interactive": true
+  },
+  "KG_ban_ghi_dt.dc.html": {
+   "x": 1410,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "KG · Bản ghi (điện thoại)",
+   "is_interactive": true
+  },
+  "KG_danh_sach_buoc.dc.html": {
+   "x": 1880,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "KG · Danh sách bước (điện thoại)",
+   "is_interactive": true
+  },
+  "KG_danh_sach_buoc_pc.dc.html": {
+   "x": 0,
+   "y": 2284,
+   "w": 1440,
+   "h": 900,
+   "title": "KG · Danh sách bước (laptop, hai cột)",
+   "is_interactive": true
+  },
+  "KG_K14.dc.html": {
+   "x": 1520,
+   "y": 2284,
+   "w": 1440,
+   "h": 900,
+   "title": "KG · K14 Bảng chấm nhanh (laptop)",
+   "is_interactive": true
+  },
+  "Man_LOP08.dc.html": {
+   "x": 0,
+   "y": 3500,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · LOP-08 Lịch tuần cơ sở (theo phòng, giáo viên)"
+  },
+  "LOP08.dc.html": {
+   "x": 0,
+   "y": 3640,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOP-08 · Lịch tuần cơ sở · ngày, theo phòng (cảnh báo trùng phòng)",
+   "is_interactive": true
+  },
+  "LOP08_gv.dc.html": {
+   "x": 1520,
+   "y": 3640,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOP-08 · Lịch tuần cơ sở · ngày, theo giáo viên (cảnh báo trùng giáo viên)",
+   "is_interactive": true
+  },
+  "LOP08_tuan.dc.html": {
+   "x": 3040,
+   "y": 3640,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOP-08 · Lịch tuần cơ sở · xem tuần",
+   "is_interactive": true
+  },
+  "LOP08_trong.dc.html": {
+   "x": 4560,
+   "y": 3640,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOP-08 · Lịch tuần cơ sở · trống",
+   "is_interactive": true
+  },
+  "LOP08_tai.dc.html": {
+   "x": 6080,
+   "y": 3640,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOP-08 · Lịch tuần cơ sở · đang tải",
+   "is_interactive": true
+  },
+  "LOP08_quyen.dc.html": {
+   "x": 7600,
+   "y": 3640,
+   "w": 1440,
+   "h": 1000,
+   "title": "LOP-08 · Lịch tuần cơ sở · không có quyền",
+   "is_interactive": true
+  },
+  "Man_BUOI03.dc.html": {
+   "x": 0,
+   "y": 4790,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · BUOI-03 Điểm danh vận hành trong buổi"
+  },
+  "BUOI03_nhap.dc.html": {
+   "x": 0,
+   "y": 4930,
+   "w": 1440,
+   "h": 1000,
+   "title": "BUOI-03 · Điểm danh vận hành · đang nhập",
+   "is_interactive": true
+  },
+  "BUOI03_done.dc.html": {
+   "x": 1520,
+   "y": 4930,
+   "w": 1440,
+   "h": 1000,
+   "title": "BUOI-03 · Điểm danh vận hành · buổi Done (chỉ đọc)",
+   "is_interactive": true
+  },
+  "BUOI03_chua_chot.dc.html": {
+   "x": 3040,
+   "y": 4930,
+   "w": 1440,
+   "h": 1000,
+   "title": "BUOI-03 · Điểm danh vận hành · buổi chưa chốt danh sách",
+   "is_interactive": true
+  },
+  "BUOI03_tai.dc.html": {
+   "x": 4560,
+   "y": 4930,
+   "w": 1440,
+   "h": 1000,
+   "title": "BUOI-03 · Điểm danh vận hành · đang tải",
+   "is_interactive": true
+  },
+  "BUOI03_quyen.dc.html": {
+   "x": 6080,
+   "y": 4930,
+   "w": 1440,
+   "h": 1000,
+   "title": "BUOI-03 · Điểm danh vận hành · không có quyền",
+   "is_interactive": true
+  },
+  "BUOI03_dt.dc.html": {
+   "x": 7600,
+   "y": 4930,
+   "w": 390,
+   "h": 844,
+   "title": "BUOI-03 · Điểm danh vận hành · điện thoại",
+   "is_interactive": true
+  },
+  "Man_GV01.dc.html": {
+   "x": 0,
+   "y": 6400,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · GV-01 Khung cổng giáo viên"
+  },
+  "GV01_dt.dc.html": {
+   "x": 0,
+   "y": 6540,
+   "w": 390,
+   "h": 844,
+   "title": "GV-01 · Khung cổng giáo viên · điện thoại, thanh tab dưới",
+   "is_interactive": true
+  },
+  "GV01_pc.dc.html": {
+   "x": 470,
+   "y": 6540,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-01 · Khung cổng giáo viên · laptop, menu trái thu gọn",
+   "is_interactive": true
+  },
+  "GV01_quyen.dc.html": {
+   "x": 1990,
+   "y": 6540,
+   "w": 390,
+   "h": 844,
+   "title": "GV-01 · Khung cổng giáo viên · điện thoại, không có quyền",
+   "is_interactive": true
+  },
+  "Man_GV02.dc.html": {
+   "x": 0,
+   "y": 7560,
+   "w": 1440,
+   "h": 130,
+   "title": "Màn · GV-02 Hôm nay"
+  },
+  "GV02_dt.dc.html": {
+   "x": 0,
+   "y": 7730,
+   "w": 390,
+   "h": 844,
+   "title": "GV-02 · Hôm nay · điện thoại",
+   "is_interactive": true
+  },
+  "GV02_pc.dc.html": {
+   "x": 470,
+   "y": 7730,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-02 · Hôm nay · laptop",
+   "is_interactive": true
+  },
+  "GV02_trong.dc.html": {
+   "x": 1990,
+   "y": 7730,
+   "w": 390,
+   "h": 844,
+   "title": "GV-02 · Hôm nay · điện thoại, trống",
+   "is_interactive": true
+  },
+  "GV02_tai.dc.html": {
+   "x": 2460,
+   "y": 7730,
+   "w": 390,
+   "h": 844,
+   "title": "GV-02 · Hôm nay · điện thoại, đang tải",
+   "is_interactive": true
+  },
+  "GV02_quyen.dc.html": {
+   "x": 2930,
+   "y": 7730,
+   "w": 390,
+   "h": 844,
+   "title": "GV-02 · Hôm nay · điện thoại, không có quyền",
+   "is_interactive": true
+  },
+  "Man_GV03.dc.html": {
+   "x": 0,
+   "y": 8780,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · GV-03 Lịch dạy"
+  },
+  "GV03_dt.dc.html": {
+   "x": 0,
+   "y": 8920,
+   "w": 390,
+   "h": 844,
+   "title": "GV-03 · Lịch dạy · điện thoại, theo ngày",
+   "is_interactive": true
+  },
+  "GV03_pc.dc.html": {
+   "x": 470,
+   "y": 8920,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-03 · Lịch dạy · laptop, cả tuần (có xem tháng)",
+   "is_interactive": true
+  },
+  "GV03_trong.dc.html": {
+   "x": 1990,
+   "y": 8920,
+   "w": 390,
+   "h": 844,
+   "title": "GV-03 · Lịch dạy · điện thoại, trống",
+   "is_interactive": true
+  },
+  "GV03_tai.dc.html": {
+   "x": 2460,
+   "y": 8920,
+   "w": 390,
+   "h": 844,
+   "title": "GV-03 · Lịch dạy · điện thoại, đang tải",
+   "is_interactive": true
+  },
+  "GV03_quyen.dc.html": {
+   "x": 2930,
+   "y": 8920,
+   "w": 390,
+   "h": 844,
+   "title": "GV-03 · Lịch dạy · điện thoại, không có quyền",
+   "is_interactive": true
+  },
+  "Man_GV04.dc.html": {
+   "x": 0,
+   "y": 9910,
+   "w": 1440,
+   "h": 160,
+   "title": "Màn · GV-04 Buổi dạy (các bước cần làm)"
+  },
+  "GV04_dt.dc.html": {
+   "x": 0,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · điện thoại, đang làm",
+   "is_interactive": true
+  },
+  "GV04_pc.dc.html": {
+   "x": 470,
+   "y": 10110,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-04 · Buổi dạy · laptop, hai cột",
+   "is_interactive": true
+  },
+  "GV04_dung_han.dc.html": {
+   "x": 1990,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · điện thoại, đã hoàn tất Đúng hạn",
+   "is_interactive": true
+  },
+  "GV04_tre_han.dc.html": {
+   "x": 2460,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · điện thoại, đã hoàn tất Trễ hạn",
+   "is_interactive": true
+  },
+  "GV04_chua_chot.dc.html": {
+   "x": 2930,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · điện thoại, buổi chưa chốt danh sách",
+   "is_interactive": true
+  },
+  "GV04_tai.dc.html": {
+   "x": 3400,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · điện thoại, đang tải",
+   "is_interactive": true
+  },
+  "GV04_quyen.dc.html": {
+   "x": 3870,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · điện thoại, không có quyền",
+   "is_interactive": true
+  },
+  "Man_GV09.dc.html": {
+   "x": 0,
+   "y": 11130,
+   "w": 1440,
+   "h": 130,
+   "title": "Màn · GV-09 Kiểm còn thiếu, dấu thời hạn (hộp thoại)"
+  },
+  "GV09_thieu_dt.dc.html": {
+   "x": 0,
+   "y": 11300,
+   "w": 390,
+   "h": 844,
+   "title": "GV-09 · Kiểm còn thiếu · còn thiếu, điện thoại",
+   "is_interactive": true
+  },
+  "GV09_du_dt.dc.html": {
+   "x": 470,
+   "y": 11300,
+   "w": 390,
+   "h": 844,
+   "title": "GV-09 · Kiểm còn thiếu · đủ, đóng dấu Đúng hạn, điện thoại",
+   "is_interactive": true
+  },
+  "GV09_thieu_pc.dc.html": {
+   "x": 940,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-09 · Kiểm còn thiếu · còn thiếu, laptop",
+   "is_interactive": true
+  },
+  "GV09_du_pc.dc.html": {
+   "x": 2460,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-09 · Kiểm còn thiếu · đủ, đóng dấu Trễ hạn, laptop",
+   "is_interactive": true
+  },
+  "Man_GV05.dc.html": {
+   "x": 0,
+   "y": 12320,
+   "w": 1440,
+   "h": 130,
+   "title": "Màn · GV-05 Điểm danh (4 trạng thái)"
+  },
+  "GV05_dt.dc.html": {
+   "x": 0,
+   "y": 12490,
+   "w": 390,
+   "h": 844,
+   "title": "GV-05 · Điểm danh · (điện thoại)",
+   "is_interactive": true
+  },
+  "GV05_pc.dc.html": {
+   "x": 470,
+   "y": 12490,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-05 · Điểm danh (laptop)",
+   "is_interactive": true
+  },
+  "GV05_done_dt.dc.html": {
+   "x": 1990,
+   "y": 12490,
+   "w": 390,
+   "h": 844,
+   "title": "GV-05 · Điểm danh · buổi đã Done, chỉ xem (điện thoại)",
+   "is_interactive": true
+  },
+  "GV05_chua_chot.dc.html": {
+   "x": 2460,
+   "y": 12490,
+   "w": 390,
+   "h": 844,
+   "title": "GV-05 · Điểm danh · buổi chưa chốt danh sách (điện thoại)",
+   "is_interactive": true
+  },
+  "GV05_tai.dc.html": {
+   "x": 2930,
+   "y": 12490,
+   "w": 390,
+   "h": 844,
+   "title": "GV-05 · Điểm danh · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV05_quyen.dc.html": {
+   "x": 3400,
+   "y": 12490,
+   "w": 390,
+   "h": 844,
+   "title": "GV-05 · Điểm danh · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV06.dc.html": {
+   "x": 0,
+   "y": 13510,
+   "w": 1440,
+   "h": 160,
+   "title": "Màn · GV-06 Nội dung buổi và giao BTVN"
+  },
+  "GV06_dt.dc.html": {
+   "x": 0,
+   "y": 13680,
+   "w": 390,
+   "h": 844,
+   "title": "GV-06 · Nội dung buổi và BTVN · (điện thoại)",
+   "is_interactive": true
+  },
+  "GV06_pc.dc.html": {
+   "x": 470,
+   "y": 13680,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-06 · Nội dung buổi và BTVN (laptop)",
+   "is_interactive": true
+  },
+  "GV06_trong.dc.html": {
+   "x": 1990,
+   "y": 13680,
+   "w": 390,
+   "h": 844,
+   "title": "GV-06 · Nội dung buổi và BTVN · chưa có dòng (điện thoại)",
+   "is_interactive": true
+  },
+  "GV06_tai.dc.html": {
+   "x": 2460,
+   "y": 13680,
+   "w": 390,
+   "h": 844,
+   "title": "GV-06 · Nội dung buổi và BTVN · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV06_quyen.dc.html": {
+   "x": 2930,
+   "y": 13680,
+   "w": 390,
+   "h": 844,
+   "title": "GV-06 · Nội dung buổi và BTVN · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV07.dc.html": {
+   "x": 0,
+   "y": 14700,
+   "w": 1440,
+   "h": 130,
+   "title": "Màn · GV-07 Chấm nhận xét từng em"
+  },
+  "GV07_dt.dc.html": {
+   "x": 0,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · từng em (điện thoại)",
+   "is_interactive": true
+  },
+  "GV07_vang_dt.dc.html": {
+   "x": 470,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · em vắng, không chấm (điện thoại)",
+   "is_interactive": true
+  },
+  "GV07_pc.dc.html": {
+   "x": 940,
+   "y": 14870,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-07 · Chấm nhận xét (laptop, bảng chấm nhanh)",
+   "is_interactive": true
+  },
+  "GV07_trong.dc.html": {
+   "x": 2460,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · chưa có em có mặt (điện thoại)",
+   "is_interactive": true
+  },
+  "GV07_tai.dc.html": {
+   "x": 2930,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV07_quyen.dc.html": {
+   "x": 3400,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV08.dc.html": {
+   "x": 0,
+   "y": 15890,
+   "w": 1440,
+   "h": 160,
+   "title": "Màn · GV-08 Chấm BTVN của buổi trước (5 trạng thái)"
+  },
+  "GV08_dt.dc.html": {
+   "x": 0,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước (điện thoại)",
+   "is_interactive": true
+  },
+  "GV08_pc.dc.html": {
+   "x": 470,
+   "y": 16060,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-08 · Chấm BTVN buổi trước (laptop)",
+   "is_interactive": true
+  },
+  "GV08_trong.dc.html": {
+   "x": 1990,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước · buổi trước không giao BTVN (điện thoại)",
+   "is_interactive": true
+  },
+  "GV08_tai.dc.html": {
+   "x": 2460,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV08_quyen.dc.html": {
+   "x": 2930,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV10.dc.html": {
+   "x": 0,
+   "y": 17110,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · GV-10 Lớp của tôi (danh sách thẻ)"
+  },
+  "GV10_dt.dc.html": {
+   "x": 0,
+   "y": 17250,
+   "w": 390,
+   "h": 844,
+   "title": "GV-10 · Lớp của tôi (điện thoại)",
+   "is_interactive": true
+  },
+  "GV10_pc.dc.html": {
+   "x": 470,
+   "y": 17250,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-10 · Lớp của tôi (laptop)",
+   "is_interactive": true
+  },
+  "GV10_trong.dc.html": {
+   "x": 1990,
+   "y": 17250,
+   "w": 390,
+   "h": 844,
+   "title": "GV-10 · Lớp của tôi · trống (điện thoại)",
+   "is_interactive": true
+  },
+  "GV10_tai.dc.html": {
+   "x": 2460,
+   "y": 17250,
+   "w": 390,
+   "h": 844,
+   "title": "GV-10 · Lớp của tôi · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV10_quyen.dc.html": {
+   "x": 2930,
+   "y": 17250,
+   "w": 390,
+   "h": 844,
+   "title": "GV-10 · Lớp của tôi · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV11.dc.html": {
+   "x": 0,
+   "y": 18300,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · GV-11 Lớp chi tiết cho giáo viên"
+  },
+  "GV11_dt.dc.html": {
+   "x": 0,
+   "y": 18440,
+   "w": 390,
+   "h": 844,
+   "title": "GV-11 · Lớp chi tiết (điện thoại)",
+   "is_interactive": true
+  },
+  "GV11_pc.dc.html": {
+   "x": 470,
+   "y": 18440,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-11 · Lớp chi tiết (laptop)",
+   "is_interactive": true
+  },
+  "GV11_trong.dc.html": {
+   "x": 1990,
+   "y": 18440,
+   "w": 390,
+   "h": 844,
+   "title": "GV-11 · Lớp · trống (điện thoại)",
+   "is_interactive": true
+  },
+  "GV11_tai.dc.html": {
+   "x": 2460,
+   "y": 18440,
+   "w": 390,
+   "h": 844,
+   "title": "GV-11 · Lớp · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV11_quyen.dc.html": {
+   "x": 2930,
+   "y": 18440,
+   "w": 390,
+   "h": 844,
+   "title": "GV-11 · Lớp · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV12.dc.html": {
+   "x": 0,
+   "y": 19460,
+   "w": 1440,
+   "h": 130,
+   "title": "Màn · GV-12 Cần làm, quá hạn"
+  },
+  "GV12_dt.dc.html": {
+   "x": 0,
+   "y": 19630,
+   "w": 390,
+   "h": 844,
+   "title": "GV-12 · Cần làm (điện thoại)",
+   "is_interactive": true
+  },
+  "GV12_pc.dc.html": {
+   "x": 470,
+   "y": 19630,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-12 · Cần làm (laptop)",
+   "is_interactive": true
+  },
+  "GV12_trong.dc.html": {
+   "x": 1990,
+   "y": 19630,
+   "w": 390,
+   "h": 844,
+   "title": "GV-12 · Cần làm · trống (điện thoại)",
+   "is_interactive": true
+  },
+  "GV12_tai.dc.html": {
+   "x": 2460,
+   "y": 19630,
+   "w": 390,
+   "h": 844,
+   "title": "GV-12 · Cần làm · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV12_quyen.dc.html": {
+   "x": 2930,
+   "y": 19630,
+   "w": 390,
+   "h": 844,
+   "title": "GV-12 · Cần làm · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV13.dc.html": {
+   "x": 0,
+   "y": 20680,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · GV-13 Học sinh, hồ sơ rút gọn"
+  },
+  "GV13_dt.dc.html": {
+   "x": 0,
+   "y": 20820,
+   "w": 390,
+   "h": 844,
+   "title": "GV-13 · Học sinh, hồ sơ rút gọn (điện thoại)",
+   "is_interactive": true
+  },
+  "GV13_pc.dc.html": {
+   "x": 470,
+   "y": 20820,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-13 · Học sinh, hồ sơ rút gọn (laptop)",
+   "is_interactive": true
+  },
+  "GV13_trong.dc.html": {
+   "x": 1990,
+   "y": 20820,
+   "w": 390,
+   "h": 844,
+   "title": "GV-13 · Học sinh · trống (điện thoại)",
+   "is_interactive": true
+  },
+  "GV13_tai.dc.html": {
+   "x": 2460,
+   "y": 20820,
+   "w": 390,
+   "h": 844,
+   "title": "GV-13 · Học sinh · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV13_quyen.dc.html": {
+   "x": 2930,
+   "y": 20820,
+   "w": 390,
+   "h": 844,
+   "title": "GV-13 · Học sinh · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV14.dc.html": {
+   "x": 0,
+   "y": 21870,
+   "w": 1440,
+   "h": 100,
+   "title": "Màn · GV-14 Tạo ticket và ticket lớp tôi"
+  },
+  "GV14_dt.dc.html": {
+   "x": 0,
+   "y": 22010,
+   "w": 390,
+   "h": 844,
+   "title": "GV-14 · Tạo ticket và ticket lớp tôi (điện thoại)",
+   "is_interactive": true
+  },
+  "GV14_pc.dc.html": {
+   "x": 470,
+   "y": 22010,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-14 · Tạo ticket và ticket lớp tôi (laptop)",
+   "is_interactive": true
+  },
+  "GV14_trong.dc.html": {
+   "x": 1990,
+   "y": 22010,
+   "w": 390,
+   "h": 844,
+   "title": "GV-14 · Ticket · trống (điện thoại)",
+   "is_interactive": true
+  },
+  "GV14_tai.dc.html": {
+   "x": 2460,
+   "y": 22010,
+   "w": 390,
+   "h": 844,
+   "title": "GV-14 · Ticket · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV14_quyen.dc.html": {
+   "x": 2930,
+   "y": 22010,
+   "w": 390,
+   "h": 844,
+   "title": "GV-14 · Ticket · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "Man_GV15.dc.html": {
+   "x": 0,
+   "y": 23060,
+   "w": 1440,
+   "h": 130,
+   "title": "Màn · GV-15 Chấm kiểm tra đầu vào (bản tối giản giai đoạn 1)"
+  },
+  "GV15_dt.dc.html": {
+   "x": 0,
+   "y": 23200,
+   "w": 390,
+   "h": 844,
+   "title": "GV-15 · Chấm kiểm tra đầu vào (điện thoại)",
+   "is_interactive": true
+  },
+  "GV15_pc.dc.html": {
+   "x": 470,
+   "y": 23200,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-15 · Chấm kiểm tra đầu vào (laptop)",
+   "is_interactive": true
+  },
+  "GV15_trong.dc.html": {
+   "x": 1990,
+   "y": 23200,
+   "w": 390,
+   "h": 844,
+   "title": "GV-15 · Chấm kiểm tra đầu vào · trống (điện thoại)",
+   "is_interactive": true
+  },
+  "GV15_tai.dc.html": {
+   "x": 2460,
+   "y": 23200,
+   "w": 390,
+   "h": 844,
+   "title": "GV-15 · Chấm kiểm tra đầu vào · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV15_quyen.dc.html": {
+   "x": 2930,
+   "y": 23200,
+   "w": 390,
+   "h": 844,
+   "title": "GV-15 · Chấm kiểm tra đầu vào · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "GV15_xong_dt.dc.html": {
+   "x": 3390,
+   "y": 23200,
+   "w": 390,
+   "h": 844,
+   "title": "GV-15 · Đã nộp, chỉ xem (điện thoại)",
+   "is_interactive": true
+  },
+  "GV15_xong_pc.dc.html": {
+   "x": 3860,
+   "y": 23200,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-15 · Đã nộp, chỉ xem (laptop)",
+   "is_interactive": true
+  },
+  "KG_bao_cao_thang_dt.dc.html": {
+   "x": 2350,
+   "y": 1160,
+   "w": 390,
+   "h": 844,
+   "title": "KG · Báo cáo tháng (điện thoại)",
+   "is_interactive": true
+  },
+  "KG_bao_cao_thang_pc.dc.html": {
+   "x": 3040,
+   "y": 2284,
+   "w": 1440,
+   "h": 900,
+   "title": "KG · Báo cáo tháng (laptop, chép K09)",
+   "is_interactive": true
+  },
+  "Man_GV16.dc.html": {
+   "x": 0,
+   "y": 24220,
+   "w": 1440,
+   "h": 160,
+   "title": "Màn · GV-16 Giờ dạy của tôi (báo cáo theo tháng)"
+  },
+  "GV04_khong_btvn.dc.html": {
+   "x": 4330,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · buổi trước không giao BTVN (điện thoại)",
+   "is_interactive": true
+  },
+  "GV04_khong_btvn_xong.dc.html": {
+   "x": 4800,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · buổi trước không giao BTVN, đủ ba bước (điện thoại)",
+   "is_interactive": true
+  },
+  "GV04_dau_lop.dc.html": {
+   "x": 5270,
+   "y": 10110,
+   "w": 390,
+   "h": 844,
+   "title": "GV-04 · Buổi dạy · buổi đầu của lớp (điện thoại)",
+   "is_interactive": true
+  },
+  "GV09_thieu_btvn_dt.dc.html": {
+   "x": 3970,
+   "y": 11300,
+   "w": 390,
+   "h": 844,
+   "title": "GV-09 · Kiểm còn thiếu · chưa chọn BTVN giao mới (điện thoại)",
+   "is_interactive": true
+  },
+  "GV06_thieu_btvn_dt.dc.html": {
+   "x": 3390,
+   "y": 13680,
+   "w": 390,
+   "h": 844,
+   "title": "GV-06 · Nội dung buổi và BTVN · thiếu BTVN giao mới (điện thoại)",
+   "is_interactive": true
+  },
+  "GV06_sau_cham_dt.dc.html": {
+   "x": 3860,
+   "y": 13680,
+   "w": 390,
+   "h": 844,
+   "title": "GV-06 · Nội dung buổi và BTVN · đã chấm vận dụng, sửa nội dung (điện thoại)",
+   "is_interactive": true
+  },
+  "GV06_sau_cham_pc.dc.html": {
+   "x": 4330,
+   "y": 13680,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-06 · Nội dung buổi và BTVN · đã chấm vận dụng, sửa nội dung (laptop)",
+   "is_interactive": true
+  },
+  "GV07_chua_dd_dt.dc.html": {
+   "x": 3860,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · em chưa điểm danh (điện thoại)",
+   "is_interactive": true
+  },
+  "GV08_vang_giao_dt.dc.html": {
+   "x": 3390,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước · em vắng buổi giao bài (điện thoại)",
+   "is_interactive": true
+  },
+  "GV08_dau_lop.dc.html": {
+   "x": 3860,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước · buổi đầu của lớp (điện thoại)",
+   "is_interactive": true
+  },
+  "GV16_dt.dc.html": {
+   "x": 0,
+   "y": 24390,
+   "w": 390,
+   "h": 844,
+   "title": "GV-16 · Giờ dạy của tôi (điện thoại)",
+   "is_interactive": true
+  },
+  "GV16_pc.dc.html": {
+   "x": 470,
+   "y": 24390,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-16 · Giờ dạy của tôi (laptop)",
+   "is_interactive": true
+  },
+  "GV16_da_chot_dt.dc.html": {
+   "x": 1990,
+   "y": 24390,
+   "w": 390,
+   "h": 844,
+   "title": "GV-16 · Giờ dạy của tôi · tháng đã chốt (điện thoại)",
+   "is_interactive": true
+  },
+  "GV16_da_chot_pc.dc.html": {
+   "x": 2460,
+   "y": 24390,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-16 · Giờ dạy của tôi · tháng đã chốt (laptop)",
+   "is_interactive": true
+  },
+  "GV16_trong.dc.html": {
+   "x": 3970,
+   "y": 24390,
+   "w": 390,
+   "h": 844,
+   "title": "GV-16 · Giờ dạy của tôi · tháng chưa có buổi (điện thoại)",
+   "is_interactive": true
+  },
+  "GV16_tai.dc.html": {
+   "x": 4440,
+   "y": 24390,
+   "w": 390,
+   "h": 844,
+   "title": "GV-16 · Giờ dạy của tôi · đang tải (điện thoại)",
+   "is_interactive": true
+  },
+  "GV16_loi.dc.html": {
+   "x": 4910,
+   "y": 24390,
+   "w": 390,
+   "h": 844,
+   "title": "GV-16 · Giờ dạy của tôi · lỗi mạng (điện thoại)",
+   "is_interactive": true
+  },
+  "GV16_quyen.dc.html": {
+   "x": 5380,
+   "y": 24390,
+   "w": 390,
+   "h": 844,
+   "title": "GV-16 · Giờ dạy của tôi · không có quyền (điện thoại)",
+   "is_interactive": true
+  },
+  "GV04_khong_btvn_pc.dc.html": {
+   "x": 5740,
+   "y": 10110,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-04 · Buổi dạy · buổi trước không giao BTVN (laptop)",
+   "is_interactive": true
+  },
+  "GV04_khong_btvn_xong_pc.dc.html": {
+   "x": 7260,
+   "y": 10110,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-04 · Buổi dạy · buổi trước không giao BTVN, đủ ba bước (laptop)",
+   "is_interactive": true
+  },
+  "GV04_dau_lop_pc.dc.html": {
+   "x": 8780,
+   "y": 10110,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-04 · Buổi dạy · buổi đầu của lớp (laptop)",
+   "is_interactive": true
+  },
+  "GV09_thieu_btvn_pc.dc.html": {
+   "x": 4440,
+   "y": 11300,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-09 · Kiểm còn thiếu · chưa chọn BTVN giao mới (laptop)",
+   "is_interactive": true
+  },
+  "GV05_xung_dot_dt.dc.html": {
+   "x": 3870,
+   "y": 12490,
+   "w": 390,
+   "h": 844,
+   "title": "GV-05 · Điểm danh · hai người cùng sửa một ô (điện thoại)",
+   "is_interactive": true
+  },
+  "GV05_xung_dot_pc.dc.html": {
+   "x": 4340,
+   "y": 12490,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-05 · Điểm danh · hai người cùng sửa một ô (laptop)",
+   "is_interactive": true
+  },
+  "GV07_xung_dot_dt.dc.html": {
+   "x": 4330,
+   "y": 14870,
+   "w": 390,
+   "h": 844,
+   "title": "GV-07 · Chấm nhận xét · hai người cùng sửa một ô (điện thoại)",
+   "is_interactive": true
+  },
+  "GV07_xung_dot_pc.dc.html": {
+   "x": 4800,
+   "y": 14870,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-07 · Chấm nhận xét · hai người cùng sửa một ô (laptop, bảng chấm nhanh)",
+   "is_interactive": true
+  },
+  "GV07_chua_dd_pc.dc.html": {
+   "x": 6320,
+   "y": 14870,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-07 · Chấm nhận xét · em chưa điểm danh (laptop, bảng chấm nhanh)",
+   "is_interactive": true
+  },
+  "GV08_xung_dot_dt.dc.html": {
+   "x": 4330,
+   "y": 16060,
+   "w": 390,
+   "h": 844,
+   "title": "GV-08 · Chấm BTVN buổi trước · hai người cùng sửa một ô (điện thoại)",
+   "is_interactive": true
+  },
+  "GV08_xung_dot_pc.dc.html": {
+   "x": 4800,
+   "y": 16060,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-08 · Chấm BTVN buổi trước · hai người cùng sửa một ô (laptop)",
+   "is_interactive": true
+  },
+  "GV08_vang_giao_pc.dc.html": {
+   "x": 6320,
+   "y": 16060,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-08 · Chấm BTVN buổi trước · em vắng buổi giao bài (laptop)",
+   "is_interactive": true
+  },
+  "GV08_vang_cham_pc.dc.html": {
+   "x": 7840,
+   "y": 16060,
+   "w": 1440,
+   "h": 900,
+   "title": "GV-08 · Chấm BTVN buổi trước · em vắng buổi chấm (laptop)",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "KG_K02.dc.html",
+  "KG_danh_sach_the.dc.html",
+  "KG_lich_ngay.dc.html",
+  "KG_ban_ghi_dt.dc.html",
+  "KG_danh_sach_buoc.dc.html",
+  "KG_danh_sach_buoc_pc.dc.html",
+  "KG_K14.dc.html",
+  "Man_LOP08.dc.html",
+  "LOP08.dc.html",
+  "LOP08_gv.dc.html",
+  "LOP08_tuan.dc.html",
+  "LOP08_trong.dc.html",
+  "LOP08_tai.dc.html",
+  "LOP08_quyen.dc.html",
+  "Man_BUOI03.dc.html",
+  "BUOI03_nhap.dc.html",
+  "BUOI03_done.dc.html",
+  "BUOI03_chua_chot.dc.html",
+  "BUOI03_tai.dc.html",
+  "BUOI03_quyen.dc.html",
+  "BUOI03_dt.dc.html",
+  "Man_GV01.dc.html",
+  "GV01_dt.dc.html",
+  "GV01_pc.dc.html",
+  "GV01_quyen.dc.html",
+  "Man_GV02.dc.html",
+  "GV02_dt.dc.html",
+  "GV02_pc.dc.html",
+  "GV02_trong.dc.html",
+  "GV02_tai.dc.html",
+  "GV02_quyen.dc.html",
+  "Man_GV03.dc.html",
+  "GV03_dt.dc.html",
+  "GV03_pc.dc.html",
+  "GV03_trong.dc.html",
+  "GV03_tai.dc.html",
+  "GV03_quyen.dc.html",
+  "Man_GV04.dc.html",
+  "GV04_dt.dc.html",
+  "GV04_pc.dc.html",
+  "GV04_dung_han.dc.html",
+  "GV04_tre_han.dc.html",
+  "GV04_chua_chot.dc.html",
+  "GV04_tai.dc.html",
+  "GV04_quyen.dc.html",
+  "Man_GV09.dc.html",
+  "GV09_thieu_dt.dc.html",
+  "GV09_du_dt.dc.html",
+  "GV09_thieu_pc.dc.html",
+  "GV09_du_pc.dc.html",
+  "Man_GV05.dc.html",
+  "GV05_dt.dc.html",
+  "GV05_pc.dc.html",
+  "GV05_done_dt.dc.html",
+  "GV05_chua_chot.dc.html",
+  "GV05_tai.dc.html",
+  "GV05_quyen.dc.html",
+  "Man_GV06.dc.html",
+  "GV06_dt.dc.html",
+  "GV06_pc.dc.html",
+  "GV06_trong.dc.html",
+  "GV06_tai.dc.html",
+  "GV06_quyen.dc.html",
+  "Man_GV07.dc.html",
+  "GV07_dt.dc.html",
+  "GV07_vang_dt.dc.html",
+  "GV07_pc.dc.html",
+  "GV07_trong.dc.html",
+  "GV07_tai.dc.html",
+  "GV07_quyen.dc.html",
+  "Man_GV08.dc.html",
+  "GV08_dt.dc.html",
+  "GV08_pc.dc.html",
+  "GV08_trong.dc.html",
+  "GV08_tai.dc.html",
+  "GV08_quyen.dc.html",
+  "Man_GV10.dc.html",
+  "GV10_dt.dc.html",
+  "GV10_pc.dc.html",
+  "GV10_trong.dc.html",
+  "GV10_tai.dc.html",
+  "GV10_quyen.dc.html",
+  "Man_GV11.dc.html",
+  "GV11_dt.dc.html",
+  "GV11_pc.dc.html",
+  "GV11_trong.dc.html",
+  "GV11_tai.dc.html",
+  "GV11_quyen.dc.html",
+  "Man_GV12.dc.html",
+  "GV12_dt.dc.html",
+  "GV12_pc.dc.html",
+  "GV12_trong.dc.html",
+  "GV12_tai.dc.html",
+  "GV12_quyen.dc.html",
+  "Man_GV13.dc.html",
+  "GV13_dt.dc.html",
+  "GV13_pc.dc.html",
+  "GV13_trong.dc.html",
+  "GV13_tai.dc.html",
+  "GV13_quyen.dc.html",
+  "Man_GV14.dc.html",
+  "GV14_dt.dc.html",
+  "GV14_pc.dc.html",
+  "GV14_trong.dc.html",
+  "GV14_tai.dc.html",
+  "GV14_quyen.dc.html",
+  "Man_GV15.dc.html",
+  "GV15_dt.dc.html",
+  "GV15_pc.dc.html",
+  "GV15_trong.dc.html",
+  "GV15_tai.dc.html",
+  "GV15_quyen.dc.html",
+  "GV15_xong_dt.dc.html",
+  "GV15_xong_pc.dc.html",
+  "KG_bao_cao_thang_dt.dc.html",
+  "KG_bao_cao_thang_pc.dc.html",
+  "Man_GV16.dc.html",
+  "GV04_khong_btvn.dc.html",
+  "GV04_khong_btvn_xong.dc.html",
+  "GV04_dau_lop.dc.html",
+  "GV09_thieu_btvn_dt.dc.html",
+  "GV06_thieu_btvn_dt.dc.html",
+  "GV06_sau_cham_dt.dc.html",
+  "GV06_sau_cham_pc.dc.html",
+  "GV07_chua_dd_dt.dc.html",
+  "GV08_vang_giao_dt.dc.html",
+  "GV08_dau_lop.dc.html",
+  "GV16_dt.dc.html",
+  "GV16_pc.dc.html",
+  "GV16_da_chot_dt.dc.html",
+  "GV16_da_chot_pc.dc.html",
+  "GV16_trong.dc.html",
+  "GV16_tai.dc.html",
+  "GV16_loi.dc.html",
+  "GV16_quyen.dc.html",
+  "GV04_khong_btvn_pc.dc.html",
+  "GV04_khong_btvn_xong_pc.dc.html",
+  "GV04_dau_lop_pc.dc.html",
+  "GV09_thieu_btvn_pc.dc.html",
+  "GV05_xung_dot_dt.dc.html",
+  "GV05_xung_dot_pc.dc.html",
+  "GV07_xung_dot_dt.dc.html",
+  "GV07_xung_dot_pc.dc.html",
+  "GV07_chua_dd_pc.dc.html",
+  "GV08_xung_dot_dt.dc.html",
+  "GV08_xung_dot_pc.dc.html",
+  "GV08_vang_giao_pc.dc.html",
+  "GV08_vang_cham_pc.dc.html"
+ ],
+ "notes": {
+  "n1": {
+   "x": 0,
+   "y": 900,
+   "text": "Khuôn cổng Giáo viên · điện thoại",
+   "kind": "title1",
+   "maxW": 2270
+  },
+  "n2": {
+   "x": 0,
+   "y": 2060,
+   "text": "Khuôn laptop (danh sách bước, chấm nhanh K14)",
+   "kind": "title1",
+   "maxW": 2960
+  }
+ },
+ "designSystems": [
+  {
+   "title": "HMT Platform",
+   "namespace": "hmt",
+   "artifact": "https://claude.ai/artifact/3Yco5qmVbyDiyfZm9HcJqN",
+   "version": "1792124962-8639",
+   "copiedAt": "2026-10-23T14:00:00Z"
+  }
+ ]
+}

@@ -47,6 +47,7 @@ Khung tạo canvas mới: tạo từ loại Design (https://claude.ai/artifact/Q
 ## 5. Nguồn đã lưu trong repo
 - **`design/nguon-canvas/hmt-platform-gop/project/` (nguồn hiện hành):** canvas.json và 308 khung của canvas gộp v66 (kèm `ds/hmt/`). Các thư mục `p4-hmt-platform/`, `p5a/`, `p5b/` là bản cũ trước khi gộp, chỉ để tham khảo.
 - `design/nguon-canvas/p4-hmt-platform/`, `p5a/`, `p5b/`: bản chép cũ ba canvas riêng (P4 không có K4f, TS06 mới, khung LOP; P5b dừng ở 33 khung).
+- **`design/nguon-canvas/hmt-dao-tao-giao-vien/project/` (canvas 2 "HMT Đào tạo & Giáo viên", phiên bản 18, lưu 24/10):** canvas.json, 149 khung (GV-01 đến GV-16, BUOI-03, LOP-08, khuôn KG, các khung Man_* và Main) và `ds/hmt/`. Canvas riêng, không gộp vào canvas HMT Platform. Script dựng khung ở `design/nguon-canvas/script-dung/dao-tao-gv/` (`build_khuon.py` dùng chung; `build_gv2.py`, `build_gv3.py`, `build_gv4.py`, `build_gv16.py` dựng GV; `k14_block.py` kèm `build_gv3.py`).
 - `design/nguon-canvas/ds-hmt/`: bản chép hệ thống thiết kế HMT (tokens.json, components/bundle.css, handoff/hmt-tokens.css). Đặt vào `project/ds/hmt/` khi xuất bản lại một canvas.
 - `design/nguon-canvas/script-dung/`: script Python dựng khung P5a/P5b (`p5a_*.py`, `p5b_*.py`, gồm `p5b_lop.py`), script P4 (`kh_common.py`, `build_kh_*.py`, `build_k4f.py`…), script gộp canvas (`gop_*.py`: sơ đồ vị trí, khung tiêu đề, bảng chưa vẽ), kiểm thử Playwright (`t*.js`), chụp màn hình (`shot5.js`).
 
