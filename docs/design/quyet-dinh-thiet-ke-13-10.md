@@ -149,3 +149,12 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ106 (24/10):** giấy tờ chặn gộp cơ hội tính mọi bản ghi còn hiệu lực, trừ đơn Huỷ và báo giá Từ chối; chỉ chặn khi bản bị gộp đã có giấy tờ (R-CRM-22).
 - **QĐ-Đ107 (24/10):** tham số `debt_due_soon_days` khoảng 1 đến 30, không ghi đè theo cơ sở; anh duyệt khi tới P5a-DB2.
 - **QĐ-Đ108 (24/10):** hộp "Thêm em" chỉ bắt buộc họ tên; năm sinh không bắt buộc (nhập thì 4 chữ số). Năm sinh bắt buộc từ L5, khi tạo phiếu kiểm tra và khi duyệt đơn.
+- **QĐ-Đ94 (24/10):** màn tạo phiếu kiểm tra (TS-15) không có "Thêm em"; chỉ chọn em trong danh sách của cơ hội.
+- **QĐ-Đ95 (24/10):** báo giá và đơn không có nút "Thêm em"; gợi ý "Chưa thấy em? Thêm em ở cơ hội".
+- **QĐ-Đ97 (24/10):** danh sách em làm theo kế hoạch đã duyệt (Chat soạn, anh Trường duyệt) rồi mới viết mã.
+- **QĐ-Đ109 (24/10):** em đã ghi danh (đã học) thì khoá cả ngày sinh cùng tên và năm sinh ở cơ hội; sửa ở KH-06.
+- **QĐ-Đ111 (24/10):** thêm ba khuôn dùng chung vào khuôn P0: K06b (thẻ chọn đối tượng), K08b (danh sách tick chọn nhiều dòng), K08c (hộp "Thêm em").
+- **QĐ-Đ113 (24/10):** dựng sáu màn theo kịch bản đã duyệt: TS-08, TS-02, TS-06, TS-15, BH-02, BH-05. TT-02 (tái tục) chưa vẽ.
+- **QĐ-Đ114 (24/10):** K06b bỏ dấu * ở chỗ không bắt buộc.
+- **QĐ-Đ115 (24/10):** duyệt bản canvas "HMT Platform" bản 34 (khuôn K06b, K08b, K08c).
+- Đ96, Đ110, Đ112: bỏ trống, không dùng.
