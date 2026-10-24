@@ -147,6 +147,8 @@
 - Chưa làm (chờ K4g, K4e4 ở #69): Đặt lại mật khẩu, Tạo người dùng.
 - Bài kiểm: Vitest `userFilters`, `userLogic`; Playwright `nguoi-dung.spec.ts` (8 bài, máy tính; Admin giả mới `quantri.cs5` thiết lập hai bước ngay trong bài; helper `enterAsAdmin`). Axe bắt lỗi tương phản khi dòng người dùng bị khoá làm mờ: bỏ làm mờ, đã có nhãn "Đã khoá".
 
+- P5a-DB0 (migration `044`): cấu hình bán hàng, ma trận quyền phiên bản 5; seed.sql có gói, giá, chính sách, điều khoản giả; seed-lon thêm 355 gói, 2.120 dòng giá. Bài kiểm 036; sửa bài 006, 013, 018 theo số liệu mới (018 tính phiên bản theo phiên bản hiện hành).
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
