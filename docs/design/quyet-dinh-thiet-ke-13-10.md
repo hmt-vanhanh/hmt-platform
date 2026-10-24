@@ -140,3 +140,11 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ92 (24/10):** tạo cơ hội từ lead: mặc định tick hết em, cho phép 0 em. Danh sách hiện em đầu và "+N em"; xuất file nối các em bằng dấu chấm phẩy.
 - **QĐ-Đ93 (24/10):** báo giá Nháp được lập cho em chưa đủ tên và năm sinh; đơn bắt buộc đủ. Đường tái tục: chỉ chừa cột `student_id`, luồng làm sau.
 - **QĐ-Đ98 (24/10):** ở Cơ hội, hộp "Thêm em" có hai chế độ: em mới (chỉ ghi nhận, không tạo hồ sơ học sinh) và chọn con có sẵn của phụ huynh (gắn `student_id`). Ở Lead chỉ có chế độ em mới.
+- **QĐ-Đ100 (24/10):** P5a tách PR DB0 (cấu hình: gói, bảng giá, chiết khấu, quà tặng, điều khoản thanh toán), gộp trước P5a-DB1.
+- **QĐ-Đ101 (24/10):** gói DV, TL dùng cột `quantity`, đơn vị theo loại gói (DV theo tháng, TL theo bộ, còn lại theo giờ); dòng báo giá, dòng đơn chụp lại cả đơn vị.
+- **QĐ-Đ102 (24/10):** một ô tích chung cho "vượt trần" và "chính sách cần duyệt"; người tích là người duyệt đã chốt lúc trình (Trưởng cơ sở tự duyệt thì chính họ tích; Admin duyệt thay thì Admin tích, ghi "duyệt thay").
+- **QĐ-Đ103 (24/10):** lý do từ chối: mục dùng chung để `applies_to` trống; "Sai số tiền", "Sai chứng từ" chỉ gán phiếu thu; "Không đúng chính sách" chỉ gán báo giá và đơn.
+- **QĐ-Đ104 (24/10):** "Lý do huỷ đơn" khai trong migration, sáu lý do: Khách đổi ý, không đăng ký nữa · Chọn nhầm gói hoặc lớp · Nhập sai thông tin · Thay bằng đơn khác · Không liên lạc được · Khác (bắt buộc ghi chú). Chữ trong spec 06 chờ "OK ĐƯA VÀO LUẬT" riêng.
+- **QĐ-Đ105 (24/10):** Xuất báo giá, đơn, phiếu thu chỉ Trưởng cơ sở (cơ sở mình), Kế toán, Admin. Sale và CSKH bỏ Xuất, vẫn in báo giá của mình. Sửa ma trận bằng phiên bản mới (cấu hình có hiệu lực), làm trong PR cấu hình trước P5a-DB1; ghi chỗ vênh với ma trận cũ vào PR.
+- **QĐ-Đ106 (24/10):** giấy tờ chặn gộp cơ hội tính mọi bản ghi còn hiệu lực, trừ đơn Huỷ và báo giá Từ chối; chỉ chặn khi bản bị gộp đã có giấy tờ (R-CRM-22).
+- **QĐ-Đ107 (24/10):** tham số `debt_due_soon_days` khoảng 1 đến 30, không ghi đè theo cơ sở; anh duyệt khi tới P5a-DB2.
