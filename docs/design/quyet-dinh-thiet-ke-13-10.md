@@ -121,3 +121,22 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ62 (24/10):** tài liệu chấm bài tự luận bằng AI lưu ở `docs/nghien-cuu/cham-tu-luan-ai.md` làm tài liệu tham khảo (không phải luật, không phải đặc tả).
 - **QĐ-Đ63 (24/10):** AI chấm bài thuộc giai đoạn 4b/4c (sau 4a). Chưa vẽ GV-17, GV-18, HT; chưa thêm bảng hay cột AI vào cơ sở dữ liệu. Khi tới lượt: viết kịch bản LMS trước, anh duyệt, rồi mới vẽ và code.
 - **QĐ-Đ64 (24/10):** trước khi thử bài thật của học sinh với AI: ảnh bỏ hẳn tên và mã học sinh; dữ liệu thật chỉ đi qua gói trả phí hoặc khi phụ huynh đã đồng ý; chưa có thì thử bằng bài mẫu do giáo viên làm.
+- **QĐ-Đ75 (24/10):** lead và cơ hội có **danh sách em**. Các em test hoặc đóng tiền cùng lúc thì một cơ hội; mỗi em một thời điểm thì mỗi em một cơ hội.
+- **QĐ-Đ76 (24/10):** cơ hội có nhiều phiếu kiểm tra thì phiếu đầu tiên Hoàn thành là đủ để cơ hội lên L6 (R-CRM-13); các phiếu sau không đổi giai đoạn.
+- **QĐ-Đ77 (24/10):** từ L5 trở lên cần ít nhất một em đủ tên và năm sinh. Khối nhập khi tạo phiếu kiểm tra và trên dòng báo giá, dòng đơn, không nằm ở danh sách em. Số em tối đa là tham số cấu hình (mặc định 5; tên tham số đổi theo Đ88).
+- **QĐ-Đ78 (24/10):** phần học sinh trên dòng báo giá và dòng đơn trong P5a-DB1 chờ luật mới về danh sách em; chưa viết.
+- **QĐ-Đ79 (24/10):** ô Nhu cầu dùng chung cả nhà, không theo từng em.
+- **QĐ-Đ80 (24/10):** cơ hội có nhiều em thì giao diện hiển thị bằng thẻ chọn.
+- **QĐ-Đ81 (24/10):** lead cũng có danh sách em. Nhập nhanh và nhập file vẫn một em. Tạo cơ hội từ lead cho chọn em đưa vào. Gộp thì hợp danh sách; em trùng tên chuẩn hoá và năm sinh gộp thành một dòng.
+- **QĐ-Đ83 (24/10):** báo giá và đơn không tạo em mới. Dòng chọn em trong danh sách của cơ hội; nút "Thêm em" trên dòng mở lại hộp thoại thêm em của cơ hội.
+- **QĐ-Đ84 (24/10):** báo giá và đơn từ phiếu tái tục chỉ gồm em của ghi danh; em khác thì tạo cơ hội mới.
+- **QĐ-Đ85 (24/10):** tạo phiếu kiểm tra không tạo em mới; chọn em trong danh sách của cơ hội.
+- **QĐ-Đ86 (24/10):** dòng danh sách đã gắn hồ sơ học sinh đọc thẳng từ hồ sơ (không giữ bản sao). Em đã có ghi danh thì tên, năm sinh chỉ sửa ở KH-06. Sửa thành trùng em khác của cùng phụ huynh thì chặn, nêu mã hồ sơ trùng.
+- **QĐ-Đ87 (24/10):** trường, học lực, mục tiêu, tên, ngày sinh, năm sinh theo từng em; Nhu cầu chung cả nhà.
+- **QĐ-Đ88 (24/10):** số em tối đa áp cho cả lead và cơ hội; tham số `prospect_max_students`, khoảng 1 đến 20, mặc định 5 (thay tên `opportunity_max_students` ở Đ77).
+- **QĐ-Đ89 (24/10):** gộp mà vượt số em tối đa thì chặn. Gộp cơ hội bỏ chặn "khác học sinh" của R-CRM-37(a), thay bằng hợp danh sách. Hai dòng trùng tên chuẩn hoá và năm sinh mà gắn hai hồ sơ học sinh khác nhau thì chặn, gộp học sinh trước.
+- **QĐ-Đ90 (24/10):** hộp "Thêm em" chỉ mở từ Lead và Cơ hội. Phiếu kiểm tra, báo giá, đơn không có nút hay hộp thêm em, chỉ chọn trong danh sách (Đ83, Đ85).
+- **QĐ-Đ91 (24/10):** trùng tên chuẩn hoá và năm sinh cùng phụ huynh thì chặn, nêu mã hồ sơ trùng. KD6 (sinh đôi trùng tên) vẫn [CHỜ] theo QĐ-P3f-2, không đổi.
+- **QĐ-Đ92 (24/10):** tạo cơ hội từ lead: mặc định tick hết em, cho phép 0 em. Danh sách hiện em đầu và "+N em"; xuất file nối các em bằng dấu chấm phẩy.
+- **QĐ-Đ93 (24/10):** báo giá Nháp được lập cho em chưa đủ tên và năm sinh; đơn bắt buộc đủ. Đường tái tục: chỉ chừa cột `student_id`, luồng làm sau.
+- **QĐ-Đ98 (24/10):** ở Cơ hội, hộp "Thêm em" có hai chế độ: em mới (chỉ ghi nhận, không tạo hồ sơ học sinh) và chọn con có sẵn của phụ huynh (gắn `student_id`). Ở Lead chỉ có chế độ em mới.
