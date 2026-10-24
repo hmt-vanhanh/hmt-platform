@@ -109,3 +109,5 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ50 (24/10):** hai thao tác trên chặn thao tác lên **chính mình** (`HMT_THAO_TAC_CHINH_MINH`).
 - **QĐ-P3f-1:** P3f chỉ gộp Lead và Cơ hội. Gộp Phụ huynh, Học sinh (KH-07) và điều kiện "học sinh học hai lớp trùng giờ" (R-CRM-25 phần [CHỜ]) để phân hệ Khách hàng, Ghi danh.
 - **QĐ-P3f-2:** KD6 (hai học sinh trùng tên và năm sinh của một phụ huynh, ví dụ sinh đôi): giữ nguyên hành vi hiện tại, chưa thêm cảnh báo mềm, bàn lại khi gặp thật. Ghi ở "Việc để sau" của TIEN-DO, vẫn [CHỐT chờ].
+- **QĐ-Đ58 (24/10):** nút "Lấy của [tên]" ở hộp thoại hai người cùng sửa (Đ39, R-GV-09) lưu luôn, không thêm bước xem lại.
+- **QĐ-Đ59 (24/10):** em vắng buổi chấm luôn vào Việc cần làm như "Nộp sau"; không có nút đánh dấu "có bài". Giai đoạn 4 (LMS) mới có "em đã nộp" thật.
