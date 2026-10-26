@@ -99,6 +99,7 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-TIEN-34 | **(12/10)** Phiếu chi: Kế toán lập; một Kế toán được vừa lập vừa duyệt (ticket hoàn tiền đã qua quản lý cơ sở và kế toán duyệt); mọi thao tác ghi nhật ký. Phiếu chi ghi theo cơ sở của học sinh, không ghi CS3. | [CHỐT] |
 | R-TIEN-35 | **(26/10)** **Học sinh trên dòng báo giá và đơn:** mỗi dòng ghi một học sinh, chọn em trong danh sách em của cơ hội (mặc định em đầu). Không có em mới trên dòng và không có nút "Thêm em"; chưa thấy em thì thêm em ở cơ hội, kể cả con có sẵn của phụ huynh (thêm vào danh sách của cơ hội trước). Báo giá nháp cho phép em chưa đủ họ tên hoặc năm sinh; đơn bắt buộc đủ (chặn khi trình duyệt). Hồ sơ học sinh tạo khi duyệt đơn (R-CRM-27): trước khi duyệt, dòng hiện tên, năm sinh và nhãn "chưa có hồ sơ"; màn duyệt ghi mỗi dòng "sẽ tạo hồ sơ mới" hoặc "dùng HS…". Hai em sinh đôi cùng tên cùng năm sinh: **[CHỜ]** (QĐ-P3f-2). | [CHỐT] |
 | R-TIEN-36 | **(19/10)** **Giờ mua và giờ tặng trên dòng do nhân viên điền** (gói không cố định số giờ). Thành tiền = giờ mua × đơn giá; máy chủ tính lại (R-TIEN-13). Giờ tặng tính vào trần chiết khấu 20% (R-TIEN-29). Mức tối đa của chính sách đã chọn vẫn được kiểm. | [CHỐT] |
+| R-TIEN-37 | **(26/10)** Thành tiền dòng báo giá và đơn làm tròn đến đồng (nửa đồng làm tròn lên). Tiền chiết khấu làm tròn xuống đồng. Thành tiền sau chiết khấu = thành tiền − tiền chiết khấu. | [CHỐT] |
 
 ## 3. Ghi danh, xếp lớp, quỹ giờ
 
