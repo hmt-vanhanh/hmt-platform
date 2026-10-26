@@ -157,9 +157,34 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ113 (24/10):** dựng sáu màn theo kịch bản đã duyệt: TS-08, TS-02, TS-06, TS-15, BH-02, BH-05. TT-02 (tái tục) chưa vẽ.
 - **QĐ-Đ114 (24/10):** K06b bỏ dấu * ở chỗ không bắt buộc.
 - **QĐ-Đ115 (24/10):** duyệt bản canvas "HMT Platform" bản 34 (khuôn K06b, K08b, K08c).
-- Đ96, Đ110, Đ112: bỏ trống, không dùng.
+- Đ96, Đ110, Đ112: đã được anh OK, chưa ghi lại được chữ.
 - **QĐ-Đ82 (24/10):** tám mã luật về danh sách em được duyệt đưa vào spec 04: R-CRM-23, R-CRM-03, R-CRM-05, R-CRM-13, R-CRM-27, R-CRM-37, R-TIEN-35, R-TIEN-02 (chữ trong PR sửa luật riêng, không migration).
 - **QĐ-Đ116 (26/10):** P5a-DB0 (cấu hình bán hàng) lập kế hoạch cho anh duyệt trước khi viết migration.
 - **QĐ-Đ117 (26/10):** kế hoạch DB0 được duyệt với các quyết định: (a) gói không có số giờ, không có loại lớp (R-TIEN-36); (b) kèm sáu hàm ghi của Admin; (c) điều khoản thanh toán cho đợt 1 (cọc) là số tiền cố định, các đợt sau chia % của phần còn lại (tổng 100%); (d) chiết khấu có `fixed_value`: bật = áp đúng `max_value`, tắt = nhân viên điền từ 0 đến `max_value`, tặng giờ luôn là loại điền; (e) `applies_to` dùng BAO_GIA, DON, PHIEU_THU (các loại sau LOP, TICKET, YEU_CAU_BUOI mở rộng sau); (f) Kế toán thêm Xem báo giá toàn hệ thống (chỉ đọc) để Xuất được; (g) `effective_from` được ở quá khứ, báo giá mới luôn tính giá theo ngày tạo.
 - **QĐ-Đ156 (26/10):** phiếu tái tục tính theo (học sinh, lớp). Giờ còn = tổng giờ còn của mọi ghi danh còn hiệu lực của em ở lớp đó. Sinh khi giờ còn ≤ 10 hoặc ngày hết giờ dự kiến ≤ 30 ngày; tối đa một phiếu đang mở. Sau L5 Không tái tục không tự sinh lại. Tái tục thành công (L8) sinh ghi danh mới cùng lớp. Bảo lưu: dừng sinh; dừng học: đóng phiếu; chuyển lớp: phiếu chuyển theo lớp mới.
-- Đ99, Đ118 đến Đ120, Đ122 đến Đ127, Đ132 đến Đ135: chưa ghi lại được chữ; ghi khi Chat gửi chữ.
+- Đ99: chưa ghi lại được chữ.
+- Đ128 đến Đ131, Đ136 đến Đ155: chưa ghi lại được chữ.
+- **QĐ-Đ118 (26/10):** tham số `debt_due_soon_days`, mặc định 3 ngày (khoảng 1 đến 30).
+- **QĐ-Đ119 (26/10):** P5a-DB0 là một PR, migration 044, gộp sau #88.
+- **QĐ-Đ120 (26/10):** số Đ nào không còn chữ thì ghi "chưa ghi lại được chữ" (không ghi "bỏ trống").
+- **QĐ-Đ122 (26/10):** gộp các file nhãn nhóm `Man_*` và `Nhom_*` trên canvas để lấy chỗ đăng; chỉ gộp nhãn tiêu đề, không xoá hay đổi nội dung màn; vị trí và kích thước khung màn không đổi.
+- **QĐ-Đ123 (26/10):** được xoá khung cũ `TS08_K3` vì khung mới thay hẳn; `TS08b_K3` chưa xoá cho tới khi anh quyết.
+- **QĐ-Đ124 (26/10):** nút ở TS-06 giữ chữ "Vẫn tạo mới".
+- **QĐ-Đ125 (26/10):** đang sửa dở một ô mà chuyển thẻ em hoặc bấm "Thêm em" thì hiện "Lưu hoặc Huỷ thay đổi trước khi…"; chỉ khi ô có thay đổi chưa lưu. Code làm theo.
+- **QĐ-Đ126 (26/10):** TS-08 dùng đúng hộp tạo phiếu của TS-15; bỏ hộp "Tạo lịch Test" riêng ở TS-08.
+- **QĐ-Đ127 (26/10):** nhãn gộp bên trái canvas giữ như hiện tại.
+- **QĐ-Đ132 (26/10):** nhãn ô chọn khối trong hộp TS-15 là "Khối"; lựa chọn giữ Lớp 2 đến Lớp 12 (dữ liệu danh mục). Code ở PR giao diện đổi nhãn "Lớp" thành "Khối".
+- **QĐ-Đ133 (26/10):** ngày giờ test không ở tương lai thì khoá nút "Tạo phiếu" và hiện dòng đỏ "Giờ test phải ở tương lai." (đúng chữ code đang dùng).
+- **QĐ-Đ134 (26/10):** nhãn "Khối" áp cho cả `TS15_chon_em` và `TS15_hai_phieu`.
+- **QĐ-Đ135 (26/10):** anh OK sáu màn canvas bản 37 (TS-08, TS-02, TS-06, TS-15, BH-02, BH-05 phần danh sách em); không có nghĩa là lưu canvas vào repo.
+- **QĐ-Đ157 (26/10):** phiếu tái tục tính theo (học sinh, lớp) trên TT-01, TT-02, TT-04, GD-07, GD-02; ngưỡng giờ còn ≤ 10 hoặc ≤ 30 ngày; có nhóm con L1B; L8A "Đã đóng đủ, đã cấp quỹ giờ mới".
+- **QĐ-Đ158 (26/10):** BH-07 mỗi dòng ghi "dùng HS…" hoặc "sẽ tạo hồ sơ mới".
+- **QĐ-Đ159 (26/10):** bộ số liệu mẫu chuẩn cho lớp `CS1-2627-DAI-K09-CB-A-001`, các ghi danh và mã HS.
+- **QĐ-Đ160 (26/10):** nhãn "Cấp" đổi thành "Khối" ở LOP-01, LOP-02, LOP-03; LOP-01 chỉ hiện lớp cơ sở mình cho Trưởng cơ sở, CSKH, Sale; Admin xem toàn hệ thống.
+- **QĐ-Đ161 (26/10):** thêm khung cảnh báo trùng giáo viên (không chặn) vào LOP-03.
+- **QĐ-Đ162 (26/10):** luật Lớp theo thay đổi 26/10 (R-LOP-01, R-LOP-02, R-LOP-03, R-LOP-10, R-LOP-11).
+- **QĐ-Đ163 (26/10):** tình trạng vận hành của lớp tính tự động, chỉ có giá trị từ lớp Đã duyệt trở đi (R-LOP-05).
+- **QĐ-Đ164 (26/10):** vẽ CH-03, CH-04 (kèm tab "Chính sách quà tặng"), CH-09; quà tặng chưa có mã màn trong bản đồ.
+- **QĐ-Đ165 (26/10):** KH-06: ngày sinh không bắt buộc, năm sinh bắt buộc; chữ báo trùng "họ tên hoặc năm sinh".
+- **QĐ-Đ166 (26/10):** Design cập nhật mục lục, số khung, ghi chú cuối canvas.
+- **QĐ-Đ167 (26/10):** buổi củng cố chỉ cần quản lý cơ sở duyệt; bỏ yêu cầu phụ huynh đồng ý (R-BUOI-10 bản 26/10).
