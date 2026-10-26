@@ -98,7 +98,7 @@ Không có C3K.
 | L5 | Không tái tục | Kết thúc, bắt buộc chọn lý do (danh mục 28) |
 | L6 | Đồng ý tái tục | |
 | L7 | Dự thu | L7A Đã gửi báo giá · L7B Đã có đơn, chờ đóng tiền |
-| L8 | Hoàn thành tái tục | L8A Đã đóng đủ, đã cộng quỹ giờ |
+| L8 | Hoàn thành tái tục | L8A Đã đóng đủ, đã cấp quỹ giờ mới |
 
 ## 2. Tham số Cài đặt
 
