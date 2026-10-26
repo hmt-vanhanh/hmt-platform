@@ -151,6 +151,8 @@
 
 - Danh sách em-1 (DB, migration `043`): bảng `prospect_student`, chuyển cột chữ cũ, 24 hàm đọc/ghi chuyển sang bảng mới; seed-lon cập nhật (tắt kiểm R-CRM-03 lúc nạp); `scripts/staging-check-prospect.sql` chạy sau khi triển khai staging. Bài kiểm 035.
 
+- Lịch hẹn đồng bộ (migration `046`): ba hàm ghi dòng lịch sử; hàm làm mới chung `useRefreshAppointmentData`; Playwright `lich-hen-dong-bo`. Migration `046` sau `045` (#91): nếu #91 gộp sau thì đổi số `045` cho đúng thứ tự trước khi gộp.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
