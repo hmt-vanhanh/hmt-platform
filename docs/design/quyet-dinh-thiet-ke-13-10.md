@@ -218,3 +218,12 @@ Ghi chú (26/10): Đ190 và Đ191 là lời OK trong chat, không có luật ri�
 - **QĐ-Đ203 (26/10, anh OK):** em đủ họ tên và năm sinh kiểm khi trình và khi duyệt; lớp còn chỗ kiểm khi lưu, trình, duyệt; không giữ chỗ trước. Đã vào docs/spec/04 (R-TIEN-35, R-GD-08), 26/10.
 - **QĐ-Đ204 (26/10, anh OK):** ma trận quyền v6: Sale và CSKH có quyền Huỷ đơn hàng; cancel_order chỉ cho họ huỷ đơn Nháp do chính mình lập. Đơn Đã trình, Đã duyệt chỉ người duyệt đã chốt lúc trình hoặc Admin thay khi vắng huỷ (Đ202).
 - **QĐ-Đ205 (26/10, anh OK):** submit_order bị chặn, báo lỗi có mã và câu tiếng Việt, khi quản lý trực tiếp đã chốt không có quyền Duyệt đơn; lúc duyệt vẫn cần cả hai điều kiện: có quyền Duyệt và đúng người đã chốt (hoặc Admin thay).
+- **QĐ-Đ206 (26/10, anh Trường quyết):** Actions hết phút gói Free trong tháng 10 (2.000 phút); chờ đến khoảng 1/11 để có phút lại. Không nâng gói Pro, không đặt ngân sách chi tiêu, không tốn tiền.
+- **QĐ-Đ207 (26/10, anh Trường quyết):** PR #105 (ma trận quyền phiên bản 6) được gộp dù job "Bản xem trước (Cloudflare Pages)" trượt vì hết phút Actions (hai nhóm checks và DB + Playwright đã xanh). Gộp khi có OK của caotruong276 sau commit cuối, như thường lệ.
+- **QĐ-Đ208 (26/10, anh Trường quyết) — NGOẠI LỆ TẠM đến khi CI chạy lại, không phải luật mới:** trong lúc CI chưa chạy được, kết quả chạy đủ bộ kiểm tra trên máy được dùng thay CI, theo đủ các điều kiện sau:
+  a) Chạy đủ trên máy: `npm run db:reset`, `npm run db:test`, `npm run lint`, `npm run typecheck`, `npm run test`, `npm run check:hardcode`, `npm run format:check`, `npm run e2e`. Thiếu bước nào thì PR đó không dùng Đ208 và phải chờ CI thật.
+  b) Dán kết quả từng bước (đạt hoặc trượt, số bài kiểm tra) và mã commit đã chạy vào MÔ TẢ PR. Sửa mô tả không tạo commit nên không làm mất OK.
+  c) Chat đọc diff trước khi anh OK.
+  d) Chỉ gộp khi có comment "OK" từ tài khoản caotruong276 đăng SAU commit cuối. OK trong chat không tính.
+  e) Sau 1/11, khi Actions chạy lại, chạy CI trên main và báo kết quả; nếu trượt thì sửa ngay bằng PR riêng.
+  f) PR có migration vẫn tách: PR DB nhỏ gộp trước.
