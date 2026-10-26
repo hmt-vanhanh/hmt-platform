@@ -121,3 +121,5 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ62 (24/10):** tài liệu chấm bài tự luận bằng AI lưu ở `docs/nghien-cuu/cham-tu-luan-ai.md` làm tài liệu tham khảo (không phải luật, không phải đặc tả).
 - **QĐ-Đ63 (24/10):** AI chấm bài thuộc giai đoạn 4b/4c (sau 4a). Chưa vẽ GV-17, GV-18, HT; chưa thêm bảng hay cột AI vào cơ sở dữ liệu. Khi tới lượt: viết kịch bản LMS trước, anh duyệt, rồi mới vẽ và code.
 - **QĐ-Đ64 (24/10):** trước khi thử bài thật của học sinh với AI: ảnh bỏ hẳn tên và mã học sinh; dữ liệu thật chỉ đi qua gói trả phí hoặc khi phụ huynh đã đồng ý; chưa có thì thử bằng bài mẫu do giáo viên làm.
+- **QĐ-Đ182 (26/10):** R-CRM-40 (lead tạo cơ hội khi ở nhóm con C4C; C4D tạo thêm qua R-CRM-01) đã vào docs/spec/04, [CHỐT]. Cài đặt ở PR #97 (migration 048).
+- **QĐ-Đ183 (26/10):** lead đổi giai đoạn sang giai đoạn có nhóm con chọn tay (C2, C3, C4) thì bắt buộc chọn nhóm con, cùng hộp như cơ hội, áp cả Kanban; lỗi DB `HMT_THIEU_NHOM_CON`. Luật trong spec CHƯA vào, chờ anh nói "OK ĐƯA VÀO LUẬT R-CRM-41".

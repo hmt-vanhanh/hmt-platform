@@ -52,6 +52,7 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-CRM-37 | **(18/10)** **Điều kiện gộp theo hồ sơ cha:** (a) **(26/10)** Gộp cơ hội (hoặc lead) chỉ khi hai bên cùng phụ huynh; khác phụ huynh thì gộp phụ huynh trước. Danh sách em của hai bên được hợp lại: dòng cùng tên chuẩn hoá và năm sinh gộp thành một; hai dòng đã gắn hai hồ sơ học sinh khác nhau thì chặn, phải gộp học sinh trước; hợp lại vượt `prospect_max_students` thì chặn. (b) Gộp học sinh chỉ khi cùng phụ huynh; khác phụ huynh thì gộp phụ huynh trước. (c) Gộp phụ huynh không tự gộp học sinh; sau khi gộp, nếu có hai học sinh trùng tên và năm sinh dưới cùng phụ huynh thì hệ thống báo để người dùng gộp học sinh. | [CHỐT] |
 | R-CRM-38 | **(19/10)** **Dời lịch hẹn:** chỉ lịch hẹn Chưa làm dời được. Khi dời có thể đổi người phụ trách lịch hẹn (cần quyền Giao việc theo ma trận quyền; không có quyền thì không đổi được người phụ trách) và ghi chú. Mọi thay đổi ghi lịch sử. **(24/10)** Lịch hẹn nhắc tự sinh của phiếu kiểm tra không đổi người phụ trách bằng tay (đi theo người phụ trách phiếu). | [CHỐT] |
 | R-CRM-39 | **(19/10)** **Giai đoạn khởi đầu của lead:** lead mới tạo luôn bắt đầu ở C1 (Data mới); người dùng không chọn giai đoạn lúc tạo. Sau đó giai đoạn lead đổi theo R-CRM-09. | [CHỐT] |
+| R-CRM-40 | **(26/10)** Lead tạo cơ hội khi đang ở nhóm con C4C (Đủ điều kiện tạo cơ hội). Lead ở C1 đến C3, C4A, C4B thì nút Tạo cơ hội mờ kèm lý do. Lead đã C4D vẫn tạo thêm được, qua hộp xác nhận R-CRM-01. | [CHỐT] |
 
 ## 2. Bán hàng và tiền
 
