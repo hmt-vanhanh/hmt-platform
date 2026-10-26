@@ -61,6 +61,8 @@ Gói thiết kế hiện hành: `design/hmt-p0-p2/` (PR 0), **bản v2 từ 14/1
 | P5a-DB0 | Cấu hình bán hàng (migration `044`): gói (không số giờ, không loại lớp), bảng giá có ngày hiệu lực, chiết khấu (`fixed_value`), quà tặng, điều khoản thanh toán (đợt 1 cọc cố định, các đợt sau %), đơn vị theo loại gói (Đ101), sáu hàm ghi của Admin; danh mục "Lý do huỷ đơn" và `applies_to` lý do từ chối (Đ103, Đ104); tham số `debt_due_soon_days`; ma trận quyền phiên bản 5 (Đ105); bài kiểm 036 (122 bài), EXPLAIN trên `seed-lon`. Chưa có màn CH-01 đến CH-09 | Đã gộp (#89) |
 | P5a-DB1a | Báo giá (migration `045`): bảng báo giá, dòng, chiết khấu từng dòng; `price_line` (nơi duy nhất tính tiền, DB1b dùng lại); lưu, gửi, từ chối, huỷ; danh sách, bản ghi, xuất; `opportunity_sales_documents` trả mã báo giá thật; bài kiểm 037 (161 bài), EXPLAIN trên `seed-lon`. Công tắc BAN_HANG kiểm trong hàm ghi (Đ173); Gửi tính lại theo giá ngày Gửi (Đ175); làm tròn (Đ176). Chưa có giao diện | Đang chờ OK (PR P5a-DB1a) |
 | Danh sách em-1 (DB) | Bảng `prospect_student` (một dòng một em của lead hoặc cơ hội; đọc thẳng từ hồ sơ học sinh khi đã gắn, Đ86), tham số `prospect_max_students` (Đ88), chuyển dữ liệu chữ cũ sang dòng 1 và bỏ cột cũ, chuyển 24 hàm sang bảng mới giữ đúng hành vi cũ (migration `043`); bài kiểm 035 (69 bài), EXPLAIN trên `seed-lon`; bước kiểm trên hmt-staging ở deploy-staging. Luật mới để PR Danh sách em-2 (DB) | Đã gộp (PR Danh sách em-1) |
+| Cơ hội hiện ghi chú lead | Sửa lỗi 26/10: trang Cơ hội hiện ghi chú của lead gốc kèm nhãn "Từ Lead LD…" (đọc xuyên, không sao chép; chỉ khi người xem thấy được lead); `record_notes` thêm cột `source_label` (migration `047`); bài kiểm 039 (12 bài), Vitest, Playwright | Đang chờ OK (PR Cơ hội hiện ghi chú lead) |
+| Lịch hẹn: đồng bộ | Sửa lỗi 26/10: Hoàn thành, Mở lại ở màn Lịch hẹn không làm mới trang Cơ hội (và ngược lại) bằng một hàm làm mới chung; Hoàn thành, Mở lại, Huỷ ghi dòng vào dòng thời gian của lead, cơ hội, phiếu (migration `046`, R-CRM-04); bài kiểm 038 (25 bài) và Playwright `lich-hen-dong-bo` | Đang chờ OK (PR Lịch hẹn đồng bộ) |
 | 7 | P2 Cấu hình | Chưa |
 | 8 | P2 Ma trận quyền (giải thích "tách 3 phân hệ" và lập bảng đối chiếu hành động, phạm vi trước khi làm) | Chưa |
 
@@ -98,6 +100,7 @@ Luật 16/10 đã đưa vào `docs/spec/04` (R-CRM-03 bổ sung, R-CRM-12…20) 
 | Quản lý trực tiếp (R-HT-06, migration 036); luật bổ sung 19/10 (người duyệt chốt lúc trình, Admin không duyệt thay phiếu thu) | #61, #65 |
 | P3d Cơ hội: DB (migration 038) và giao diện (danh sách, Kanban, trang bản ghi, chuyển giai đoạn, tạo từ lead) | #66, #67 |
 | Lead đổi giai đoạn bắt chọn nhóm con (R-CRM-41, QĐ-Đ183): migration 049, hộp chọn Sub-stage ở trang Lead và Kanban (DB và giao diện cùng PR để CI không đỏ) | PR này |
+| Lead chỉ tạo cơ hội ở nhóm con C4C (migration 048, luật R-CRM-40 ở #90; nút Tạo cơ hội mờ kèm lý do) | PR này |
 
 #16 đã đóng (không gộp; dữ liệu ở #17, giao diện làm lại ở #22 đến #26).
 

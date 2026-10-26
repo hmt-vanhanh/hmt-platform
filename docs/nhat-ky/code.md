@@ -4,6 +4,7 @@
 
 ## Đang làm
 - Lead đổi giai đoạn bắt chọn nhóm con (migration 049, hộp chọn Sub-stage dùng chung trang Lead và Kanban, Hoàn tác chỉ khi khôi phục hợp lệ). Đặt sau 048 (#97) khi gộp.
+- Lead chỉ tạo cơ hội khi ở C4C (migration 048; C4D vẫn tạo thêm với xác nhận R-CRM-01). Luật R-CRM-40 ở #90.
 - Vừa gộp #41 đến #58 (#58: DB trang Lead, migration 035). PR P3c-2b (giao diện trang Lead, #57) chờ anh thử trên bản xem trước rồi OK. Việc kế: PR sửa nhóm đăng nhập; P3c-3 (TS-11 Lịch hẹn, kèm Mở lại lịch hẹn); P5 thay thân `opportunity_sales_documents`.
 
 ## Đã chốt (chưa vào repo)
@@ -152,6 +153,8 @@
 
 - Danh sách em-1 (DB, migration `043`): bảng `prospect_student`, chuyển cột chữ cũ, 24 hàm đọc/ghi chuyển sang bảng mới; seed-lon cập nhật (tắt kiểm R-CRM-03 lúc nạp); `scripts/staging-check-prospect.sql` chạy sau khi triển khai staging. Bài kiểm 035.
 
+- Cơ hội hiện ghi chú của lead gốc (migration `047`): `record_notes` đọc xuyên, cột `source_label`. Migration `047` sau `046` (PR lịch hẹn đồng bộ) và `045` (#91): đúng thứ tự gộp 045, 046, 047.
+- Lịch hẹn đồng bộ (migration `046`): ba hàm ghi dòng lịch sử; hàm làm mới chung `useRefreshAppointmentData`; Playwright `lich-hen-dong-bo`. Migration `046` sau `045` (#91): nếu #91 gộp sau thì đổi số `045` cho đúng thứ tự trước khi gộp.
 - P5a-DB1a (migration `045`): báo giá. seed-lon thêm 15.000 báo giá, 30.000 dòng. Bài kiểm 037; sửa bài 006 (25 danh mục hệ thống). Đ173 (công tắc BAN_HANG qua `require_feature`), Đ175 (Gửi tính lại, cảnh báo tổng đổi), Đ176 (làm tròn); bài 037 còn 161.
 
 ## Đang chờ ai
