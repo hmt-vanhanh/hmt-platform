@@ -209,4 +209,7 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ175 (26/10, anh OK):** bấm Gửi thì `send_quotation` TÍNH LẠI mọi dòng bằng `price_line` theo giá và chính sách hiệu lực của NGÀY GỬI, dùng đầu vào đã lưu (gói, hình thức, số lượng, chính sách), rồi mới đóng băng. Gói ngừng bán, hình thức không còn giá, chính sách hết hiệu lực hoặc không áp dụng thì chặn Gửi, báo đúng dòng bằng mã lỗi của `price_line`. Tổng sau tính lại khác lúc Lưu thì trả cảnh báo `HMT_TONG_TIEN_DOI` (kèm tổng cũ, tổng mới) để giao diện hiện.
 - **QĐ-Đ176 (26/10, anh OK):** thành tiền dòng làm tròn đến đồng (nửa đồng lên); tiền chiết khấu làm tròn xuống đồng (Đ172); thành tiền sau chiết khấu = thành tiền − tiền chiết khấu. Đã vào docs/spec/04 (R-TIEN-37), 26/10.
 - **QĐ-Đ181 (26/10, anh OK):** KHÔNG chặn các hàm đọc của báo giá (danh sách, bản ghi, xuất) khi phân hệ `BAN_HANG` tắt ở cơ sở; chỉ các hàm ghi bị chặn (Đ173). Giao diện ẩn mục báo giá khi phân hệ tắt.
+Ghi chú (26/10): Đ190 và Đ191 là lời OK trong chat, không có luật riêng và không có chữ gốc để ghi lại. Nội dung TT-02 nằm ở QĐ-Đ192 và R-GD-13 (docs/spec/04).
+
+- **QĐ-Đ195 (26/10, anh OK):** không ghi Đ190, Đ191 thành quyết định riêng; xem ghi chú ở trên.
 - **QĐ-Đ192 (26/10, anh OK):** TT-02 thêm Email phụ huynh, hai ô tự do Mục tiêu/nhu cầu tiếp theo và Lộ trình tiếp theo (sửa có nhật ký), tab "Tình hình học tập" mờ đến giai đoạn Giáo viên. Đã vào docs/spec/04 (R-GD-13), 26/10.
