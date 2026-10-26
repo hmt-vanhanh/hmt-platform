@@ -227,3 +227,4 @@ Ghi chú (26/10): Đ190 và Đ191 là lời OK trong chat, không có luật ri�
   d) Chỉ gộp khi có comment "OK" từ tài khoản caotruong276 đăng SAU commit cuối. OK trong chat không tính.
   e) Sau 1/11, khi Actions chạy lại, chạy CI trên main và báo kết quả; nếu trượt thì sửa ngay bằng PR riêng.
   f) PR có migration vẫn tách: PR DB nhỏ gộp trước.
+- **QĐ-Đ209 (26/10, anh Trường quyết):** thêm bước "kiểm độc lập" cho PR có tiền, quyền hoặc RLS: sau khi tự viết và tự chạy đủ bộ kiểm tra (Đ208), một agent phụ chạy riêng, không mang bối cảnh của người làm, chỉ nhận chữ nguyên văn các luật liên quan trong docs/spec, file migration và file pgTAP; viết thêm bài pgTAP cố phá từng luật, liệt kê luật chưa có bài kiểm, báo chỗ code lệch chữ luật; chỉ ghi vào file kiểm thử riêng, không sửa migration. **Thử một PR trước, chưa áp rộng:** lần đầu CHỈ áp cho P5a-DB1b-1, đo mức dùng, rồi Chat báo anh quyết có áp cho PR khác hay không. Chưa áp cho PR nào khác.
