@@ -3,6 +3,7 @@
 (Claude Code viết đè file này cuối mỗi phiên; tối đa một trang.)
 
 ## Đang làm
+- Lead đổi giai đoạn bắt chọn nhóm con (migration 049, hộp chọn Sub-stage dùng chung trang Lead và Kanban, Hoàn tác chỉ khi khôi phục hợp lệ). Đặt sau 048 (#97) khi gộp.
 - Vừa gộp #41 đến #58 (#58: DB trang Lead, migration 035). PR P3c-2b (giao diện trang Lead, #57) chờ anh thử trên bản xem trước rồi OK. Việc kế: PR sửa nhóm đăng nhập; P3c-3 (TS-11 Lịch hẹn, kèm Mở lại lịch hẹn); P5 thay thân `opportunity_sales_documents`.
 
 ## Đã chốt (chưa vào repo)
