@@ -213,3 +213,6 @@ Ghi chú (26/10): Đ190 và Đ191 là lời OK trong chat, không có luật ri�
 
 - **QĐ-Đ192 (26/10, anh OK):** TT-02 thêm Email phụ huynh, hai ô tự do Mục tiêu/nhu cầu tiếp theo và Lộ trình tiếp theo (sửa có nhật ký), tab "Tình hình học tập" mờ đến giai đoạn Giáo viên. Đã vào docs/spec/04 (R-GD-13), 26/10.
 - **QĐ-Đ195 (26/10, anh OK):** không ghi Đ190, Đ191 thành quyết định riêng; xem ghi chú ở trên.
+- **QĐ-Đ201 (26/10, anh OK):** dòng đơn lấy từ báo giá sao nguyên giá đã đóng băng lúc Gửi, kể cả khi báo giá quá hạn; chỉ báo giá Đã gửi chuyển đơn; đơn thẳng từ cơ hội tính theo giá ngày tạo đơn.
+- **QĐ-Đ202 (26/10, anh OK):** người lập huỷ đơn Nháp; đơn Đã trình, Đã duyệt do người duyệt đã chốt lúc trình huỷ (Admin thay khi vắng); chỉ huỷ khi chưa có phiếu thu; lý do từ danh mục.
+- **QĐ-Đ203 (26/10, anh OK):** em đủ họ tên và năm sinh kiểm khi trình và khi duyệt; lớp còn chỗ kiểm khi lưu, trình, duyệt; không giữ chỗ trước.
