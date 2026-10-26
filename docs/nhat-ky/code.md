@@ -151,6 +151,8 @@
 
 - Danh sách em-1 (DB, migration `043`): bảng `prospect_student`, chuyển cột chữ cũ, 24 hàm đọc/ghi chuyển sang bảng mới; seed-lon cập nhật (tắt kiểm R-CRM-03 lúc nạp); `scripts/staging-check-prospect.sql` chạy sau khi triển khai staging. Bài kiểm 035.
 
+- Đường dẫn theo trang gốc: `src/layout/crumbTrail.ts` (hàm `useNavigateFrom`, `useFromState`, `mergeTrail`); trang Lead, Cơ hội, Phiếu dùng khi mở smart button, bảng, liên kết. Trang bản ghi khác (Phụ huynh, Học sinh…) dùng cùng hàm khi dựng.
+
 ## Đang chờ ai
 - **Anh Trường:** ngưỡng dung lượng gói tải (đo: trang đầu CRM 235 KB nén, CI chỉ báo số); hạn xử lý ticket chăm sóc tháng (khi có màn Cấu hình).
 - **Claude Chat:** viết đè `docs/nhat-ky/chat.md` (luật 04d–04g đã vào spec).
