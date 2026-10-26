@@ -176,6 +176,9 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ133 (26/10):** ngày giờ test không ở tương lai thì khoá nút "Tạo phiếu" và hiện dòng đỏ "Giờ test phải ở tương lai." (đúng chữ code đang dùng).
 - **QĐ-Đ134 (26/10):** nhãn "Khối" áp cho cả `TS15_chon_em` và `TS15_hai_phieu`.
 - **QĐ-Đ135 (26/10):** anh OK sáu màn canvas bản 37 (TS-08, TS-02, TS-06, TS-15, BH-02, BH-05 phần danh sách em); không có nghĩa là lưu canvas vào repo.
+- **QĐ-Đ143 (26/10, anh OK):** khung BH05_tao_trang giữ nguyên, kể cả hai chỗ "Lệch". Đây là hạn chế của bản vẽ: ô chọn em đã hiện ở ba khung BH-05 khác nên không vẽ thêm dòng giả. Không đổi khung nào.
+- **QĐ-Đ144 (26/10, anh OK):** chốt TS08_nhieu_phieu. Xoá hẳn khung TS08b_K3 và vùng "CŨ – CHỜ XOÁ" khỏi canvas. Kiểm tiêu đề khung có khớp TS08_em1 không, chỉ sửa nếu lệch.
+- **QĐ-Đ145 (26/10, anh OK):** sửa nhãn nhóm "Cơ hội" và "Phiếu kiểm tra" cho đúng số khung thật.
 - **QĐ-Đ157 (26/10):** phiếu tái tục tính theo (học sinh, lớp) trên TT-01, TT-02, TT-04, GD-07, GD-02; ngưỡng giờ còn ≤ 10 hoặc ≤ 30 ngày; có nhóm con L1B; L8A "Đã đóng đủ, đã cấp quỹ giờ mới".
 - **QĐ-Đ158 (26/10):** BH-07 mỗi dòng ghi "dùng HS…" hoặc "sẽ tạo hồ sơ mới".
 - **QĐ-Đ159 (26/10):** bộ số liệu mẫu chuẩn cho lớp `CS1-2627-DAI-K09-CB-A-001`, các ghi danh và mã HS.
