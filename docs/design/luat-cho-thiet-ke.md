@@ -102,7 +102,7 @@ Thanh trạng thái đặt trên đầu bản ghi. Bước nào chỉ đi tới 
   - "Của tôi": tôi là sale, tôi là giáo viên chấm.
   - "Thời gian": quá hạn, hôm nay, sắp tới, chưa có lịch.
   - Chọn trong cùng nhóm là HOẶC; giữa hai nhóm là VÀ.
-- **Tạo cơ hội khi lead đã có cơ hội:** hiện cảnh báo kèm mã cơ hội cũ. Người dùng xác nhận lần hai để vẫn tạo, hoặc chọn gộp (R-CRM-01).
+- **Tạo cơ hội khi lead đã có cơ hội:** hiện cảnh báo kèm mã cơ hội cũ. Người dùng chọn một trong ba: Mở cơ hội cũ; Thêm em vào cơ hội cũ (không tạo cơ hội mới); Vẫn tạo thêm (xác nhận lần hai) (R-CRM-01). Lead chỉ tạo cơ hội khi ở C4C (R-CRM-40).
 - **Tạo lead:** cảnh báo trùng số điện thoại với lead hoặc phụ huynh đã có.
 
 ### Bán hàng và tiền
