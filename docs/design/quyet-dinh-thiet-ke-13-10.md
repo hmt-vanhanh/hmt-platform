@@ -189,3 +189,9 @@ Dừng bắt đầu PR giao diện mới; PR đang mở làm cho xong và chờ 
 - **QĐ-Đ167 (26/10):** buổi củng cố chỉ cần quản lý cơ sở duyệt; bỏ yêu cầu phụ huynh đồng ý (R-BUOI-10 bản 26/10).
 - **QĐ-Đ168 (26/10):** R-LOP-01 chỉ giữ một dòng "Đường đi", bản 26/10.
 - **QĐ-Đ121 (26/10):** anh đã đọc và OK Đ94 đến Đ115.
+- **QĐ-Đ169 (26/10):** báo giá Nháp tính giá theo bảng giá hiệu lực lúc Lưu; bấm Gửi thì đóng băng đơn giá, chiết khấu, số giờ (R-TIEN-14). Sau Gửi, đổi bảng giá không ảnh hưởng.
+- **QĐ-Đ170 (26/10):** Gửi báo giá bị chặn khi còn em thiếu họ tên hoặc năm sinh; báo đúng dòng, đúng ô thiếu, mã lỗi `HMT_EM_THIEU_THONG_TIN` kèm câu tiếng Việt.
+- **QĐ-Đ171 (26/10):** báo giá có trạng thái Huỷ (R-CRM-19), không xoá cứng.
+- **QĐ-Đ172 (26/10):** tiền chiết khấu làm tròn xuống đồng (bigint). Luật MỚI: chưa vào docs/spec cho tới khi anh nói "OK ĐƯA VÀO LUẬT <mã>".
+- **QĐ-Đ173 (26/10):** báo giá và đơn kiểm công tắc tính năng BAN_HANG theo cơ sở, cả trong hàm DB và giao diện; lấy tên công tắc đúng theo docs/spec/06. Spec 06 chưa có công tắc này: phần này dừng, chờ anh quyết, không tự đặt tên.
+- **QĐ-Đ174 (26/10):** một dòng báo giá/đơn dùng tối đa MỘT chính sách tặng giờ. Giờ tặng tính vào trần chiết khấu (R-TIEN-29, R-TIEN-36).
