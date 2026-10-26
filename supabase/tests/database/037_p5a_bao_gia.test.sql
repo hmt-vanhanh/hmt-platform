@@ -95,6 +95,10 @@ grant execute on function pg_temp.mk(text, text, jsonb) to public;
 create function pg_temp.q(p_key text) returns uuid language sql stable as $$ select id from qs where key = p_key $$;
 grant execute on function pg_temp.q(text) to public;
 
+-- Đ173: Bán hàng bật ở CS1 cho bài (seed thường chỉ bật CS5).
+select pg_temp.sudo($$insert into app.feature_flag (module_code, branch_id, enabled) select 'BAN_HANG', id, true from app.branch where code = 'CS1'
+  on conflict (module_code, branch_id) do update set enabled = true$$);
+
 -- ================= Dựng dữ liệu =================
 set local role authenticated;
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
@@ -350,6 +354,65 @@ select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 select is(pg_temp.docs(pg_temp.oid('0900004001')) @> array[(select code from qs where key = 'e1')], true, 'Báo giá Nháp, Đã gửi của cơ hội đều tính');
 select is(pg_temp.docs(pg_temp.oid('0900004001')) @> array[(select code from qs where key = 'j1')], false, 'Đ106: báo giá Từ chối, Huỷ không tính');
 select is(app.get_opportunity(pg_temp.oid('0900004001')) -> 'sales_documents' @> to_jsonb((select code from qs where key = 'e1')), true, 'Bản ghi cơ hội (TS-08) hiện giấy tờ thật');
+
+-- ================= Đ176: làm tròn =================
+select pg_temp.mk('nt1', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'LC-TOAN-K09', 'OFF', 0.33, jsonb_build_array(pg_temp.disc('GIAM_THUONG_LUONG', 3.33)))));
+select is((select array[gross_amount::text, discount_amount::text, line_total::text] from app.quotation_line where quotation_id = pg_temp.q('nt1')),
+          array['72600', '2417', '70183'], 'Đ176: tiền chiết khấu làm tròn xuống, thành tiền sau chiết khấu = thành tiền − tiền chiết khấu');
+select pg_temp.mk('nt2', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'LC-TOAN-K09', 'OFF', 0.5)));
+select is((select gross_amount from app.quotation_line where quotation_id = pg_temp.q('nt2')), 110000::bigint, 'Đ176: 0,5 giờ × 220.000 = 110.000 đ');
+select pg_temp.sudo($$insert into app.package_price (package_id, delivery_mode_code, unit_price, effective_from)
+  select id, 'ONL', 100001, (now() at time zone 'Asia/Ho_Chi_Minh')::date from app.sales_package where code = 'VIP-TOAN-K03K07'$$);
+select pg_temp.mk('nt3', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'VIP-TOAN-K03K07', 'ONL', 0.5)));
+select is((select gross_amount from app.quotation_line where quotation_id = pg_temp.q('nt3')), 50001::bigint, 'Đ176: 0,5 × 100.001 = 50.000,5 làm tròn nửa đồng lên: 50.001 đ');
+select is((select (gross_amount - discount_amount - line_total) from app.quotation_line where quotation_id = pg_temp.q('nt1')), 0::bigint, 'Đ176: thành tiền − chiết khấu = thành tiền sau chiết khấu');
+
+-- ================= Đ175: Gửi tính lại theo giá và chính sách ngày Gửi =================
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+-- Giá không đổi giữa Lưu và Gửi: không cảnh báo.
+select pg_temp.mk('ns0', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'LC-TOAN-K09', 'OFF', 10)));
+select is(app.send_quotation(pg_temp.q('ns0')) -> 'warnings', '[]'::jsonb, 'Đ175: giá không đổi thì Gửi không cảnh báo');
+-- Giá đổi giữa Lưu và Gửi: Gửi dùng giá ngày Gửi, trả cảnh báo, tổng đổi theo.
+select pg_temp.mk('ns1', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'LC-TOAN-K09', 'OFF', 10)));
+select pg_temp.sudo($$insert into app.package_price (package_id, delivery_mode_code, unit_price, effective_from)
+  select id, 'OFF', 250000, (now() at time zone 'Asia/Ho_Chi_Minh')::date from app.sales_package where code = 'LC-TOAN-K09'$$);
+create temp table sent1 (r jsonb);
+grant all on sent1 to public;
+insert into sent1 select app.send_quotation(pg_temp.q('ns1'));
+select is((select r -> 'warnings' -> 0 ->> 'code' from sent1), 'HMT_TONG_TIEN_DOI', 'Đ175: tổng đổi lúc Gửi thì trả cảnh báo HMT_TONG_TIEN_DOI');
+select ok((select r -> 'warnings' -> 0 ->> 'message' from sent1) like '%2200000%2500000%', 'Đ175: câu cảnh báo nêu tổng cũ và tổng mới');
+select is((select unit_price from app.quotation_line where quotation_id = pg_temp.q('ns1')), 250000::bigint, 'Đ175: dòng đóng băng theo giá ngày Gửi');
+select is((select total_amount from app.quotation where id = pg_temp.q('ns1')), 2500000::bigint, 'Đ175: tổng báo giá cập nhật theo giá ngày Gửi');
+select is((select (r ->> 'previous_total')::bigint from sent1), 2200000::bigint, 'Đ175: trả tổng lúc Lưu để giao diện so sánh');
+-- Chính sách hết hiệu lực giữa Lưu và Gửi: chặn Gửi, báo đúng dòng.
+select pg_temp.sudo($$insert into app.discount_policy (code, name, kind, max_value, valid_from, valid_to) values ('SAP_HET', 'Sắp hết hạn', 'PERCENT', 3, date '2026-01-01', (now() at time zone 'Asia/Ho_Chi_Minh')::date + 5)$$);
+select pg_temp.mk('ns2', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'LC-TOAN-K09', 'OFF', 10),
+  pg_temp.line(pg_temp.ps('0900004001', 1), 'LC-TOAN-K09', 'OFF', 10, jsonb_build_array(pg_temp.disc('SAP_HET', 3)))));
+select pg_temp.sudo($$update app.discount_policy set valid_to = (now() at time zone 'Asia/Ho_Chi_Minh')::date - 1 where code = 'SAP_HET'$$);
+select is(pg_temp.err($$select app.send_quotation(pg_temp.q('ns2'))$$), 'HMT_CHINH_SACH_KHONG_AP_DUNG', 'Đ175: chính sách hết hiệu lực lúc Gửi thì chặn');
+select ok(pg_temp.msg($$select app.send_quotation(pg_temp.q('ns2'))$$) like 'Dòng 2:%', 'Đ175: báo đúng dòng bị chặn');
+select is((select status_code from app.quotation where id = pg_temp.q('ns2')), 'NHAP', 'Đ175: bị chặn thì báo giá vẫn Nháp');
+-- Gói ngừng bán giữa Lưu và Gửi.
+select pg_temp.mk('ns3', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'TL-MATOAN', 'OFF', 1)));
+select pg_temp.sudo($$update app.sales_package set is_active = false where code = 'TL-MATOAN'$$);
+select is(pg_temp.err($$select app.send_quotation(pg_temp.q('ns3'))$$), 'HMT_GOI_DA_NGUNG', 'Đ175: gói ngừng bán lúc Gửi thì chặn');
+select pg_temp.sudo($$update app.sales_package set is_active = true where code = 'TL-MATOAN'$$);
+-- Hình thức không còn giá giữa Lưu và Gửi.
+select pg_temp.mk('ns4', '0900004001', jsonb_build_array(pg_temp.line(pg_temp.ps('0900004001', 1), 'VNN-TOAN-K09', 'OFF', 10)));
+select pg_temp.sudo($$insert into app.package_price (package_id, delivery_mode_code, unit_price, effective_from)
+  select id, 'OFF', null, (now() at time zone 'Asia/Ho_Chi_Minh')::date from app.sales_package where code = 'VNN-TOAN-K09'$$);
+select is(pg_temp.err($$select app.send_quotation(pg_temp.q('ns4'))$$), 'HMT_HINH_THUC_KHONG_CO_GIA', 'Đ175: hình thức không còn giá lúc Gửi thì chặn');
+
+-- ================= Đ173: công tắc phân hệ Bán hàng theo cơ sở =================
+select pg_temp.sudo($$update app.feature_flag set enabled = false where module_code = 'BAN_HANG' and branch_id = (select id from app.branch where code = 'CS1')$$);
+select is(pg_temp.err($$select app.save_quotation(null, pg_temp.oid('0900004001'), '[]'::jsonb)$$), 'HMT_TINH_NANG_TAT', 'Đ173: Bán hàng tắt thì không tạo báo giá');
+select is(pg_temp.err($$select app.save_quotation(pg_temp.q('ns0'), null, '[]'::jsonb)$$), 'HMT_TINH_NANG_TAT', 'Đ173: Bán hàng tắt thì không lưu báo giá');
+select is(pg_temp.err($$select app.send_quotation(pg_temp.q('ns2'))$$), 'HMT_TINH_NANG_TAT', 'Đ173: Bán hàng tắt thì không gửi báo giá');
+select is(pg_temp.err($$select app.reject_quotation(pg_temp.q('ns0'), 'KHAC', 'x')$$), 'HMT_TINH_NANG_TAT', 'Đ173: Bán hàng tắt thì không từ chối báo giá');
+select is(pg_temp.err($$select app.cancel_quotation(pg_temp.q('ns0'))$$), 'HMT_TINH_NANG_TAT', 'Đ173: Bán hàng tắt thì không huỷ báo giá');
+select pg_temp.sudo($$update app.feature_flag set enabled = true where module_code = 'BAN_HANG' and branch_id = (select id from app.branch where code = 'CS1')$$);
+select is(pg_temp.err($$select app.save_quotation(null, pg_temp.oid('0900004001'), '[]'::jsonb)$$), null, 'Đ173: bật Bán hàng lại thì tạo được');
+select is(pg_temp.err($$select app.cancel_quotation(pg_temp.q('ns2'))$$), null, 'Đ173: bật lại thì huỷ được');
 
 -- ================= Nhật ký =================
 select pg_temp.claims(pg_temp.uid('admin'), 'aal2');

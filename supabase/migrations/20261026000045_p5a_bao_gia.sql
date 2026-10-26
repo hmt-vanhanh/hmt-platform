@@ -593,6 +593,8 @@ begin
     end if;
     -- Luật: quyền tạo báo giá ở cơ sở của cơ hội; cơ hội đã gộp thì không tạo (R-CRM-22).
     perform app.assert_can('QUOTATION', 'TAO', v_opp.branch_id);
+    -- Luật Đ173: phân hệ Bán hàng phải bật ở cơ sở.
+    perform app.require_feature('BAN_HANG', v_opp.branch_id);
     if v_opp.record_status = 'DA_GOP' then
       perform app.raise_error('HMT_BAN_GHI_DA_GOP', 'Cơ hội này đã gộp vào bản khác, không tạo báo giá được.');
     end if;
@@ -608,6 +610,7 @@ begin
       perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy báo giá.');
     end if;
     perform app.assert_can('QUOTATION', 'SUA', v_q.branch_id);
+    perform app.require_feature('BAN_HANG', v_q.branch_id); -- Luật Đ173
     -- Luật Đ169: chỉ báo giá Nháp lưu được; Gửi rồi thì đóng băng.
     if v_q.status_code <> 'NHAP' then
       perform app.raise_error('HMT_BAO_GIA_DA_KHOA', 'Báo giá đã gửi: không sửa được. Tạo báo giá mới nếu cần đổi.');
@@ -658,23 +661,37 @@ end;
 $$;
 
 -- ---------------------------------------------------------------------------
--- Gửi báo giá: Nháp → Đã gửi, đóng băng đơn giá, chiết khấu, số giờ (Đ169, R-TIEN-14). Không tự gửi tin cho phụ huynh.
--- Ai gọi: Báo giá · Sửa. Luật: cần ít nhất một dòng; mọi em đủ họ tên và năm sinh (Đ170); hạn = ngày Gửi + quotation_validity_days (R-TIEN-05).
+-- Gửi báo giá: Nháp → Đã gửi, TÍNH LẠI mọi dòng theo giá và chính sách hiệu lực của NGÀY GỬI rồi đóng băng (Đ169, Đ175, R-TIEN-14).
+-- Không tự gửi tin cho phụ huynh.
+-- Ai gọi: Báo giá · Sửa, ở cơ sở có bật phân hệ Bán hàng (Đ173).
+-- Kết quả: {id, total_amount, previous_total, warnings: [{code, message}]}; tổng sau tính lại khác lúc Lưu thì có cảnh báo HMT_TONG_TIEN_DOI.
+-- Luật: cần ít nhất một dòng; mọi em đủ họ tên và năm sinh (Đ170); dùng đầu vào đã lưu (gói, hình thức, số lượng, chính sách);
+-- gói ngừng bán, hình thức không còn giá, chính sách hết hiệu lực hoặc không áp dụng thì chặn Gửi, báo đúng dòng (mã lỗi của price_line);
+-- hạn = ngày Gửi + quotation_validity_days (R-TIEN-05).
 -- ---------------------------------------------------------------------------
 create or replace function app.send_quotation(p_id uuid)
-returns void
+returns jsonb
 language plpgsql
 security definer
 set search_path = ''
 as $$
 declare
   v_q app.quotation;
+  v_on date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  v_old_total bigint;
+  v_new_total bigint := 0;
+  v_warnings jsonb := '[]'::jsonb;
+  l app.quotation_line;
+  r jsonb;
+  d jsonb;
+  v_disc jsonb;
 begin
   select * into v_q from app.quotation where id = p_id for update;
   if v_q.id is null then
     perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy báo giá.');
   end if;
   perform app.assert_can('QUOTATION', 'SUA', v_q.branch_id);
+  perform app.require_feature('BAN_HANG', v_q.branch_id); -- Luật Đ173
   if v_q.status_code <> 'NHAP' then
     perform app.raise_error('HMT_SAI_TRANG_THAI', 'Chỉ gửi được báo giá Nháp.');
   end if;
@@ -682,9 +699,36 @@ begin
     perform app.raise_error('HMT_BAO_GIA_KHONG_DONG', 'Báo giá chưa có dòng nào, chưa gửi được.');
   end if;
   perform app.assert_line_students_complete(p_id);
-  update app.quotation set status_code = 'DA_GUI', sent_at = now(), sent_by = auth.uid(),
-         valid_until = (now() at time zone 'Asia/Ho_Chi_Minh')::date + app.get_setting_int('quotation_validity_days', v_q.branch_id)::integer
+  v_old_total := v_q.total_amount;
+  -- Luật Đ175: tính lại từng dòng theo giá và chính sách hiệu lực ngày Gửi; lỗi của price_line chặn Gửi và nêu đúng dòng.
+  for l in select * from app.quotation_line where quotation_id = p_id order by line_no loop
+    select coalesce(jsonb_agg(jsonb_build_object('policy_id', x.policy_id, 'value', x.applied_value)), '[]'::jsonb)
+      into v_disc from app.quotation_line_discount x where x.line_id = l.id;
+    r := app.price_line(l.line_no, l.line_kind, l.package_id, l.delivery_mode_code, l.quantity, v_disc,
+                        l.gift_policy_id, v_q.branch_id, v_on);
+    update app.quotation_line set
+      unit_price = (r ->> 'unit_price')::bigint, gross_amount = (r ->> 'gross_amount')::bigint,
+      discount_percent = (r ->> 'discount_percent')::numeric, gift_percent = (r ->> 'gift_percent')::numeric,
+      gifted_quantity = (r ->> 'gifted_quantity')::numeric, discount_amount = (r ->> 'discount_amount')::bigint,
+      line_total = (r ->> 'line_total')::bigint, over_cap = (r ->> 'over_cap')::boolean,
+      needs_acknowledgement = (r ->> 'needs_acknowledgement')::boolean
+     where id = l.id;
+    -- Chụp lại mức đã áp của từng chính sách (chính sách "áp đúng mức" có thể đổi mức tối đa).
+    for d in select * from jsonb_array_elements(r -> 'discounts') loop
+      update app.quotation_line_discount set applied_value = (d ->> 'applied_value')::numeric,
+             requires_approval = (d ->> 'requires_approval')::boolean
+       where line_id = l.id and policy_id = (d ->> 'policy_id')::uuid;
+    end loop;
+    v_new_total := v_new_total + (r ->> 'line_total')::bigint;
+  end loop;
+  if v_new_total <> v_old_total then
+    v_warnings := jsonb_build_array(jsonb_build_object('code', 'HMT_TONG_TIEN_DOI',
+      'message', format('Giá hoặc chính sách đã đổi từ lúc lưu: tổng báo giá từ %s đ thành %s đ.', v_old_total, v_new_total)));
+  end if;
+  update app.quotation set status_code = 'DA_GUI', sent_at = now(), sent_by = auth.uid(), priced_on = v_on, total_amount = v_new_total,
+         valid_until = v_on + app.get_setting_int('quotation_validity_days', v_q.branch_id)::integer
    where id = p_id;
+  return jsonb_build_object('id', p_id, 'total_amount', v_new_total, 'previous_total', v_old_total, 'warnings', v_warnings);
 end;
 $$;
 
@@ -705,6 +749,7 @@ begin
     perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy báo giá.');
   end if;
   perform app.assert_can('QUOTATION', 'SUA', v_q.branch_id);
+  perform app.require_feature('BAN_HANG', v_q.branch_id); -- Luật Đ173
   if v_q.status_code <> 'DA_GUI' then
     perform app.raise_error('HMT_SAI_TRANG_THAI', 'Chỉ từ chối được báo giá đã gửi.');
   end if;
@@ -742,6 +787,7 @@ begin
     perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy báo giá.');
   end if;
   perform app.assert_can('QUOTATION', 'SUA', v_q.branch_id);
+  perform app.require_feature('BAN_HANG', v_q.branch_id); -- Luật Đ173
   if v_q.status_code = 'HUY' then
     perform app.raise_error('HMT_SAI_TRANG_THAI', 'Báo giá này đã huỷ.');
   end if;
