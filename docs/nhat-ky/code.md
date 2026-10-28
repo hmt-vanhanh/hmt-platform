@@ -3,7 +3,7 @@
 (Claude Code viết đè file này cuối mỗi phiên; tối đa một trang. Bản dài trước 28/10 nằm trong lịch sử git của file này: `git log -- docs/nhat-ky/code.md`.)
 
 ## Đang làm
-- DB-O1c và BH-03 đã gộp. Đang chờ OK: PR bản in thêm hai dòng tổng. Sau đó UI-O2, UI-O3, UI-O4.
+- DB-O1c và BH-03 đã gộp. UI-O2a (xem đơn BH-05) đã dựng, chờ OK. Kế tiếp UI-O2b (Trình, Huỷ), UI-O2c (Duyệt, Từ chối), UI-O3 (sửa Nháp), UI-O4.
 - Chưa dựng BH-05 (chờ DB-O1c rồi UI-O2, UI-O3, UI-O4), BH-11 (luật R-TIEN-39 đã vào, dựng ở UI-O4).
 
 ## Đã gộp gần đây (Bán hàng, P5a)
@@ -28,4 +28,4 @@
 
 ## File hoặc link mới
 - Canvas HMT Platform nguồn mới nhất: `design/nguon-canvas/hmt-platform-v117/` (bản `e6d0`; canvas chuẩn hiện là `8ab9`, các khung BH05, BH06, BH07 giống bản đã lưu).
-- Ảnh chụp: `docs/anh-chup/bh01/`, `bh02/`, `bh06/`, `bh03/` (năm tình trạng, PDF A4 do trình duyệt xuất).
+- Ảnh chụp: `docs/anh-chup/bh01/`, `bh02/`, `bh06/`, `bh05/`, `bh03/` (năm tình trạng, PDF A4 do trình duyệt xuất).
