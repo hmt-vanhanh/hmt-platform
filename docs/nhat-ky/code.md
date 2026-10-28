@@ -3,7 +3,7 @@
 (Claude Code viết đè file này cuối mỗi phiên; tối đa một trang. Bản dài trước 28/10 nằm trong lịch sử git của file này: `git log -- docs/nhat-ky/code.md`.)
 
 ## Đang làm
-- Việc Chat giao 28/10, làm theo thứ tự: (1) PR tài liệu Đ256 đến Đ262 (xong khi gộp); (2) BH-06 danh sách đơn; (3) kế hoạch DB-O1 gửi Chat (chưa viết migration); (4) khảo sát BH-03 (In báo giá).
+- BH-03 In báo giá (K13): đã dựng, chờ OK. Sau đó DB-O1c (chữ ký hàm gửi Chat trước khi viết migration), rồi UI-O2, O3, O4.
 - Chưa dựng BH-05 (chờ khung mới của Design, Đ257) và BH-11 (chờ luật, Đ261).
 
 ## Đã gộp gần đây (Bán hàng, P5a)
@@ -14,7 +14,7 @@
 ## Đã chốt
 - Đ255: chấp nhận tạm "mỗi dòng lỗi thêm một lần gọi xem thử giá"; nợ kỹ thuật: `preview_quotation_lines` trả lỗi tất cả các dòng trong một lần.
 - Đ256 đến Đ262: thứ tự BH-06, DB-O1, BH-03, rồi BH-05; khung BH-05 vẽ lại theo K06c; bỏ Hình thức thanh toán, Cơ sở thu tiền khỏi đơn; Chuyển thành đơn là form trắng bỏ bớt bằng ✕; gộp tạo đơn và lưu điều khoản một giao dịch; BH-11 chờ luật; BH-06 cột Đã thu, Còn phải thu để "—".
-- Điện thoại giữ bản chỉ đọc cho BH-02 (Đ248). Mục "In" mờ đến khi BH-03 xong (Đ249).
+- Điện thoại giữ bản chỉ đọc cho BH-02 (Đ248). Mục "In" ở menu BH-02 bật khi BH-03 gộp (Đ249).
 - Kiểm nhẹ trên máy thay CI cho tới khi Actions có phút (Đ208, Đ212).
 
 ## Đang chờ
@@ -28,4 +28,4 @@
 
 ## File hoặc link mới
 - Canvas HMT Platform nguồn mới nhất: `design/nguon-canvas/hmt-platform-v117/` (bản `e6d0`, sau v124).
-- Ảnh chụp BH-01, BH-02: `docs/anh-chup/bh01/`, `docs/anh-chup/bh02/`.
+- Ảnh chụp BH-01, BH-02, BH-06, BH-03: `docs/anh-chup/bh01/`, `bh02/`, `bh06/`, `bh03/` (năm tình trạng, PDF A4 do trình duyệt xuất).
