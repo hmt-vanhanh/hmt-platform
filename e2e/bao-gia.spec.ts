@@ -194,7 +194,7 @@ test('BH-03: In từ menu Hành động; bản in Đã gửi có đủ khối, n
   await expectPrint(page, seeded.code.sent, { stamp: null, due: true });
   await expect(paper(page).getByText('Kính gửi phụ huynh', { exact: false })).toBeVisible();
   await expect(paper(page).getByText('Phụ huynh xác nhận')).toBeVisible();
-  await expect(paper(page).getByText(/Trang 1\/1 · In ngày \d{2}\/\d{2}\/\d{4}/)).toBeVisible();
+  await expect(paper(page).getByText(/^In ngày \d{2}\/\d{2}\/\d{4}$/)).toBeVisible();
   await expect(page.getByText('Chọn “Lưu thành PDF” để tải')).toBeVisible();
   await page.evaluate('window.printed = 0; window.print = () => { window.printed += 1; };');
   await page.getByRole('button', { name: 'Tải PDF' }).click();

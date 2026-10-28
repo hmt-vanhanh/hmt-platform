@@ -67,7 +67,7 @@ export function PrintSheet(props: PrintSheetProps) {
       </div>
       <footer className="k13-foot">
         <span>{orgName}</span>
-        <span>{`Trang 1/1 · In ngày ${props.printedOn}`}</span>
+        <span>{`In ngày ${props.printedOn}`}</span>
       </footer>
     </article>
   );
