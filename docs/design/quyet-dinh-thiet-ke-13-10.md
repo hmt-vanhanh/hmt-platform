@@ -268,3 +268,10 @@ Ghi chú (26/10): Đ190 và Đ191 là lời OK trong chat, không có luật ri�
 - **QĐ-Đ260 (28/10, anh OK):** gộp "tạo đơn" và "lưu điều khoản thanh toán" thành một giao dịch (trong DB-O1), để khớp R-CRM-19. Không chấp nhận hai giao dịch có thể để lại đơn Nháp rác.
 - **QĐ-Đ261 (28/10, chờ luật):** BH-11 (cơ hội đã có đơn nháp) thiếu luật; Chat soạn luật mới, chờ anh nói "OK ĐƯA VÀO LUẬT <mã>". Chưa dựng BH-11 và chưa viết luật vào `docs/spec` cho tới khi có chữ luật.
 - **QĐ-Đ262 (28/10, anh OK):** BH-06 vẫn hiện cột "Đã thu", "Còn phải thu"; ô để "—" (không hiện "0"); bỏ bộ lọc "đã thu đủ/chưa" và nút "Thu tiền" cho tới khi có phiếu thu.
+- **QĐ-Đ263 (28/10, anh OK, anh đổi so với đề xuất):** báo giá ở mọi trạng thái (Nháp, Đã gửi, Từ chối, Huỷ) đều In được. Báo giá Nháp in ra thì ô hạn hiệu lực để trống (R-TIEN-05).
+- **QĐ-Đ264 (28/10, anh OK):** bản in v1 dùng logo chung HMT (`assets/`), tên và địa chỉ cơ sở; bỏ điện thoại và khẩu hiệu khỏi khung; thêm sau khi có màn quản lý cơ sở.
+- **QĐ-Đ265 (28/10, anh OK):** nút "In" và "Tải PDF" cùng mở hộp in của trình duyệt (chọn "Lưu thành PDF"); không thêm thư viện; bỏ ý "ảnh gửi qua tin nhắn".
+- **QĐ-Đ266 (28/10, anh OK):** "In" dùng quyền xem báo giá, không tạo quyền mới; hàm đọc nên không bị chặn khi tắt Bán hàng (Đ181); ẩn trên điện thoại (Đ248).
+- **QĐ-Đ267 (28/10, anh OK):** Design ghi K13 vào P0 v5 và vẽ lại BH03 theo K06c. Code chưa dựng BH-03 cho tới khi Chat báo khung mới đã đăng.
+- **QĐ-Đ268 (28/10, anh OK):** giữ nguyên chữ tiếng Anh "Filters", "Group By", "Favorites", "Save to Favorites" của khuôn K03 (không Việt hoá). Đây là ngoại lệ có chủ đích của khuôn dùng chung, so với quy tắc "chữ trên giao diện bằng tiếng Việt" ở CLAUDE.md.
+- **QĐ-Đ269 (28/10, anh OK):** trên bản ghi đơn (BH-05), "Đã thu" và "Còn phải thu" hiện "—" cho tới khi có phiếu thu (như BH-06, Đ262).
