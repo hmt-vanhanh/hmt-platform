@@ -275,3 +275,6 @@ Ghi chú (26/10): Đ190 và Đ191 là lời OK trong chat, không có luật ri�
 - **QĐ-Đ267 (28/10, anh OK):** Design ghi K13 vào P0 v5 và vẽ lại BH03 theo K06c. Code chưa dựng BH-03 cho tới khi Chat báo khung mới đã đăng.
 - **QĐ-Đ268 (28/10, anh OK):** giữ nguyên chữ tiếng Anh "Filters", "Group By", "Favorites", "Save to Favorites" của khuôn K03 (không Việt hoá). Đây là ngoại lệ có chủ đích của khuôn dùng chung, so với quy tắc "chữ trên giao diện bằng tiếng Việt" ở CLAUDE.md.
 - **QĐ-Đ269 (28/10, anh OK):** trên bản ghi đơn (BH-05), "Đã thu" và "Còn phải thu" hiện "—" cho tới khi có phiếu thu (như BH-06, Đ262).
+- **QĐ-Đ272 (28/10, anh OK):** bỏ yêu cầu Design vẽ lại BH-05, BH-06, BH02_bh11. Đ257 hết hiệu lực, theo Đ272. Canvas HMT Platform phiên bản `1793154455-8ab9` là chuẩn.
+- **QĐ-Đ273 (28/10, anh OK):** giữ nhãn trạng thái "BẢN NHÁP", "ĐÃ TỪ CHỐI", "ĐÃ HUỶ" trên bản in báo giá Nháp, Từ chối, Huỷ.
+- **QĐ-Đ274 (28/10, anh OK):** BH-03 dùng một khung BH03_in với hàng nút đổi 5 trạng thái: Đã gửi, Đã gửi quá hạn, Nháp, Từ chối, Huỷ; không xoá file nào ở canvas. Chưa dựng BH-03 cho tới khi Chat báo canvas mới đã đăng.
