@@ -31,4 +31,4 @@ export SEED_PASSWORD
 npm run db:seed-users
 npm run e2e
 
-printf '\nXanh: có thể mở PR hoặc đẩy commit. Nhớ kiểm git status: e2e có thể ghi đè ảnh chụp trong docs/anh-chup/.\n'
+printf '\nXanh: có thể mở PR hoặc đẩy commit. Ảnh chụp của bài e2e ra thư mục tạm (chỉ ghi vào docs/anh-chup/ khi đặt SO_SANH_GHI_VAO_REPO=1).\n'

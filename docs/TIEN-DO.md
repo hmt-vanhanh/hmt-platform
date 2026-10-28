@@ -193,6 +193,7 @@ Claude Design: P4 xong. **Thiết kế P5 (canvas v118): đã duyệt ngày 27/1
 
 ## Việc để sau
 
+- **Bài e2e `lich-hen` "Mở lại" chập chờn:** trượt một lần khi chạy cả bộ trên máy (28/10), đạt khi chạy riêng và trên CI `main`. Trượt lại lần nữa (máy hoặc CI) thì mở PR riêng sửa gốc, kèm cách tái hiện. Chưa sửa ngay.
 - **Nợ kỹ thuật BH-02 (Đ255, anh OK, tạm chấp nhận):** lưới sửa Nháp gọi xem thử thêm một lần cho mỗi dòng lỗi, vì `preview_quotation_lines` dừng ở lỗi đầu tiên. Cần sửa: `preview_quotation_lines` trả lỗi của tất cả các dòng trong một lần gọi, rồi bỏ ngoại lệ (PR DB riêng, chưa xếp lịch).
 - **Danh sách em của lead và cơ hội (QĐ-Đ75 đến Đ117):** DB-1 đã gộp (#88, migration `043`, staging đạt). Còn: PR Danh sách em-2 (DB, luật mới: thêm, sửa, bỏ em, kiểm trùng, tối đa số em, gộp hợp danh sách, ít nhất một em đủ tên và năm sinh), PR giao diện (khuôn K06b, K08b, K08c; sáu màn TS-08, TS-02, TS-06, TS-15, BH-02, BH-05). Chữ luật (spec 04: R-CRM-23, 03, 05, 13, 27, 37, R-TIEN-35, 02, 07; R-GD-13; spec 06 L8A) vào PR sửa luật riêng sau khi #87 gộp. P5a-DB0 đã gộp (#89, migration `044`); P5a-DB1 (báo giá, đơn): chỉ lập kế hoạch gửi anh duyệt trước khi viết migration.
 - **LMS và chấm bài bằng AI (giai đoạn 4b/4c, QĐ-Đ62 đến Đ64):** còn mở: (1) lệch R-LMS-04 (20 trang mỗi bài) với tài liệu `docs/nghien-cuu/cham-tu-luan-ai.md` (khoảng 10 trang mỗi bài); (2) "mục D phiếu chấm buổi" chưa có trong luật; (3) cần chốt thời hạn giữ ảnh trên R2; (4) chi phí gói trả phí chưa quyết; (5) bộ chấm chạy ở đâu (Edge Function có giới hạn thời gian) chưa quyết.
@@ -252,6 +253,7 @@ Chi tiết ở `docs/nghiep-vu/phan-quyen.md` (ma trận, soát bảo mật) và
 
 ## Lưu ý cho người làm tiếp
 
+- **Ảnh chụp trong bài e2e** (`docs/anh-chup/…`: bh03, bh05, …) mặc định ghi ra thư mục tạm, không ghi đè ảnh trong repo. Muốn làm mới ảnh cho một PR thì đặt `SO_SANH_GHI_VAO_REPO=1` khi chạy bài đó, rồi kiểm `git status` trước khi commit (Q-C5, Đ281).
 - **Ảnh so sánh với thiết kế**: `SO_SANH=1 npx playwright test e2e/so-sanh.spec.ts --project=may-tinh` ghép ảnh thiết kế
   và bản dựng, mặc định ra thư mục tạm (không ghi đè ảnh trong repo). Chỉ khi màn mới dựng hoặc anh yêu cầu thì thêm `SO_SANH_GHI_VAO_REPO=1` để ghi vào `docs/so-sanh/<MÃ>.jpg`; chạy xong chạy lại `npm run db:seed-users`. Màn mới thì thêm vào kịch bản này.
 - **Kiểm thử giao diện**: Playwright hai cỡ `may-tinh` (1440×900) và `dien-thoai` (390×844), mỗi màn gọi
