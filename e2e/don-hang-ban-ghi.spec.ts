@@ -219,19 +219,20 @@ test('Huỷ đơn Nháp: hộp có lý do từ danh mục, "Khác" bắt ghi ch�
   page,
 }, testInfo) => {
   test.skip(isPhone(page), 'Điện thoại chỉ đọc: không có mục Huỷ đơn (Đ248).');
+  // Đăng nhập, mở hộp, kiểm trợ năng, chụp ảnh và huỷ trong một bài: dài hơn mức mặc định.
+  test.setTimeout(90_000);
   const setup = recordSetupOf(testInfo.project.name);
   await openOrder(page, setup.sale, setup.mark, seeded.records.huy);
   await page.getByRole('button', { name: 'Hành động' }).click();
   await page.getByRole('menuitem', { name: 'Huỷ đơn' }).click();
-  const dialog = page.getByRole('dialog');
+  const dialog = page.getByRole('alertdialog');
   await expect(dialog.getByRole('heading', { name: 'Huỷ đơn hàng' })).toBeVisible();
   await expectAccessible(page);
   await shot(page, 'bh05-hop-huy');
   // "Khác" mà không ghi chú: không xác nhận được.
   await dialog.getByLabel('Lý do').click();
-  await page.getByRole('option', { name: 'Khác' }).click();
-  await dialog.getByRole('button', { name: 'Xác nhận huỷ' }).click();
-  await expect(dialog).toBeVisible();
+  await page.getByRole('option', { name: 'Khác', exact: true }).click();
+  await expect(dialog.getByRole('button', { name: 'Xác nhận huỷ' })).toBeDisabled();
   await dialog.getByLabel('Lý do').click();
   await page.getByRole('option', { name: /Khách đổi ý/ }).click();
   await dialog.getByRole('button', { name: 'Xác nhận huỷ' }).click();

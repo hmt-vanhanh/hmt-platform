@@ -31,6 +31,8 @@ export async function seedOrders(setup: Setup): Promise<SeededOrders> {
   await db.connect();
   try {
     await db.query('begin');
+    // Các bộ dữ liệu bán hàng cùng cấp mã (bộ đếm khoá dòng): chạy tuần tự để hai dự án chạy song song không khoá chéo (deadlock).
+    await db.query('select pg_advisory_xact_lock(7101)');
     // Báo giá Đã gửi và Quá hạn chuyển thành đơn: cơ hội phải ở L8 (R-CRM-16).
     for (const code of [base.code.sent, base.code.overdue]) {
       await db.query(
@@ -103,6 +105,8 @@ export async function seedOrderRecords(setup: Setup): Promise<SeededRecords> {
   await db.connect();
   try {
     await db.query('begin');
+    // Các bộ dữ liệu bán hàng cùng cấp mã (bộ đếm khoá dòng): chạy tuần tự để hai dự án chạy song song không khoá chéo (deadlock).
+    await db.query('select pg_advisory_xact_lock(7101)');
     const ids = await db.query<{ code: string; opp: string; ps: string[] }>(
       `select q.code, q.opportunity_id as opp,
               array(select ps.id::text from app.prospect_student ps where ps.opportunity_id = q.opportunity_id order by ps.position) as ps
