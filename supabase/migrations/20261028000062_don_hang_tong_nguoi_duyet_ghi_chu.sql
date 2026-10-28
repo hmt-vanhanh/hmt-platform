@@ -165,6 +165,8 @@ begin
   if o.status_code = 'NHAP' then
     begin
       select r.route, r.approver_id into v_route, v_approver from app.approval_route(o.created_by) r;
+    -- Chủ ý bắt mọi lỗi: tra người duyệt dự kiến chỉ để hiển thị, KHÔNG được chặn việc mở màn đơn. Chưa có quản lý thì THIEU; lỗi khác thì để
+    -- trống (route null); luật chặn thật vẫn nằm ở submit_order lúc Trình.
     exception when others then
       get stacked diagnostics v_hint = pg_exception_hint;
       if v_hint = 'HMT_KHONG_CO_QUAN_LY' then
