@@ -112,7 +112,9 @@ test.describe('K3 Chi tiết', () => {
       const dialog = page.getByRole('dialog').or(page.getByRole('alertdialog'));
       await expect(dialog.getByText(`Chưa chuyển sang ${code} được`).first()).toBeVisible();
       await expect(dialog.getByText('Thiếu tên học sinh').first()).toBeVisible();
-      await page.keyboard.press('Escape');
+      // Đóng bằng nút (Playwright chờ nút bấm được). Esc có bài riêng ở "Thư viện hộp thoại": bấm Esc trong ~10 ms đầu sau khi hộp gắn vào
+      // trang thì Radix chưa ghi nhận lớp hộp nên phím bị bỏ qua (bài chập chờn 28/10).
+      await dialog.getByRole('button', { name: 'Đã hiểu' }).click();
       await expect(dialog).toHaveCount(0);
     }
   });
