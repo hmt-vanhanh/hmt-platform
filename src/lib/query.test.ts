@@ -43,16 +43,19 @@ describe('làm mới sau khi ghi (HmtQueryClient)', () => {
     unsubscribe();
   });
 
-  it('khoá đã có dữ liệu: vẫn làm mới đúng một lần sau ghi', async () => {
+  it('khoá đã có dữ liệu: sau ghi, làm mới tải lại đúng một lần và có dữ liệu mới', async () => {
     const client = new HmtQueryClient();
     const counter = { fetches: 0 };
     const { write, queryFn } = setup(counter);
     await client.fetchQuery({ queryKey: ['a'], queryFn });
-    const observer = new QueryObserver(client, { queryKey: ['a'], queryFn });
+    // staleTime vô hạn: người quan sát gắn vào không tự tải lại, nên mọi lượt tải thêm đều do làm mới.
+    const observer = new QueryObserver(client, { queryKey: ['a'], queryFn, staleTime: Infinity });
     const unsubscribe = observer.subscribe(() => undefined);
+    expect(counter.fetches).toBe(1);
     write();
     await client.invalidateQueries({ queryKey: ['a'] });
     expect(client.getQueryData(['a'])).toBe('mới');
+    expect(counter.fetches).toBe(2);
     unsubscribe();
   });
 });
