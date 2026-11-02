@@ -31,3 +31,6 @@
 ## File hoặc link mới
 - Canvas HMT Platform nguồn mới nhất: `design/nguon-canvas/hmt-platform-v117/` (bản `e6d0`; canvas chuẩn hiện là `1793154455-8ab9` (Đ272), các khung BH05, BH06, BH07 giống bản đã lưu).
 - Ảnh chụp: `docs/anh-chup/bh01/`, `bh02/`, `bh06/`, `bh05/`, `bh03/` (năm tình trạng, PDF A4 do trình duyệt xuất).
+
+## 02/11/2026: v1 đóng băng
+Dự án chuyển sang v2 (repo `hmt-v2`), anh Trường duyệt. v1 đóng băng tại #152: không gộp thêm PR, không mở việc mới. UI-O2c chưa đẩy, v1 dừng (nhánh `feat/p5a-ui-o2c-duyet-tu-choi` giữ trên máy); phần duyệt/từ chối đơn làm lại ở v2 theo Odoo.
