@@ -1,6 +1,6 @@
 # Đối chiếu canvas Đào tạo và Giáo viên: `8a0d` (28/10) với v41 `1793782759-fcd1` (04/11)
 
-Gói mới ở `design/hmt-canvas-fcd1/` (339 khung + `canvas.json` + `ds/`), thay `hmt-canvas-8a0d` (đã xoá). Canvas `6f57` (Bán hàng, Thu chi) giữ nguyên. **Chưa viết mã; bảng này chờ anh Trường duyệt.** Số liệu: 8a0d có 243 file, v41 có 347 file; thêm 128, bỏ 24, đổi 104 (so nội dung file).
+Gói mới ở `design/hmt-canvas-fcd1/` (339 khung + `canvas.json` + `ds/`), thay `hmt-canvas-8a0d` (đã xoá). Canvas `6f57` (Bán hàng, Thu chi) giữ nguyên. **Anh Trường đã duyệt bảng này với các trả lời ở mục 4 (04/11, Đ292).** Chưa viết mã. Số liệu: 8a0d có 243 file, v41 có 347 file; thêm 128, bỏ 24, đổi 104 (so nội dung file).
 
 Quy ước: khung nháp GV07b, GV08b (23 khung của 8a0d) không còn trong gói. Nhóm GV07X nằm cuối canvas, từ y ≈ 101.614.
 
@@ -43,16 +43,18 @@ Quy ước: khung nháp GV07b, GV08b (23 khung của 8a0d) không còn trong gó
 | Main (mục lục) | 1 | Cập nhật GV-16 12 khung, KG 10 khung (thêm K15), hàng GV07X |
 | Man_GV02, 04, 05, 06, 08, 09, 12 | 7 | Nhãn mô tả theo các thay đổi trên |
 
-## 4. Chỗ vênh với luật hiện hành (cần anh quyết trước khi viết hàm)
-1. **BTVN không còn bắt buộc (GV-06).** Luật hiện hành (R-GIO-06, QĐ-Đ22, QĐ-Đ23): bước nội dung buổi chỉ Xong khi có BTVN giao mới hoặc tích "buổi này không giao". Canvas mới: để trống vẫn lưu, không chặn hoàn thành bước 2. Theo canvas thì nên bỏ điều kiện BTVN khỏi bước 2 và bỏ ô tích. Anh xác nhận?
-2. **Bước chấm BTVN buổi trước (GV-08)** vẫn còn khung "buổi trước không giao BTVN thì bỏ qua". Nếu BTVN để trống thì coi là không giao. Đúng không?
-3. **GV-05 đổi Có mặt thành Vắng:** canvas không còn hộp xác nhận "Điểm đã nhập của em này sẽ không được tính". Có bỏ hộp xác nhận không, hay chỉ chưa vẽ?
-4. **GV-02:** buổi quá hạn không còn hiện ở Hôm nay, chỉ ở GV-12 (Cần làm, quá hạn). Đúng ý?
-5. **Lời nhắn phụ huynh thay bằng "Nhận xét chung" và "Định hướng cải thiện" (không bắt buộc)** trong form nhận xét, và mẫu câu lời nhắn chỉ có khi xuất (GV07X). Có lưu "lời nhắn đã chọn" vào DB không, hay chỉ nằm trong file xuất?
-6. **Dấu "Đã xuất"** (chỉ để nhìn, không ràng buộc): lưu cờ theo (buổi, học sinh) trong DB, hay chỉ nhớ trong phiên trình duyệt? Đề xuất: lưu cờ nhỏ trong DB để các máy khác cũng thấy.
-7. **Mẫu câu và ngưỡng mức gợi ý** (4 mức × 3 câu × 2 loại buổi; ngưỡng 4,5 / 3,5 / 2,5 và 90% / 75% / 50%): theo CLAUDE.md không viết cứng danh sách và số nghiệp vụ trong mã. Đề xuất: ngưỡng là tham số Cài đặt; bộ 24 câu là danh mục (Admin sửa được) nạp sẵn bằng migration. Anh đồng ý?
-8. **GV-14 ticket giáo viên:** trường "Tính chất" chỉ đọc lấy từ đâu (theo nhóm ticket)? Danh mục nhóm là minh hoạ, nên em chỉ dựng khung và chờ danh mục thật.
-9. **Aftersale CSN (77 khung):** em chưa dùng làm luật. Phần DB (A1) làm theo `v2-aftersale.md` sau khi anh duyệt danh mục ticket giáo viên và thứ tự ưu tiên (đã hẹn).
+## 4. Chỗ vênh với luật hiện hành: anh Trường đã trả lời 04/11 (Đ292)
+| # | Câu hỏi | Anh chốt | Vào luật |
+|---|---|---|---|
+| 1 | BTVN không còn bắt buộc ở GV-06 | Theo canvas: BTVN để trống = không giao. Bỏ điều kiện R-GIO-06, QĐ-Đ22, QĐ-Đ23 (phần BTVN) | R-V2-35 |
+| 2 | Chấm BTVN buổi trước (GV-08) | Buổi trước không có BTVN thì tự bỏ qua (hệ quả của câu 1) | R-V2-35 |
+| 3 | GV-05 đổi Có mặt thành Vắng | **Giữ hộp xác nhận** theo luật hiện hành; canvas chỉ chưa vẽ | R-V2-36 |
+| 4 | GV-02 buổi quá hạn | Theo canvas: Hôm nay chỉ buổi trong ngày; quá hạn ở GV-12. Menu "Cần làm" thêm số đếm công việc nhỏ (canvas hiện chưa có số đếm ở menu, GV01 chỉ có chữ "Cần làm") | R-V2-37 |
+| 5 | Lời nhắn phụ huynh trong form nhận xét | Theo canvas: "Nhận xét chung", "Định hướng cải thiện"; mẫu câu chỉ có khi xuất | R-V2-39, 40 |
+| 6 | Dấu "Đã xuất" | Lưu cờ trong DB, một cờ mỗi em mỗi buổi, không lịch sử | R-V2-38 |
+| 7 | Ngưỡng mức gợi ý và 24 mẫu câu | Ngưỡng là tham số Cài đặt; 24 câu là danh mục nạp sẵn, Admin sửa được; so sánh trên điểm chưa làm tròn | R-V2-39 |
+| 8 | GV-14 trường "Tính chất" chỉ đọc | Chờ danh mục ticket giáo viên thật | (A1) |
+| 9 | Aftersale CSN | Chưa là luật; chờ anh chốt danh mục ticket giáo viên và thứ tự ưu tiên | (A1) |
 
 ## 5. Việc kế tiếp (sau khi anh duyệt bảng này)
-D1/D2 (DB): loại buổi và Kiểm tra, 9 tiêu chí, bảng điểm kiểm tra (3 nhóm điểm), tiêu chí theo buổi, tham số ngưỡng mức gợi ý và danh mục mẫu câu, cờ "Đã xuất". Giao diện cổng giáo viên dựng theo khuôn KG của `design/hmt-canvas-fcd1/`. Mốc ~17/11 (sau Bán hàng, Thu chi ~12/11).
+D1/D2 (DB): loại buổi và Kiểm tra, 9 tiêu chí, bảng điểm kiểm tra (3 nhóm điểm), tiêu chí theo buổi, tham số ngưỡng mức gợi ý và danh mục mẫu câu, cờ "Đã xuất". Giao diện cổng giáo viên dựng theo khuôn KG của `design/hmt-canvas-fcd1/`. Mốc ~17/11 (sau Bán hàng, Thu chi ~12/11). **Chưa viết mã Đào tạo; Bán hàng làm trước Đào tạo** (anh 04/11).
