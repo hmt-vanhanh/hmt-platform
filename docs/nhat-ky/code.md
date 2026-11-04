@@ -39,3 +39,8 @@
 - Migration 066: L4E đến L4H, L7M đến L7S (thêm), danh mục 33 thành BQ1 đến BQ5 (bốn mã cũ Ngừng). Bài kiểm 058; sửa bài 006, 011, 012, 013, 020, 022 theo mã BQ.
 - Đã đối chiếu Config mới với DB: lệch L5B (tên), L5P, L5Q, L6A đến L6G. Chưa đổi, báo anh Trường.
 - Bài e2e đăng nhập chập chờn ghi vào TIEN-DO "Việc để sau" (xử lý sau 10/11).
+
+## 04/11/2026: T4a nạp Phụ huynh và Học sinh
+- Migration 068: `app.import_records` (xem trước/nạp, chỉ Admin), `import_one_parent`, `import_one_student`, `app.import_log`, tham số `import_max_rows`. Bài kiểm 059. Tài liệu `docs/nghiep-vu/nap-du-lieu.md`.
+- Kết quả và nhật ký nạp chỉ có số dòng và chữ cái đầu của tên, không có họ tên, SĐT, mã cũ (có bài kiểm).
+- Việc đã kiểm SQL xoá cơ hội giả của #157 trên DB local có dữ liệu giả (đơn, báo giá, phiếu kiểm tra, lịch hẹn); lead về C4C.
