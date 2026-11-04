@@ -110,8 +110,8 @@ select is((select count(*)::int from app.parent where legacy_ref in ('PH-CU-20',
 select is((select count(*)::int from app.parent where merged_into_id is not null and legacy_ref like 'PH-CU-%'), 0, 'Không có hồ sơ nào bị gộp');
 
 -- ================= Học sinh =================
-create temp table res4 (r jsonb);
-insert into res4 select pg_temp.imp('HOC_SINH', '[
+create temp table hs_rows (rows jsonb);
+insert into hs_rows values ('[
  {"row":2,"ma_cu":"M-HS-1","ho_ten":"Đoàn Bảo An","ngay_sinh":"2016-05-10","gioi_tinh":"Nam","sdt_ph":"0911111101","truong":"Trường Mẫu 1","loai_truong":"Công lập","khoi":"4","ghi_chu":"Mục tiêu mẫu","co_so":"CS5"},
  {"row":3,"ma_cu":"M-HS-2","ho_ten":"Đoàn Bảo Châu","ngay_sinh":"2012-02-02","gioi_tinh":"Nữ","sdt_ph":"0911111102","khoi":"8","co_so":"CS5"},
  {"row":4,"ma_cu":"M-HS-3","ho_ten":"Em Không Phụ Huynh","ngay_sinh":"2014-01-01","sdt_ph":"0988877766","khoi":"6","co_so":"CS5"},
@@ -125,7 +125,9 @@ insert into res4 select pg_temp.imp('HOC_SINH', '[
  {"row":12,"ma_cu":"M-HS-11","ho_ten":"Em Giới Tính Lạ","ngay_sinh":"2014-01-01","gioi_tinh":"Khác","sdt_ph":"0911111101","khoi":"5","co_so":"CS5"},
  {"row":13,"ma_cu":"M-HS-12","ho_ten":"Em Cơ Sở Lạ","ngay_sinh":"2014-01-01","sdt_ph":"0911111101","khoi":"5","co_so":"CS7"},
  {"row":14,"ma_cu":"M-HS-13","ho_ten":"Em Thiếu SĐT Phụ Huynh","ngay_sinh":"2014-01-01","khoi":"5","co_so":"CS5"},
- {"row":15,"ma_cu":"M-HS-14","ho_ten":"Em Khối Mười Hai","ngay_sinh":"2008-03-03","sdt_ph":"0911111103","khoi":"12","co_so":"CS5"}]', true, 'hs-cs5-mau.xlsx');
+ {"row":15,"ma_cu":"M-HS-14","ho_ten":"Em Khối Mười Hai","ngay_sinh":"2008-03-03","sdt_ph":"0911111103","khoi":"12","co_so":"CS5"}]');
+create temp table res4 (r jsonb);
+insert into res4 select pg_temp.imp('HOC_SINH', rows, true, 'hs-cs5-mau.xlsx') from hs_rows;
 select is((select array[r ->> 'imported', r ->> 'duplicates', r ->> 'errors'] from res4), array['3', '0', '11'], 'Nạp học sinh: 3 hợp lệ, 11 lỗi');
 select is((select array[pg_temp.st(r, 2), pg_temp.st(r, 3), pg_temp.st(r, 4), pg_temp.st(r, 5), pg_temp.st(r, 6), pg_temp.st(r, 7),
                         pg_temp.st(r, 8), pg_temp.st(r, 9), pg_temp.st(r, 10), pg_temp.st(r, 11), pg_temp.st(r, 12), pg_temp.st(r, 13),
@@ -144,6 +146,16 @@ select is((select count(*)::int from app.parent where phone = '0988877766'), 0, 
 select is(pg_temp.hs((select r from res4), 5, 'message'), 'Khối cần là số từ 1 đến 12.', 'Khối 0 bị chặn');
 select is(pg_temp.hs((select r from res4), 6, 'message'), 'Khối cần là số từ 1 đến 12.', 'Khối 13 bị chặn');
 
+-- Nạp lại ĐÚNG cùng file học sinh: 3 dòng đã nạp thành TRUNG (bỏ qua), 11 dòng lỗi vẫn lỗi, không ghi đè, không tạo trùng.
+update app.student set school = 'Trường đã sửa tay lần một' where legacy_ref = 'M-HS-1';
+create temp table res4b (r jsonb);
+insert into res4b select pg_temp.imp('HOC_SINH', rows, true) from hs_rows;
+select is((select array[r ->> 'imported', r ->> 'duplicates', r ->> 'errors'] from res4b), array['0', '3', '11'],
+          'Nạp lại cùng file học sinh: 0 nạp, 3 bỏ qua (TRUNG), 11 lỗi như cũ');
+select is((select array[pg_temp.st(r, 2), pg_temp.st(r, 3), pg_temp.st(r, 15)] from res4b), array['TRUNG', 'TRUNG', 'TRUNG'], 'Ba học sinh đã nạp thành TRUNG khi nạp lại');
+select is((select count(*)::int from app.student where legacy_ref like 'M-HS-%'), 3, 'Nạp lại cùng file không tạo học sinh trùng');
+select is((select school from app.student where legacy_ref = 'M-HS-1'), 'Trường đã sửa tay lần một', 'Nạp lại cùng file không ghi đè học sinh có sẵn');
+
 -- Nạp lại: trùng mã cũ thì bỏ qua, không ghi đè; cùng phụ huynh + tên + năm sinh với mã cũ khác cũng TRUNG.
 update app.student set school = 'Trường đã sửa tay' where legacy_ref = 'M-HS-1';
 create temp table res5 (r jsonb);
@@ -159,7 +171,7 @@ select is((select count(*)::int from app.student where legacy_ref in ('M-HS-99')
 -- ================= Quyền riêng tư: kết quả, thông báo lỗi và nhật ký nạp không chứa họ tên, SĐT, mã cũ =================
 select is((select count(*)::int from (
              select r::text t from res1 union all select r::text from res2 union all select r::text from res3
-             union all select r::text from res4 union all select r::text from res5) x
+             union all select r::text from res4 union all select r::text from res4b union all select r::text from res5) x
            where t ~ '(Khúc|Lương|Mạc|Ninh|Ông|Phan|Quách|Đoàn|Zeta|Em |0911|0988|\+84|PH-CU|M-HS|Trường Mẫu|Số 9 phố)'), 0,
           'Kết quả nạp không chứa họ tên, SĐT, mã cũ, trường, địa chỉ');
 select is((select count(*)::int from app.import_log l where l::text ~ '(Khúc|Đoàn|0911|PH-CU|M-HS)'), 0, 'Nhật ký nạp không chứa họ tên, SĐT, mã cũ');
