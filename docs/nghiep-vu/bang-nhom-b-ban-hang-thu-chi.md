@@ -3,25 +3,56 @@
 Gửi anh duyệt trước khi làm migration (05/11/2026). Nguồn: `design/hmt-canvas-9933`, `design/hmt-canvas-8262/GHI_CHU_CHO_CODE.md`, `docs/nghiep-vu/doi-chieu-canvas-ban-hang-v146.md`. Quy tắc: canvas vênh luật thì **làm theo luật**; quy tắc voucher và ưu đãi linh hoạt chưa vào luật nên chỗ khác luật em hỏi anh qua Chat (cuối tài liệu).
 Giờ = thang ước lượng em dùng từ đầu (đã gồm pgTAP, Playwright, tài liệu). Cột "(e)" đã gồm giờ làm bản in hoặc màn nếu có.
 
-## Tóm tắt
+## Thứ tự anh chốt (05/11) và tách mốc
 
-| # | Việc | Cần migration | Giờ | Làm trước 12/11? | Nếu hoãn thì nhân viên CS5 không làm được gì |
+1. **Phiếu thu B2 tối thiểu (mục 7): xong trước 12/11**, vì CS5 thu học phí bằng hệ thống đúng 12/11. Là đường găng.
+2. Sau B2: mục 1 (vượt trần chỉ cảnh báo), 3 (chip), 2 (BH03_in), 4 (ưu đãi linh hoạt), nhóm A, rồi mục 6 tối thiểu (nạp Số dư dạng sổ chỉ đọc).
+3. **Sau 12/11, trước 28/11:** Thu nợ đầu kỳ (mục 8) và "Dùng số dư".
+4. **Voucher (mục 5): hoãn sau 12/11**, làm khi anh chốt xong 4 câu hỏi.
+5. **Ưu đãi linh hoạt: hạn mức mặc định 5%, sửa được trong Cài đặt (tham số `flexible_discount_max_percent`), có ghi nhật ký người nhập.**
+
+Lưu ý thứ tự trong tuần: T4c (nạp Cơ hội, cần cho mốc nạp 10/11) làm trước B2.
+
+| # | Việc | Cần migration | Giờ | Mốc | Nếu hoãn thì nhân viên CS5 không làm được gì |
 |---|---|---|---|---|---|
-| 1 | Vượt trần chỉ cảnh báo | Có (nhỏ) | 3 đến 5 | **Có** | Vẫn lên đơn, duyệt được; quản lý phải tích ô "đồng ý vượt trần" khi duyệt (luật cũ), chỉ gây thêm một thao tác |
-| 2 | Bản in báo giá BH03_in | Không | 4 đến 6 | **Có** | Vẫn in được bản hiện tại; cột chiết khấu in tên chính sách, chưa theo mẫu mới, nên khách thấy bản in chưa đúng mẫu chốt |
-| 3 | Chiết khấu chip (chọn nhiều, "+ Thêm", ✕, Tổng %) | Không (DB đã có cộng dồn) | 6 đến 8 | **Có** | Vẫn chọn được chính sách chiết khấu bằng hộp có sẵn, chưa theo kiểu chip mới; không mất chức năng |
-| 4 | Ưu đãi linh hoạt (nhập % tay) | Có | 8 đến 10 | Có, nếu anh chốt hạn mức | **Không giảm giá ngoài các chính sách có sẵn được**: nhân viên không có cách giảm theo thương lượng với khách |
-| 5 | Voucher | Có (lớn) | 16 đến 22 | **Không** | Không bán được đơn có voucher: khách mang voucher thì phải tính ngoài hệ thống hoặc tặng chiết khấu bằng chính sách khác |
-| 6 | Nạp Số dư (09_SODU) | Có | 8 đến 10 | Phần tối thiểu (xem dưới) | Số dư cũ của phụ huynh (tiền thừa đã đóng) không có trong hệ thống; không dùng cho đơn mới; phải ghi tay ngoài hệ thống |
-| 7 | Phiếu thu B2 (nền tảng: bảng, hàm, TC-01 đến TC-05, TC-07) | Có (lớn) | 50 đến 65 | **Không** | **Không thu tiền học phí bằng hệ thống**: đơn đã duyệt không có phiếu thu, không ghi nhận tiền vào, không tính được giờ học theo tiền đã thu (R-TIEN-21), chưa tạo ghi danh khi đủ cọc (R-TIEN-20) |
-| 8 | Thu nợ đầu kỳ (4 khung `TC02_no_dau_ky_*`) | Có | 10 đến 14 (sau mục 7) | **Không** | Không thu nợ cũ của phụ huynh qua hệ thống; kế toán đối soát nợ cũ bằng Excel |
+| 7a | **Phiếu thu B2 tối thiểu** (mục 7) | Có (lớn) | 47 đến 60 | **trước 12/11** | **Không thu tiền học phí bằng hệ thống** |
+| 1 | Vượt trần chỉ cảnh báo | Có (nhỏ) | 3 đến 5 | trước 12/11 | Vẫn lên đơn, duyệt được; quản lý phải tích ô "đồng ý vượt trần" (luật cũ) |
+| 3 | Chiết khấu chip | Không | 6 đến 8 | trước 12/11 | Vẫn chọn chính sách bằng hộp có sẵn, chưa theo kiểu chip mới |
+| 2 | Bản in BH03_in (kèm che SĐT chỉ ở bản in) | Không | 4,5 đến 6,5 | trước 12/11 | Vẫn in bản hiện tại, chưa đúng mẫu chốt |
+| 4 | Ưu đãi linh hoạt (mặc định 5%) | Có | 8 đến 10 | trước 12/11 | Không giảm giá theo thương lượng ngoài các chính sách có sẵn |
+| A | Nhóm A (bỏ hai ô thanh toán khỏi Đơn hàng, 24 khung) | Không | 3 đến 4 | trước 12/11 | Đơn hàng còn hai ô thừa (Hình thức thanh toán, Cơ sở thu tiền) chồng với phiếu thu |
+| 6a | Nạp Số dư, sổ chỉ đọc (mục 6 tối thiểu) | Có | 8 đến 10 | trước 12/11 | Số dư cũ của phụ huynh không có trong hệ thống, phải ghi tay |
+| 8 | Thu nợ đầu kỳ và "Dùng số dư" | Có | 10 đến 14 | sau 12/11, trước 28/11 | Không thu nợ cũ qua hệ thống; kế toán đối soát nợ cũ bằng Excel |
+| 5 | Voucher | Có (lớn) | 16 đến 22 | sau 12/11, khi anh chốt 4 câu hỏi | Không bán được đơn có voucher; tính ngoài hệ thống hoặc dùng chính sách khác |
 
-Tổng: 105 đến 140 giờ; trong đó phần làm trước 12/11 (mục 1 đến 4 và phần tối thiểu của mục 6): khoảng 28 đến 40 giờ.
+Tổng trước 12/11 (B2, 1, 3, 2, 4, A, 6a): khoảng 80 đến 103 giờ-ước. Công suất đã đo: khoảng 30 giờ-ước mỗi ngày làm việc liên tục (05/11 xong khoảng 30 giờ-ước trong 9 giờ thật), nên trước 12/11 làm được khoảng 150 giờ-ước kể cả T4c, nạp 10/11 và chờ CI: **kịp**, nhưng B2 là việc nhiều rủi ro nhất (nhiều luật, nhiều màn).
 
-## Đề xuất tách mốc
-- **12/11:** mục 1, 2, 3, và mục 4 nếu anh chốt hạn mức; nhóm A (bỏ hai ô thanh toán khỏi Đơn hàng); nạp Số dư và công nợ đầu kỳ ở dạng **sổ chỉ đọc** (mục 6 tối thiểu: bảng sổ số dư, nạp, xem theo phụ huynh; chưa có "Dùng số dư").
-- **Sau 12/11, trước 28/11:** phiếu thu B2 (mục 7), Thu nợ đầu kỳ (mục 8), "Dùng số dư", voucher (mục 5) khi quy tắc đã chốt.
-- **Lý do:** hiện DB **chưa có bảng phiếu thu, khoản tiền vào, sổ số dư**. Thu nợ đầu kỳ và nạp Số dư đều dựa vào nền phiếu thu (B2) nên không kéo trước 12/11 được cả hai. CS5 vận hành thu tiền bằng cách cũ (ngoài hệ thống) đến khi B2 xong.
+## Giờ-ước dự kiến từng ngày (06/11 đến 12/11)
+
+| Ngày | Việc | Giờ-ước |
+|---|---|---|
+| 05/11 (tối) | Nút Đặt lại mật khẩu (xong, chờ CI), bắt đầu T4c | 3 |
+| 06/11 | T4c nạp Cơ hội (8); B2 thiết kế bảng, mã phiếu, ghi luật Đ258 và công nợ đầu kỳ vào `docs/spec` (6) | 14 |
+| 07/11 | B2 DB: migration phiếu thu, khoản tiền vào, hàm tạo, gửi, duyệt, huỷ, chia tiền về dòng, pgTAP | 18 |
+| 08/11 | B2 giao diện: TC-03 tạo từ đơn, TC-02 bản ghi, TC-01 danh sách | 18 |
+| 09/11 | B2 giao diện: TC-04 hàng chờ kế toán, TC-05 duyệt, từ chối, TC-06 huỷ, TC-07 in biên nhận; bộ chuyển xlsx sang CSV | 18 |
+| 10/11 | Nạp thật (theo dõi, sửa lỗi); sửa B2 theo kiểm thử e2e; mục 1 vượt trần | 12 |
+| 11/11 | Mục 3 chip (7), mục 2 BH03_in (5), mục 4 ưu đãi linh hoạt (9) | 21 |
+| 12/11 | Nhóm A (4), nạp Số dư sổ chỉ đọc (9), dự phòng sửa lỗi (8) | 21 |
+
+Câu hỏi nghiệp vụ Đào tạo, Cổng giáo viên, Aftersale gửi anh qua Chat (không chặn B2); bảng này không tính giờ viết câu hỏi (khoảng 2 giờ, làm lúc chờ CI).
+
+## B2 tối thiểu gồm gì, để sau 12/11 là gì
+
+**Làm trước 12/11 (tối thiểu để CS5 thu học phí):**
+- DB: bảng phiếu thu (Nháp, Đã gửi, Chờ kế toán, Đã duyệt; Huỷ) và khoản tiền vào (`KTV`); mã nghiệp vụ theo chuẩn mã; hàm tạo từ đơn (R-TIEN-02), gửi, kế toán duyệt hoặc từ chối, huỷ phiếu chưa duyệt; **hai bước duyệt** (R-V2-14: người lập gửi, quản lý trực tiếp hoặc Trưởng cơ sở duyệt, rồi kế toán duyệt); chia tiền về các dòng của đơn theo tỉ lệ thành tiền (R-TIEN-22) và "cấn vào dòng" (R-TIEN-23); số tiền đã thu và còn lại của đơn; các trường theo Đ258 (hình thức thanh toán từ danh mục, **Cơ sở thu tiền** mặc định cơ sở người lập, nhắc nhẹ khi khác cơ sở đơn, **Người nhận tiền**); quyền theo ma trận; nhật ký thao tác; RLS và chỉ mục; pgTAP cho từng luật.
+- Giao diện: TC-03 tạo phiếu thu từ đơn (hộp), TC-02 bản ghi phiếu thu, TC-01 danh sách phiếu thu, TC-04 hàng chờ kế toán, TC-05 duyệt hoặc từ chối, TC-06 huỷ, TC-07 bản in biên nhận A5. Hiển thị đã thu, còn lại trên bản ghi đơn hàng BH-05.
+- Làm theo luật khi canvas vênh: ô "Mã giao dịch" không bắt buộc với tiền mặt; danh sách hình thức đọc từ danh mục, không gõ sẵn.
+
+**Để sau 12/11 (không chặn thu tiền):**
+- Cấp giờ học theo tiền đã thu (R-TIEN-21, 24) và **tạo ghi danh khi đủ cọc** (R-TIEN-20): cần bảng lớp, ghi danh của Đào tạo (chưa có). Trước đó nhân viên ghi danh bằng tay sau khi phiếu thu duyệt; hệ thống chỉ ghi tiền.
+- Sổ thu tiền TC-08, đảo khoản TC-09 (R-TIEN-26), công nợ TC-13, đối soát TC-15, phiếu chi và hoàn tiền TC-10 đến TC-12, số dư TC-14, "Dùng số dư", Thu nợ đầu kỳ.
+- Cảnh báo "đã qua N buổi" khi duyệt sau ngày vào lớp (R-TIEN-27): cần buổi học.
 
 ## 1. Vượt trần chỉ cảnh báo
 - **(a) Hiện tại:** luật R-V2-11 (04/11, chốt, hoãn): trần 20% chỉ cảnh báo ở mọi bước. DB: `app.price_line` đã tính `over_cap` (không chặn lưu) nhưng đặt `needs_acknowledgement = true` khi vượt trần; `app.order_approve_core` (migration 063) **chặn duyệt nếu chưa tích đồng ý** (`p_acknowledged`); `submit_order` có `p_acknowledged` cho đường tự duyệt. Giao diện: ô tích "Đồng ý chiết khấu vượt trần" ở BH-07 duyệt, nhãn "Vượt trần 20%, cần duyệt" ở BH-02, chữ "Chiết khấu cộng dồn không quá 20%" ở BH-05, BH-08, BH-09, TC-03.
@@ -53,9 +84,9 @@ Tổng: 105 đến 140 giờ; trong đó phần làm trước 12/11 (mục 1 đ�
 - **(c) Khác ở đâu:** là chính sách đặc biệt với % do người nhập; cần hạn mức tối đa (chưa có).
 - **(d) Migration:** có: một chính sách hệ thống kiểu PERCENT với mức tối đa đọc từ tham số Cài đặt `flexible_discount_max_percent`; cho `price_apply_discounts` nhận % nhập tay trong giới hạn.
 - **(e) Giờ:** 8 đến 10.
-- **Câu hỏi:** hạn mức mặc định là bao nhiêu (đề xuất 5%, anh chỉnh sau)? Có ghi nhật ký người nhập không (đề xuất có, ghi chung nhật ký đơn)?
+- **Anh đã chốt (05/11):** hạn mức mặc định **5%**, sửa được trong Cài đặt (`flexible_discount_max_percent`); **có ghi nhật ký người nhập** (ai nhập bao nhiêu phần trăm, trên dòng nào, ghi chung nhật ký đơn).
 
-## 5. Voucher
+## 5. Voucher (hoãn sau 12/11, chờ anh chốt 4 câu hỏi)
 - **(a) Hiện tại:** không có. Đơn có các loại dòng: học, quà tặng. Tiền của đơn nhiều dòng chia về các dòng theo tỉ lệ thành tiền (R-TIEN-22); hoàn tiền theo dòng học (R-TIEN-28, 31).
 - **(b) Canvas và anh chốt (chưa vào luật):** voucher là **một dòng đơn loại "Voucher"**, gắn một em, số lượng 1, đơn giá và thành tiền **âm**; bên trong **chia về các dòng học của em đó theo tỉ lệ thành tiền** (làm tròn, dòng cuối nhận phần dư), lưu lúc tạo đơn, màn chỉ hiện một dòng; hoàn tiền theo dòng học, **voucher không hoàn**; ghi nhận **giảm trừ doanh thu**; trên hoá đơn là một dòng giảm giá riêng. Tính: % trên giá niêm yết trước, rồi trừ voucher. Đơn chỉ có voucher không lưu được ("Thêm ít nhất một dòng học"); tổng đơn không được âm.
 - **(c) Khác ở đâu:** thêm loại dòng; đổi cách tính tổng (`order_refresh_totals`, `price_line`); thêm bảng chia voucher về dòng; ảnh hưởng hoàn tiền, báo cáo doanh thu.
@@ -79,7 +110,7 @@ Tổng: 105 đến 140 giờ; trong đó phần làm trước 12/11 (mục 1 đ�
 - **(b) Canvas:** TC-01 đến TC-05, TC-07, TC02_* (Nháp, Đã gửi, Chờ kế toán, Đã duyệt; Huỷ), TC03 (tạo từ đơn).
 - **(c) Khác ở đâu:** toàn bộ phân hệ mới: bảng, hàm tạo/gửi/duyệt/huỷ, chia tiền về dòng (R-TIEN-21 đến 23), cấp giờ theo tiền đã thu, tạo ghi danh khi đủ cọc, hai bước duyệt.
 - **(d) Migration:** có, nhiều (4 đến 6 migration).
-- **(e) Giờ:** 50 đến 65 (DB 25 đến 35, giao diện 25 đến 30).
+- **(e) Giờ:** phần tối thiểu trước 12/11: 47 đến 60 (DB 25 đến 32, giao diện 22 đến 28); phần còn lại sau 12/11 ước thêm 20 đến 30.
 - Ghi luật Đ258 và công nợ đầu kỳ vào `docs/spec/04` cùng PR này (đã chốt, chưa ghi).
 
 ## 8. Thu nợ đầu kỳ
@@ -89,7 +120,6 @@ Tổng: 105 đến 140 giờ; trong đó phần làm trước 12/11 (mục 1 đ�
 - **(d) Migration:** có.
 - **(e) Giờ:** 10 đến 14, **sau** mục 7 và mục 6.
 
-## Câu hỏi cần anh trả lời để làm
-1. Hạn mức ưu đãi linh hoạt mặc định (đề xuất 5%).
-2. Bốn câu về voucher ở mục 5 (hoặc hoãn voucher sau 28/11).
-3. Anh đồng ý tách mốc như trên (12/11 gồm 1 đến 4 và sổ số dư chỉ đọc; phiếu thu B2 và Thu nợ đầu kỳ sau 12/11)? Nếu CS5 cần thu tiền bằng hệ thống đúng 12/11 thì phải bỏ mục 4 đến 5 để dồn người cho mục 7, và vẫn chỉ xong phần tối thiểu (tạo, duyệt, in phiếu thu), chưa có Thu nợ đầu kỳ.
+## Câu hỏi còn lại cần anh trả lời
+1. Bốn câu về voucher ở mục 5 (khi anh sẵn sàng; voucher đã hoãn sau 12/11).
+2. Phiếu thu B2: người lập phiếu thu là ai (đề xuất: nhân viên Sale hoặc CSKH đã lập đơn) và bước quản lý duyệt phiếu thu theo quản lý trực tiếp như đơn hàng (R-V2-12)? Em đang theo R-V2-14: người lập gửi, quản lý duyệt, kế toán duyệt, trừ Thu nợ đầu kỳ (không qua quản lý).
