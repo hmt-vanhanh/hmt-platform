@@ -11,6 +11,11 @@ alter table app.opportunity add column legacy_created_at date;
 comment on column app.lead.legacy_created_at is 'Ngày tạo ở hệ thống cũ (chỉ khi nạp dữ liệu cũ). created_at vẫn là lúc ghi vào hệ thống.';
 comment on column app.opportunity.legacy_created_at is 'Ngày tạo ở hệ thống cũ (chỉ khi nạp dữ liệu cũ). created_at vẫn là lúc ghi vào hệ thống.';
 
+-- Dấu "thiếu thông tin em (dữ liệu cũ)" (anh chốt 05/11): cơ hội nạp từ L5 trở lên mà thiếu tên và/hoặc năm sinh em vẫn được nạp, đánh dấu,
+-- phải bổ sung trước khi sang bước tiếp theo hoặc ghi danh. Luật R-CRM-03 giữ nguyên cho cơ hội tạo mới (dấu luôn false ở đó).
+alter table app.opportunity add column student_info_missing boolean not null default false;
+comment on column app.opportunity.student_info_missing is 'true: cơ hội nạp từ dữ liệu cũ, từ L5 trở lên, còn thiếu tên hoặc năm sinh em; phải bổ sung trước khi sang bước tiếp theo hoặc ghi danh. Tự về false khi đủ.';
+
 -- Phụ huynh do nạp Cơ hội tạo (hồ sơ thô: tên, SĐT, cơ sở): đánh dấu để lần nạp Phụ huynh sau NỐI vào đúng hồ sơ này theo số điện thoại
 -- (bổ sung ô trống, mã cũ), không tạo trùng và không ghi đè (làm ở lượt nạp Phụ huynh sau).
 alter table app.parent add column opportunity_import boolean not null default false;
@@ -52,7 +57,7 @@ $$;
 --   của tài khoản: nạp Người dùng trước), nguoi_phu_trach_goc, tinh_trang_cu, giai_doan (L1 đến L8), nhom_con, ghi_chu.
 -- Kết quả: {status: HOP_LE|TRUNG, code (mã cơ hội), initial, message, warnings}; hàng sai thì báo lỗi HMT_* (câu không chứa dữ liệu cá nhân).
 -- Luật R-V2-30: trùng mã cũ thì bỏ qua, không ghi đè. Luật (anh chốt 05/11): SĐT phụ huynh trùng hồ sơ có sẵn thì GẮN vào phụ huynh đó kèm cảnh báo
---   (khác nạp Phụ huynh); chưa có thì tạo mới. L5 trở lên thiếu tên hoặc năm sinh em thì LOI (R-CRM-03, không nới luật).
+--   (khác nạp Phụ huynh); chưa có thì tạo mới. L5 trở lên thiếu tên và/hoặc năm sinh em: vẫn nạp, đánh dấu thiếu thông tin em (ngoại lệ chỉ cho lượt nạp).
 -- ---------------------------------------------------------------------------
 create or replace function app.import_one_opportunity(p_row jsonb)
 returns jsonb
@@ -94,6 +99,8 @@ declare
   v_code text;
   v_note text;
   v_i integer;
+  v_missing boolean;
+  v_attached boolean := false;
 begin
   if jsonb_typeof(p_row) <> 'object' then
     perform app.raise_error('HMT_DONG_SAI', 'Dòng không đúng định dạng.');
@@ -205,9 +212,11 @@ begin
     end if;
   end loop;
   v_year := case when cardinality(v_years) >= 1 and v_years[1] <> '' then v_years[1]::integer end;
-  -- Luật R-CRM-03 (không nới cho lượt nạp, anh chốt 05/11): từ L5 trở lên bắt buộc có tên và năm sinh em đầu.
-  if v_stage_order >= v_l5_order and (cardinality(v_names) = 0 or v_year is null) then
-    perform app.raise_error('HMT_THIEU_HOC_SINH', 'Từ giai đoạn L5 trở lên cần tên và năm sinh em (cột danh_sach_em và nam_sinh).');
+  -- Luật R-CRM-03 có NGOẠI LỆ CHỈ CHO LƯỢT NẠP (anh chốt 05/11): từ L5 trở lên thiếu tên và/hoặc năm sinh em vẫn nạp, đánh dấu
+  -- student_info_missing + cảnh báo; năm sinh KHÔNG suy từ khối. Phải bổ sung trước khi sang bước tiếp theo hoặc ghi danh.
+  v_missing := v_stage_order >= v_l5_order and (cardinality(v_names) = 0 or v_year is null);
+  if v_missing then
+    v_warnings := v_warnings || to_jsonb('Thiếu thông tin em (dữ liệu cũ), cần bổ sung tên và năm sinh em trước bước tiếp theo.'::text);
   end if;
   v_school := app.import_text(p_row ->> 'truong');
   -- Cơ hội L7, L8 chưa có phiếu kiểm tra: lý do bỏ qua test là "Nạp dữ liệu cũ".
@@ -219,6 +228,7 @@ begin
    where p.phone in (v_phone, coalesce(v_phone_2, v_phone)) or p.phone_2 in (v_phone, coalesce(v_phone_2, v_phone))
    order by (p.record_status = 'DANG_DUNG') desc, p.created_at, p.id limit 1;
   if v_parent_id is not null then
+    v_attached := true;
     v_warnings := v_warnings || to_jsonb('Gắn vào phụ huynh có sẵn (mã ' || v_parent_code || ').');
   else
     v_parent_code := app.issue_person_code('PH');
@@ -236,11 +246,11 @@ begin
 
   v_code := app.issue_crm_code('CO');
   -- Tạo ở L1 rồi nâng thẳng lên giai đoạn trong file SAU khi có danh sách em: trigger R-CRM-03 (từ L5 cần em có tên, năm sinh) kiểm danh sách em
-  -- nên cơ hội L5 trở lên không tạo được khi em chưa có. Nâng một lần (L1 đến giai đoạn bất kỳ là đi tới, không vi phạm R-CRM-02).
+  -- (cơ hội có dấu thiếu thông tin em được miễn). Nâng một lần (L1 đến giai đoạn bất kỳ là đi tới, không vi phạm R-CRM-02).
   insert into app.opportunity (code, lead_id, parent_id, branch_id, owner_id, need,
-                               source_type_code, source_code, channel_code, legacy_ref, legacy_created_at)
+                               source_type_code, source_code, channel_code, legacy_ref, legacy_created_at, student_info_missing)
   values (v_code, v_lead_id, v_parent_id, v_branch, v_owner, app.import_text(p_row ->> 'nhu_cau'),
-          v_type_code, v_source_code, v_channel_code, v_legacy, v_created)
+          v_type_code, v_source_code, v_channel_code, v_legacy, v_created, v_missing)
   returning id into v_opp_id;
 
   -- Danh sách em (vị trí 1 đến 5) của lead gốc và của cơ hội: hồ sơ học sinh chưa có, em chỉ là chữ (nối hồ sơ học sinh ở lượt nạp Học sinh sau).
@@ -268,7 +278,8 @@ begin
     insert into app.note (entity_type, entity_id, body) values ('OPPORTUNITY', v_opp_id, v_note);
   end if;
 
-  return jsonb_build_object('status', 'HOP_LE', 'code', v_code, 'initial', v_initial, 'message', null, 'warnings', v_warnings);
+  return jsonb_build_object('status', 'HOP_LE', 'code', v_code, 'initial', v_initial, 'message', null, 'warnings', v_warnings,
+                            'stage', v_stage, 'student_missing', v_missing, 'attached_parent', v_attached);
 end;
 $$;
 
@@ -299,6 +310,9 @@ declare
   v_state text;
   v_detail text;
   v_final jsonb;
+  v_by_stage jsonb := '{}'::jsonb;
+  v_miss integer := 0;
+  v_att integer := 0;
 begin
   -- Luật: chỉ Admin (đã xác thực hai bước) dùng màn Nhập.
   if not app.has_permission('ADMIN', 'TAO') then
@@ -330,6 +344,12 @@ begin
           v_dup := v_dup + 1;
         else
           v_ok := v_ok + 1;
+          -- Báo cáo nạp Cơ hội (chỉ số lượng): theo giai đoạn, số dòng thiếu thông tin em, số dòng gắn vào phụ huynh có sẵn.
+          if p_kind = 'CO_HOI' then
+            v_by_stage := jsonb_set(v_by_stage, array[v_one ->> 'stage'], to_jsonb(coalesce((v_by_stage ->> (v_one ->> 'stage'))::integer, 0) + 1));
+            v_miss := v_miss + case when (v_one ->> 'student_missing')::boolean then 1 else 0 end;
+            v_att := v_att + case when (v_one ->> 'attached_parent')::boolean then 1 else 0 end;
+          end if;
         end if;
         v_result := v_result || jsonb_build_object('row', v_rown, 'label', format('Dòng %s (%s.)', v_rown, coalesce(v_initial, '?')),
                                                    'initial', v_initial, 'status', v_one ->> 'status', 'code', v_one ->> 'code',
@@ -346,7 +366,9 @@ begin
       end;
     end loop;
     v_final := jsonb_build_object('mode', case when p_commit then 'NHAP' else 'XEM_TRUOC' end, 'kind', p_kind, 'total', v_total,
-                                  'imported', v_ok, 'duplicates', v_dup, 'errors', v_err, 'rows', v_result);
+                                  'imported', v_ok, 'duplicates', v_dup, 'errors', v_err, 'rows', v_result)
+                  || case when p_kind = 'CO_HOI' then jsonb_build_object('summary', jsonb_build_object(
+                       'by_stage', v_by_stage, 'missing_student_info', v_miss, 'attached_parent', v_att)) else '{}'::jsonb end;
     if not p_commit then
       raise exception using errcode = 'HMT01', message = 'Xem trước nạp dữ liệu (hoàn tác)', detail = v_final::text;
     end if;
@@ -364,7 +386,236 @@ begin
 end;
 $$;
 
-revoke execute on function app.import_match_catalog(text, text, uuid), app.import_one_opportunity(jsonb) from public, anon, authenticated;
+-- ---------------------------------------------------------------------------
+-- Trigger cơ hội (R-CRM-03): như bản trước, thêm ngoại lệ chỉ cho cơ hội có dấu thiếu thông tin em (nạp dữ liệu cũ).
+-- Cơ hội tạo mới không bao giờ có dấu này nên luật vẫn nguyên.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION app.tg_opportunity_checks()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SET search_path TO ''
+AS $function$
+declare
+  v_old_order integer;
+  v_new_order integer;
+  v_l5_order integer;
+  v_first app.prospect_student_v;
+begin
+  -- Luật: nguồn thuộc đúng loại nguồn, kênh thuộc đúng nguồn (như lead).
+  if not exists (select from app.catalog_item s join app.catalog_item t on t.id = s.parent_id
+                  where s.catalog_code = 'SOURCE' and s.code = new.source_code
+                    and t.catalog_code = 'SOURCE_TYPE' and t.code = new.source_type_code) then
+    perform app.raise_error('HMT_NGUON_SAI', 'Nguồn không thuộc loại nguồn đã chọn.');
+  end if;
+  if new.channel_code is not null and not exists (
+       select from app.catalog_item c join app.catalog_item s on s.id = c.parent_id
+        where c.catalog_code = 'SOURCE_CHANNEL' and c.code = new.channel_code
+          and s.catalog_code = 'SOURCE' and s.code = new.source_code) then
+    perform app.raise_error('HMT_NGUON_SAI', 'Kênh không thuộc nguồn đã chọn.');
+  end if;
+  -- Luật: nhóm con thuộc đúng giai đoạn.
+  if new.substage_code is not null and not exists (
+       select from app.catalog_item c join app.catalog_item s on s.id = c.parent_id
+        where c.catalog_code = 'OPP_SUBSTAGE' and c.code = new.substage_code
+          and s.catalog_code = 'OPP_STAGE' and s.code = new.stage_code) then
+    perform app.raise_error('HMT_NHOM_CON_SAI', 'Nhóm con không thuộc giai đoạn đã chọn.');
+  end if;
+  -- Luật: dữ liệu nghiệp vụ không ghi cơ sở văn phòng (Hội sở CS3, R-HT-02).
+  if not exists (select from app.branch where id = new.branch_id and not is_office) then
+    perform app.raise_error('HMT_CO_SO_VAN_PHONG', 'Cơ sở văn phòng (Hội sở) không có cơ hội.');
+  end if;
+
+  if not app.is_migration() then
+    -- Luật R-CRM-02: giai đoạn cơ hội chỉ đi tới, không lùi.
+    if TG_OP = 'UPDATE' and new.stage_code is distinct from old.stage_code then
+      select sort_order into v_old_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = old.stage_code;
+      select sort_order into v_new_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = new.stage_code;
+      if v_new_order < v_old_order then
+        perform app.raise_error('HMT_CO_HOI_KHONG_LUI', 'Giai đoạn cơ hội chỉ đi tới, không lùi lại.');
+      end if;
+    end if;
+    -- Luật R-CRM-03: từ L5 trở lên bắt buộc có tên và năm sinh học sinh.
+    select sort_order into v_l5_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = 'L5';
+    select sort_order into v_new_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = new.stage_code;
+    if v_new_order >= v_l5_order then
+      select * into v_first from app.prospect_student_v where opportunity_id = new.id order by position limit 1;
+    end if;
+    if v_new_order >= v_l5_order and not new.student_info_missing and (v_first.full_name is null or v_first.birth_year is null) then
+      perform app.raise_error('HMT_THIEU_HOC_SINH',
+        'Từ giai đoạn L5 trở lên cơ hội bắt buộc có tên và năm sinh của học sinh.');
+    end if;
+  end if;
+  return new;
+end;
+$function$;
+
+-- ---------------------------------------------------------------------------
+-- app.change_opportunity_stage: như bản trước (T3b), thêm luật: cơ hội còn dấu thiếu thông tin em không sang bước tiếp theo được.
+-- ---------------------------------------------------------------------------
+CREATE OR REPLACE FUNCTION app.change_opportunity_stage(p_id uuid, p_stage_code text, p_substage_code text DEFAULT NULL::text, p_skip_reason_code text DEFAULT NULL::text, p_skip_note text DEFAULT NULL::text, p_confirm_l8 boolean DEFAULT false)
+ RETURNS void
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare
+  v_opp app.opportunity;
+  v_old_order integer;
+  v_new_order integer;
+  v_l5_order integer;
+  v_state record;
+  v_missing text[] := array[]::text[];
+  v_first app.prospect_student_v;
+  v_skip_code text;
+  v_skip_note text;
+  v_substage text := p_substage_code;
+begin
+  select * into v_opp from app.opportunity where id = p_id for update;
+  if v_opp.id is null then
+    perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy cơ hội.');
+  end if;
+  perform app.assert_can('OPPORTUNITY', 'SUA', v_opp.branch_id);
+  if v_opp.record_status = 'DA_GOP' then
+    perform app.raise_error('HMT_BAN_GHI_DA_GOP', 'Cơ hội này đã gộp vào bản khác, chỉ xem được.');
+  end if;
+  perform app.assert_catalog_code_active('OPP_STAGE', p_stage_code);
+  if p_substage_code is not null then
+    perform app.assert_catalog_code_active('OPP_SUBSTAGE', p_substage_code);
+  end if;
+
+  -- Luật (anh chốt 05/11): cơ hội nạp từ dữ liệu cũ còn thiếu tên hoặc năm sinh em phải bổ sung trước khi sang bước tiếp theo.
+  if v_opp.student_info_missing then
+    select * into v_first from app.prospect_student_v where opportunity_id = v_opp.id order by position limit 1;
+    if v_first.full_name is null or v_first.birth_year is null then
+      perform app.raise_error('HMT_THIEU_THONG_TIN_EM',
+        'Cơ hội nạp từ dữ liệu cũ còn thiếu tên hoặc năm sinh em. Bổ sung trước khi sang bước tiếp theo.');
+    end if;
+  end if;
+
+  select sort_order into v_old_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = v_opp.stage_code;
+  select sort_order into v_new_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = p_stage_code;
+  select sort_order into v_l5_order from app.catalog_item where catalog_code = 'OPP_STAGE' and code = 'L5';
+
+  -- Luật R-CRM-02: giai đoạn chỉ đi tới.
+  if v_new_order < v_old_order then
+    perform app.raise_error('HMT_CO_HOI_KHONG_LUI', 'Giai đoạn cơ hội chỉ đi tới, không lùi lại.');
+  end if;
+
+  -- ===== Cùng giai đoạn: chỉ đổi nhóm con =====
+  if p_stage_code = v_opp.stage_code then
+    if p_substage_code is null then
+      perform app.raise_error('HMT_THIEU_THONG_TIN', 'Chọn nhóm con mới của giai đoạn này.');
+    end if;
+    if p_substage_code is not distinct from v_opp.substage_code then
+      perform app.raise_error('HMT_KHONG_THAY_DOI', 'Cơ hội đã ở nhóm con này.');
+    end if;
+    -- Luật R-CRM-17: đã L8C thì không rời nhóm con L8C.
+    if v_opp.substage_code = 'L8C' then
+      perform app.raise_error('HMT_L8C_GIU_NGUYEN', 'Cơ hội đã ở nhóm con L8C (đã đóng đủ học phí), không đổi sang nhóm con khác.');
+    end if;
+    -- Luật R-CRM-15: nhóm con L5 do hệ thống gắn theo các phiếu kiểm tra, không đổi tay.
+    if p_stage_code = 'L5' then
+      perform app.raise_error('HMT_NHOM_CON_L5_HE_THONG', 'Nhóm con của L5 do hệ thống tự gắn theo phiếu kiểm tra, không đổi tay.');
+    end if;
+    -- Luật R-CRM-13 (04/11): không tay đổi về L6A, L6B (hệ thống gắn: L6A khi đã làm bài chờ chấm, L6B khi phiếu Hoàn thành).
+    if p_substage_code in ('L6A', 'L6B') then
+      perform app.raise_error('HMT_L6A_HE_THONG', 'Nhóm con L6A, L6B do hệ thống tự gắn theo phiếu kiểm tra, không đổi tay.');
+    end if;
+    update app.opportunity set substage_code = p_substage_code where id = p_id;
+    return;
+  end if;
+
+  -- ===== Sang giai đoạn phía trước =====
+  -- Luật R-CRM-13: L6 chỉ do hệ thống chuyển (khi phiếu kiểm tra Hoàn thành), người dùng không bấm tay.
+  if p_stage_code = 'L6' then
+    perform app.raise_error('HMT_L6_HE_THONG', 'Giai đoạn L6 do hệ thống tự chuyển khi phiếu kiểm tra hoàn thành, không bấm tay.');
+  end if;
+  -- Luật R-CRM-15: vào L5 thì nhóm con do hệ thống gắn; người dùng không chọn.
+  if p_stage_code = 'L5' then
+    if p_substage_code is not null then
+      perform app.raise_error('HMT_NHOM_CON_L5_HE_THONG', 'Nhóm con của L5 do hệ thống tự gắn theo phiếu kiểm tra, không chọn tay.');
+    end if;
+    v_substage := app.opportunity_l5_substage(p_id);
+  end if;
+
+  -- Luật R-CRM-03: từ L5 trở lên bắt buộc tên và năm sinh học sinh, kể cả khi bấm thẳng L7, L8.
+  if v_new_order >= v_l5_order then
+    -- Em đầu của danh sách em (hành vi cũ; "ít nhất một em đủ tên và năm sinh" làm ở DB-2).
+    select * into v_first from app.prospect_student_v where opportunity_id = p_id order by position limit 1;
+    if v_first.full_name is null then
+      v_missing := array_append(v_missing, 'tên học sinh');
+    end if;
+    if v_first.birth_year is null then
+      v_missing := array_append(v_missing, 'năm sinh học sinh');
+    end if;
+    if cardinality(v_missing) > 0 then
+      perform app.raise_error('HMT_THIEU_HOC_SINH',
+        format('Chưa chuyển được: cơ hội còn thiếu %s.', array_to_string(v_missing, ' và ')));
+    end if;
+  end if;
+
+  if p_stage_code in ('L7', 'L8') then
+    select * into v_state from app.opportunity_test_state(p_id);
+    -- Luật R-CRM-12: còn phiếu dang dở thì không sang L7, L8; nêu rõ mã phiếu.
+    if v_state.in_progress > 0 then
+      perform app.raise_error('HMT_PHIEU_DANG_DO',
+        format('Cơ hội còn phiếu kiểm tra đang dở: %s. Hoàn thành hoặc huỷ phiếu trước.',
+               array_to_string(v_state.in_progress_codes, ', ')));
+    end if;
+    -- Luật R-CRM-14: không có phiếu Hoàn thành (không có phiếu, hoặc mọi phiếu đều Huỷ) thì bắt lý do bỏ qua test.
+    if v_state.completed = 0 then
+      v_skip_code := coalesce(p_skip_reason_code, v_opp.skip_reason_code);
+      v_skip_note := case when p_skip_reason_code is not null then nullif(btrim(coalesce(p_skip_note, '')), '')
+                          else v_opp.skip_note end;
+      if v_skip_code is null then
+        perform app.raise_error('HMT_THIEU_LY_DO', 'Cơ hội chưa có phiếu kiểm tra hoàn thành: chọn lý do bỏ qua test.');
+      end if;
+      perform app.assert_catalog_code_active('TEST_SKIP_REASON', v_skip_code);
+      if (select requires_note from app.catalog_item where catalog_code = 'TEST_SKIP_REASON' and code = v_skip_code)
+         and v_skip_note is null then
+        perform app.raise_error('HMT_THIEU_GHI_CHU', 'Chọn "Khác" thì phải ghi chú lý do bỏ qua test.');
+      end if;
+    end if;
+  end if;
+
+  -- Luật R-CRM-16: sang L8 bắt chọn L8A, L8B hoặc L8C và xác nhận (không có Hoàn tác).
+  if p_stage_code = 'L8' then
+    if p_substage_code is null or p_substage_code not in ('L8A', 'L8B', 'L8C') then
+      perform app.raise_error('HMT_L8_CAN_NHOM_CON', 'Chuyển L8 phải chọn nhóm con L8A, L8B hoặc L8C.');
+    end if;
+    if not coalesce(p_confirm_l8, false) then
+      perform app.raise_error('HMT_L8_CAN_XAC_NHAN', 'Chuyển sang L8 không hoàn tác được: xác nhận để tiếp tục.');
+    end if;
+  end if;
+
+  update app.opportunity
+     set stage_code = p_stage_code, substage_code = v_substage,
+         skip_reason_code = v_skip_code, skip_note = v_skip_note
+   where id = p_id;
+end;
+$function$;
+
+-- Dấu thiếu thông tin em tự về false khi em đầu có đủ tên và năm sinh (người dùng bổ sung ở danh sách em).
+create or replace function app.tg_prospect_student_clear_missing()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.opportunity_id is not null then
+    update app.opportunity o set student_info_missing = false
+     where o.id = new.opportunity_id and o.student_info_missing
+       and exists (select from app.prospect_student_v v
+                    where v.opportunity_id = o.id and v.position = 1 and v.full_name is not null and v.birth_year is not null);
+  end if;
+  return null;
+end;
+$$;
+create trigger prospect_student_clear_missing after insert or update on app.prospect_student
+  for each row execute function app.tg_prospect_student_clear_missing();
+
+revoke execute on function app.import_match_catalog(text, text, uuid), app.import_one_opportunity(jsonb), app.tg_prospect_student_clear_missing() from public, anon, authenticated;
 revoke execute on function app.import_records(text, jsonb, boolean, text) from public, anon;
 grant execute on function app.import_records(text, jsonb, boolean, text) to authenticated;
 

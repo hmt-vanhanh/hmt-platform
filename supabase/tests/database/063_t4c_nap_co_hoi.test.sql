@@ -108,8 +108,10 @@ select is(pg_temp.st((select r from res), 7), 'LOI', 'Chặn: nguồn có kênh 
 select is(pg_temp.st((select r from res), 8), 'LOI', 'Chặn: kênh không thuộc nguồn');
 select is(pg_temp.st((select r from res), 9), 'LOI', 'Chặn: giai đoạn lạ');
 select is(pg_temp.st((select r from res), 10), 'LOI', 'Chặn: nhóm con không thuộc giai đoạn');
-select is(pg_temp.st((select r from res), 11), 'LOI', 'Chặn R-CRM-03: L5 thiếu năm sinh em');
-select is(pg_temp.st((select r from res), 12), 'LOI', 'Chặn R-CRM-03: L5 thiếu tên em');
+select is(pg_temp.st((select r from res), 11), 'HOP_LE', 'Ngoại lệ chỉ cho lượt nạp: L5 thiếu năm sinh em vẫn nạp');
+select is(pg_temp.st((select r from res), 12), 'HOP_LE', 'Ngoại lệ chỉ cho lượt nạp: L5 thiếu tên em vẫn nạp');
+select ok((select (r -> 'warnings') ->> 0 like 'Thiếu thông tin em (dữ liệu cũ)%' from jsonb_array_elements((select r from res) -> 'rows') r where (r ->> 'row')::integer = 11),
+          'Cảnh báo: thiếu thông tin em (dữ liệu cũ)');
 select is(pg_temp.st((select r from res), 13), 'HOP_LE', 'Đúng R-CRM-03: L5 đủ tên và năm sinh em');
 select is(pg_temp.st((select r from res), 14), 'LOI', 'Chặn: quá 5 em');
 select is(pg_temp.st((select r from res), 15), 'LOI', 'Chặn: năm sinh em sai');
@@ -123,8 +125,8 @@ select is(pg_temp.st((select r from res), 22), 'HOP_LE', 'Đúng: người phụ
 select ok((select (r -> 'warnings') <> '[]'::jsonb from jsonb_array_elements((select r from res) -> 'rows') r where (r ->> 'row')::integer = 22),
           'Cảnh báo: người phụ trách đã nghỉ hoặc bị khoá');
 select is(pg_temp.st((select r from res), 23), 'HOP_LE', 'Đúng: cơ hội L2 chưa có em vẫn nạp');
-select is(((select r from res) ->> 'imported')::integer, 5, 'Đếm: 5 dòng hợp lệ (2, 13, 18, 22, 23)');
-select is(((select r from res) ->> 'errors')::integer, 17, 'Đếm: 17 dòng lỗi');
+select is(((select r from res) ->> 'imported')::integer, 7, 'Đếm: 7 dòng hợp lệ (2, 11, 12, 13, 18, 22, 23)');
+select is(((select r from res) ->> 'errors')::integer, 15, 'Đếm: 15 dòng lỗi');
 
 -- ================= Không in dữ liệu cá nhân =================
 select ok(position('Zeta' in (select r::text from res)) = 0, 'Kết quả không có họ tên phụ huynh (chỉ chữ cái đầu)');
@@ -163,6 +165,29 @@ select is((select source_type_code || '/' || source_code || '/' || channel_code 
           'MARKETING/FACEBOOK_ADS/FACEBOOK_ADS_INBOX', 'Nguồn ba tầng khớp theo tên với danh mục');
 select is((select rows_total || '/' || imported_count from app.import_log where kind = 'CO_HOI' order by created_at desc limit 1),
           (select (r ->> 'total') || '/' || (r ->> 'imported') from real), 'Nhật ký nạp ghi số liệu, không ghi dữ liệu cá nhân');
+
+-- ================= Dấu thiếu thông tin em, báo cáo sau nạp =================
+select ok((select student_info_missing from app.opportunity where legacy_ref = '0900000011'), 'Cơ hội L5 thiếu năm sinh em có dấu thiếu thông tin em');
+select ok((select student_info_missing from app.opportunity where legacy_ref = '0900000012'), 'Cơ hội L5 thiếu tên em có dấu thiếu thông tin em');
+select is((select stage_code from app.opportunity where legacy_ref = '0900000012'), 'L5', 'Cơ hội thiếu thông tin em vẫn nằm đúng giai đoạn trong file');
+select ok(not (select student_info_missing from app.opportunity where legacy_ref = '0900000013'), 'Cơ hội L5 đủ tên và năm sinh không bị đánh dấu');
+select ok(not (select student_info_missing from app.opportunity where legacy_ref = '0900000023'), 'Cơ hội L2 chưa có em không bị đánh dấu (R-CRM-03 chỉ từ L5)');
+select is((select birth_year from app.prospect_student ps join app.opportunity o on o.id = ps.opportunity_id where o.legacy_ref = '0900000011' and ps.position = 1), null,
+          'Không suy năm sinh từ khối: năm sinh để trống');
+select is((select r -> 'summary' ->> 'missing_student_info' from real), '2', 'Báo cáo: 2 dòng thiếu thông tin em');
+select is((select r -> 'summary' ->> 'attached_parent' from real), '0', 'Báo cáo: số dòng gắn vào phụ huynh có sẵn');
+select is((select r -> 'summary' -> 'by_stage' ->> 'L5' from real), '3', 'Báo cáo: 3 cơ hội L5 (11, 12, 13)');
+select is((select r -> 'summary' -> 'by_stage' ->> 'L2' from real), '3', 'Báo cáo: 3 cơ hội L2 (2, 22, 23)');
+select ok(position('Zeta' in (select (r -> 'summary')::text from real)) = 0, 'Báo cáo chỉ có số lượng, không có họ tên');
+-- Cơ hội còn thiếu thông tin em không sang bước tiếp theo được; luật R-CRM-03 vẫn chặn cơ hội thường lên L5 khi chưa có em.
+select is(pg_temp.err($$select app.change_opportunity_stage((select id from app.opportunity where legacy_ref = '0900000011'), 'L6', 'L6C')$$),
+          'HMT_THIEU_THONG_TIN_EM', 'Chặn: cơ hội thiếu thông tin em không sang bước tiếp theo');
+select is(pg_temp.err($$select app.change_opportunity_stage((select id from app.opportunity where legacy_ref = '0900000023'), 'L5')$$),
+          'HMT_THIEU_HOC_SINH', 'R-CRM-03 giữ nguyên cho cơ hội thường: lên L5 khi chưa có em bị chặn');
+-- Bổ sung đủ tên và năm sinh em đầu thì dấu tự gỡ.
+insert into app.prospect_student (opportunity_id, branch_id, position, full_name, birth_year)
+select o.id, o.branch_id, 1, 'Em Bổ Sung', 2012 from app.opportunity o where o.legacy_ref = '0900000012';
+select ok(not (select student_info_missing from app.opportunity where legacy_ref = '0900000012'), 'Bổ sung đủ tên và năm sinh em: dấu thiếu thông tin em tự gỡ');
 
 -- ================= Nạp lại đúng file: toàn bỏ qua =================
 create temp table again as select pg_temp.imp((select rows from rows_in), true) r;
