@@ -207,7 +207,12 @@ Claude Design: P4 xong. **Thiết kế P5 (canvas v118): đã duyệt ngày 27/1
 ## Việc sau 28/11 (anh Trường chốt 05/11/2026)
 
 - **PDF hướng dẫn người dùng theo quy trình, có ảnh chụp màn hình.** Code viết kịch bản Playwright chụp ảnh trên staging bằng dữ liệu giả; nội dung do Chat soạn theo từng vai trò.
-- **Bảy màn quản trị và cấu hình, dựng sau mốc 17/11 và xong trước 28/11 (anh chốt 05/11):** Người dùng (thêm nút Tạo, mật khẩu tạm hiện một lần theo khuôn K4g), Gói bán (CH-01), Bảng giá (CH-03), Chính sách chiết khấu (CH-04), Điều khoản thanh toán (CH-09), Cơ sở và phòng học (QT-08), Danh mục (QT-06, QT-07). Trước khi có màn: anh gửi dữ liệu, Code thêm bằng SQL qua PR (hàm DB đã có cho gói bán, bảng giá, chiết khấu, điều khoản, danh mục; phòng học cần thêm hàm). Các màn Cấu hình và Quản trị còn lại giữ SQL hoặc làm theo phân hệ của nó (bảng đối chiếu 20 mục ở báo cáo 05/11: chỉ Người dùng có màn, 19 mục là trang "Sắp có").
+- **Màn quản trị và cấu hình, dựng sau mốc 17/11 và xong trước 28/11 (anh chốt 05/11, giảm từ bảy xuống ba màn bắt buộc vì không kịp):**
+  - **Bắt buộc, theo thứ tự:** (1) Người dùng, thêm nút Tạo (mật khẩu tạm hiện một lần theo khuôn K4g); (2) Danh mục (QT-06, QT-07); (3) Bảng giá (CH-03).
+  - **Nếu còn thời gian, theo thứ tự:** Gói bán (CH-01); Cơ sở và phòng học (QT-08, cần thêm hàm thêm, sửa phòng ở DB). Hai màn này chưa có khung: anh không nhờ Design vẽ thêm đợt này; nếu dựng thì dựng theo khuôn K10 (cấu hình), anh báo Design sau.
+  - **Để SQL:** Điều khoản thanh toán, Chính sách chiết khấu, Vai trò, Ma trận quyền, Tham số, Công tắc, nhật ký; các màn Cấu hình và Quản trị còn lại giữ SQL hoặc làm theo phân hệ của nó (bảng đối chiếu 20 mục ở báo cáo 05/11: chỉ Người dùng có màn, 19 mục là trang "Sắp có").
+  - Ước lượng công giữ nguyên (tổng ba màn bắt buộc khoảng 5 đến 8 ngày làm việc); Code báo thêm nếu thấy con số lệch khi bắt đầu làm.
+- **Trang hướng dẫn đổi cấu hình bằng SQL cho người tiếp quản.** Viết một trang (kèm đoạn SQL mẫu để sao chép) cho các màn để SQL: Điều khoản thanh toán, Chính sách chiết khấu, Vai trò, Ma trận quyền, Tham số, Công tắc, và các mục chưa có màn (Gói bán, Cơ sở và phòng học, nếu chưa dựng), nêu hàm DB tương ứng, ai được chạy, cách chạy qua PR, và cách kiểm lại. Không viết khoá hay dữ liệu thật vào trang.
 - **Dữ liệu gói bán khi nạp (anh chốt 05/11):** 12 sản phẩm nạp dạng đang bán, giá online của 2 sản phẩm để trống, mã gói giữ như file; gói bán không có cột số giờ (giờ do nhân viên điền trên dòng báo giá). Khi làm Bán hàng: hộp chọn gói hiện ô trống cho giá chưa có thì đổi thành chữ "Chưa cấu hình".
 
 ## Việc để sau
