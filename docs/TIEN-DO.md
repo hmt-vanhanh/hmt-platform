@@ -207,7 +207,8 @@ Claude Design: P4 xong. **Thiết kế P5 (canvas v118): đã duyệt ngày 27/1
 ## Việc sau 28/11 (anh Trường chốt 05/11/2026)
 
 - **PDF hướng dẫn người dùng theo quy trình, có ảnh chụp màn hình.** Code viết kịch bản Playwright chụp ảnh trên staging bằng dữ liệu giả; nội dung do Chat soạn theo từng vai trò.
-- **Màn Cấu hình > Gói bán (CH-01) và Bảng giá (CH-03).** Đợt này chưa dựng (hàm DB đã có: `save_sales_package`, `add_package_price`). Anh gửi giá, Code thêm bằng SQL qua PR. 12 sản phẩm nạp dạng đang bán, giá online của 2 sản phẩm để trống, mã gói giữ như file; gói bán không có cột số giờ (giờ do nhân viên điền trên dòng báo giá). Khi làm Bán hàng: hộp chọn gói hiện ô trống cho giá chưa có thì đổi thành chữ "Chưa cấu hình".
+- **Bảy màn quản trị và cấu hình, dựng sau mốc 17/11 và xong trước 28/11 (anh chốt 05/11):** Người dùng (thêm nút Tạo, mật khẩu tạm hiện một lần theo khuôn K4g), Gói bán (CH-01), Bảng giá (CH-03), Chính sách chiết khấu (CH-04), Điều khoản thanh toán (CH-09), Cơ sở và phòng học (QT-08), Danh mục (QT-06, QT-07). Trước khi có màn: anh gửi dữ liệu, Code thêm bằng SQL qua PR (hàm DB đã có cho gói bán, bảng giá, chiết khấu, điều khoản, danh mục; phòng học cần thêm hàm). Các màn Cấu hình và Quản trị còn lại giữ SQL hoặc làm theo phân hệ của nó (bảng đối chiếu 20 mục ở báo cáo 05/11: chỉ Người dùng có màn, 19 mục là trang "Sắp có").
+- **Dữ liệu gói bán khi nạp (anh chốt 05/11):** 12 sản phẩm nạp dạng đang bán, giá online của 2 sản phẩm để trống, mã gói giữ như file; gói bán không có cột số giờ (giờ do nhân viên điền trên dòng báo giá). Khi làm Bán hàng: hộp chọn gói hiện ô trống cho giá chưa có thì đổi thành chữ "Chưa cấu hình".
 
 ## Việc để sau
 
