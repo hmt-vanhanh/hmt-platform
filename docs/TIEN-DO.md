@@ -207,7 +207,7 @@ Claude Design: P4 xong. **Thiết kế P5 (canvas v118): đã duyệt ngày 27/1
 ## Việc sau 28/11 (anh Trường chốt 05/11/2026)
 
 - **PDF hướng dẫn người dùng theo quy trình, có ảnh chụp màn hình.** Code viết kịch bản Playwright chụp ảnh trên staging bằng dữ liệu giả; nội dung do Chat soạn theo từng vai trò.
-- **Năm màn quản trị và cấu hình, dựng sau mốc 17/11 và xong trước 28/11 (anh chốt 05/11, danh sách cuối), theo thứ tự, mỗi màn một PR riêng, làm song song:** (1) Người dùng, thêm nút Tạo (mật khẩu tạm hiện một lần theo khuôn K4g); (2) Danh mục (QT-06, QT-07); (3) Bảng giá (CH-03); (4) Gói bán (CH-01); (5) Cơ sở và phòng học (QT-08, cần thêm hàm thêm, sửa phòng ở DB).
+- **Năm màn quản trị và cấu hình, dựng sau mốc 17/11 và xong trước 28/11 (anh chốt 05/11, danh sách cuối), theo thứ tự, mỗi màn một PR riêng, làm song song:** (1) Người dùng, thêm nút Tạo (mật khẩu tạm hiện một lần theo khuôn K4g) **và chức năng Sửa email** (anh yêu cầu 05/11: người nạp bằng email quy ước sau này đổi sang email thật; cần Edge Function `admin-users` thêm thao tác đổi email ở Supabase Auth, và bỏ luật "không đổi `login_name`" riêng cho thao tác này của Admin, kiểm trùng email, ghi nhật ký, phiên cũ bị thu hồi; luật này chưa có trong `docs/spec/`: hỏi anh qua Chat ghi luật trước khi làm); (2) Danh mục (QT-06, QT-07); (3) Bảng giá (CH-03); (4) Gói bán (CH-01); (5) Cơ sở và phòng học (QT-08, cần thêm hàm thêm, sửa phòng ở DB).
   - Gói bán và Cơ sở và phòng học chưa có khung: Code tự dựng theo khuôn K10 (cấu hình), anh không nhờ Design vẽ trước; anh báo Design sau.
   - **Để SQL:** Điều khoản thanh toán, Chính sách chiết khấu; nếu đến 27/11 còn thời gian thì làm tiếp. Vai trò, Ma trận quyền, Tham số, Công tắc, nhật ký và các màn Cấu hình, Quản trị còn lại giữ SQL hoặc làm theo phân hệ của nó (bảng đối chiếu 20 mục ở báo cáo 05/11: chỉ Người dùng có màn, 19 mục là trang "Sắp có").
   - Anh OK ngay khi Code báo CI xanh. Nếu xong màn thứ ba mà còn dư nhiều ngày, Code báo anh để anh xem có kéo Điều khoản thanh toán hoặc Chính sách chiết khấu vào không.
@@ -215,7 +215,7 @@ Claude Design: P4 xong. **Thiết kế P5 (canvas v118): đã duyệt ngày 27/1
 
     | Màn | Giờ code |
     |---|---|
-    | Người dùng, nút Tạo | 3 đến 4 |
+    | Người dùng, nút Tạo và Sửa email | 5 đến 6 (thêm 2 giờ cho Sửa email: Edge Function, kiểm trùng, bài kiểm thử) |
     | Danh mục | 6 đến 8 |
     | Bảng giá | 5 đến 7 |
     | Ba màn đầu | 14 đến 19 giờ, khoảng 2 đến 3 ngày làm việc |
