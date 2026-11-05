@@ -152,6 +152,14 @@ Luật 16/10 đã đưa vào `docs/spec/04` (R-CRM-03 bổ sung, R-CRM-12…20) 
 Anh cập nhật khi sẵn sàng: `hmt-deploy` > Deploy production (chọn tag đã qua staging), kèm chép `deploy/.github/workflows/bootstrap-admin.yml` mới sang `hmt-deploy`.
 Môi trường thử nghiệm tự cập nhật sau mỗi lần gộp.
 
+**Thứ tự việc anh làm trên bản chạy thật trước khi nạp người dùng thật (anh chốt 05/11; hmt-prod hiện chưa có migration 069, vì còn dừng ở tag cũ):**
+1. **Đưa bản mới lên chạy thật qua `hmt-deploy`** > Deploy production, chọn tag đã qua staging và có migration mới nhất (hiện đến 071; phải gồm 069 nạp Người dùng, 070 nhóm tự đăng xuất, 071 phòng học tạm). Việc này cũng đưa giao diện mới và Edge Function (kể cả `import-users`) lên. Kèm chép `deploy/.github/workflows/bootstrap-admin.yml` mới sang `hmt-deploy` nếu chưa chép. Sau đó kiểm: `select max(version) from supabase_migrations.schema_migrations;` đúng số migration mới nhất của tag đã chọn.
+2. **Đặt miền email quy ước:** `select app.set_setting('import_user_email_domain', 'nv.hmt.invalid');` rồi đọc lại `select app.get_setting('import_user_email_domain');` phải ra `nv.hmt.invalid`. Chạy trước bước 1 sẽ báo "Chưa khai báo tham số" (anh đã gặp). Staging anh đã đặt xong 05/11.
+3. **Kiểm trước khi nạp:** (a) `select code, idle_group from app.role order by sort_order;` đúng: ADMIN, BRANCH_MANAGER, SALES, CSKH, ACCOUNTANT, MARKETER, MARKETING_MANAGER, MARKETING là `staff`; TEACHER, TA là `teacher`; STUDENT, PARENT là `student`; (b) `select code, name from app.room order by code;` có 5 phòng mỗi cơ sở CS1 đến CS5 (CSx_T1_01 đến CSx_T3_01), không có P101, P102, ONL1; (c) bản chạy thật không có dữ liệu giả: câu `select exists (select from app.holiday where name like '%(thử nghiệm)');` phải ra `false` (lệnh tạo tài khoản giả tự dừng nếu thấy `true` ở bản chạy thật là ngược lại: chỉ chạy được khi thấy dữ liệu giả, nên không bao giờ chạy trên prod).
+4. **Cần kiểm thêm trước khi nạp (em chưa xác nhận được, anh hoặc em kiểm khi bước 1 xong):** secret của Edge Function trên hmt-prod (khoá `sb_secret_`, khoá bí mật Turnstile) đã đặt trong `hmt-deploy`; công tắc tính năng theo cơ sở (`app.feature_flag`) cho các phân hệ đang dùng ở CS5; tài khoản Admin chạy thật còn đăng nhập được sau cập nhật.
+5. **Nạp người dùng thật** (Edge Function `import-users`, xem trước rồi nạp, mật khẩu tạm tải một lần), rồi các lần nạp sau theo `docs/nghiep-vu/nap-du-lieu.md`.
+
+
 ## Thứ tự tiếp theo (anh chốt 23/10)
 
 1. **P3e Phiếu kiểm tra:** PR 1 DB (migration 039: `get_student_test`, đếm nhóm, Xuất, danh sách giáo viên chấm và phòng) rồi PR 2 giao diện (TS-16 danh sách + Kanban + Lịch, TS-17 trang phiếu, TS-15 tạo và đổi lịch; mở khoá mã phiếu ở trang Cơ hội và hộp chặn L7, L8). Anh duyệt kế hoạch 23/10 (QĐ-T6: gộp ba kiểu xem một PR). **Cả hai PR đã gộp** (P3e-1 DB, P3e-2 giao diện).
