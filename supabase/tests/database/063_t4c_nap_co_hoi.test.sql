@@ -182,6 +182,11 @@ select ok(position('Zeta' in (select (r -> 'summary')::text from real)) = 0, 'B�
 -- Cơ hội còn thiếu thông tin em không sang bước tiếp theo được; luật R-CRM-03 vẫn chặn cơ hội thường lên L5 khi chưa có em.
 select is(pg_temp.err($$select app.change_opportunity_stage((select id from app.opportunity where legacy_ref = '0900000011'), 'L6', 'L6C')$$),
           'HMT_THIEU_THONG_TIN_EM', 'Chặn: cơ hội thiếu thông tin em không sang bước tiếp theo');
+select is(pg_temp.err($$select app.change_opportunity_stage((select id from app.opportunity where legacy_ref = '0900000011'), 'L7', 'L7B', 'BQ1')$$),
+          'HMT_THIEU_THONG_TIN_EM', 'Chặn: cơ hội thiếu thông tin em không tư vấn tiếp (tiến tới ghi danh)');
+select is(pg_temp.err($$select app.change_opportunity_stage((select id from app.opportunity where legacy_ref = '0900000011'), 'L7', 'L7M', 'BQ1')$$),
+          null, 'Đóng cơ hội (PH từ chối L7M) luôn được, kể cả còn dấu thiếu thông tin em');
+select ok((select student_info_missing from app.opportunity where legacy_ref = '0900000011'), 'Đóng cơ hội không gỡ dấu thiếu thông tin em');
 select is(pg_temp.err($$select app.change_opportunity_stage((select id from app.opportunity where legacy_ref = '0900000023'), 'L5')$$),
           'HMT_THIEU_HOC_SINH', 'R-CRM-03 giữ nguyên cho cơ hội thường: lên L5 khi chưa có em bị chặn');
 -- Bổ sung đủ tên và năm sinh em đầu thì dấu tự gỡ.

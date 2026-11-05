@@ -450,7 +450,7 @@ end;
 $function$;
 
 -- ---------------------------------------------------------------------------
--- app.change_opportunity_stage: như bản trước (T3b), thêm luật: cơ hội còn dấu thiếu thông tin em không sang bước tiếp theo được.
+-- app.change_opportunity_stage: như bản trước (T3b), thêm luật: cơ hội còn dấu thiếu thông tin em không tiến tới ghi danh được; đóng cơ hội (L7M đến L7S) luôn được.
 -- ---------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION app.change_opportunity_stage(p_id uuid, p_stage_code text, p_substage_code text DEFAULT NULL::text, p_skip_reason_code text DEFAULT NULL::text, p_skip_note text DEFAULT NULL::text, p_confirm_l8 boolean DEFAULT false)
  RETURNS void
@@ -483,12 +483,13 @@ begin
     perform app.assert_catalog_code_active('OPP_SUBSTAGE', p_substage_code);
   end if;
 
-  -- Luật (anh chốt 05/11): cơ hội nạp từ dữ liệu cũ còn thiếu tên hoặc năm sinh em phải bổ sung trước khi sang bước tiếp theo.
-  if v_opp.student_info_missing then
+  -- Luật (anh chốt 05/11): cơ hội nạp từ dữ liệu cũ còn thiếu tên hoặc năm sinh em phải bổ sung trước các bước tiến tới ghi danh.
+  -- Đóng cơ hội (khách không mua, ngừng chăm sóc: nhóm con L7M đến L7S, PH từ chối, không còn nhu cầu, con không muốn học) luôn được, kể cả còn dấu.
+  if v_opp.student_info_missing and not (p_stage_code = 'L7' and p_substage_code in ('L7M', 'L7N', 'L7O', 'L7P', 'L7Q', 'L7R', 'L7S')) then
     select * into v_first from app.prospect_student_v where opportunity_id = v_opp.id order by position limit 1;
     if v_first.full_name is null or v_first.birth_year is null then
       perform app.raise_error('HMT_THIEU_THONG_TIN_EM',
-        'Cơ hội nạp từ dữ liệu cũ còn thiếu tên hoặc năm sinh em. Bổ sung trước khi sang bước tiếp theo.');
+        'Cơ hội nạp từ dữ liệu cũ còn thiếu tên hoặc năm sinh em. Bổ sung trước khi tiến tới ghi danh (đóng cơ hội thì không cần).');
     end if;
   end if;
 
@@ -538,8 +539,9 @@ begin
     v_substage := app.opportunity_l5_substage(p_id);
   end if;
 
-  -- Luật R-CRM-03: từ L5 trở lên bắt buộc tên và năm sinh học sinh, kể cả khi bấm thẳng L7, L8.
-  if v_new_order >= v_l5_order then
+  -- Luật R-CRM-03: từ L5 trở lên bắt buộc tên và năm sinh học sinh, kể cả khi bấm thẳng L7, L8. Cơ hội nạp dữ liệu cũ có dấu thiếu thông tin em
+  -- được miễn ở đây: các bước tiến tới ghi danh đã bị chặn riêng ở trên, còn đóng cơ hội (L7M đến L7S) luôn được.
+  if v_new_order >= v_l5_order and not v_opp.student_info_missing then
     -- Em đầu của danh sách em (hành vi cũ; "ít nhất một em đủ tên và năm sinh" làm ở DB-2).
     select * into v_first from app.prospect_student_v where opportunity_id = p_id order by position limit 1;
     if v_first.full_name is null then
