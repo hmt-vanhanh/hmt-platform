@@ -244,8 +244,7 @@ test('Tạo lead: ô bắt buộc báo tại ô; tạo xong về trang Lead; SĐ
   const fill = async (name: string) => {
     await page.getByLabel('Họ tên', { exact: true }).fill(name);
     await page.getByLabel('Số điện thoại', { exact: true }).fill(phone);
-    await page.getByRole('combobox', { name: 'Source', exact: true }).click();
-    await page.getByRole('option', { name: 'Website', exact: true }).click();
+    await pickOption(page, page.getByRole('combobox', { name: 'Source', exact: true }), 'Website');
   };
   const first = `Chị ${setup.mark} tạo ${Date.now().toString(36).slice(-4).toUpperCase()}`;
   await fill(first);
