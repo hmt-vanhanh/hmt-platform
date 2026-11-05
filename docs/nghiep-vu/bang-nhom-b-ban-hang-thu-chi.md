@@ -33,9 +33,12 @@ Tổng: 105 đến 140 giờ; trong đó phần làm trước 12/11 (mục 1 đ�
 ## 2. Bản in báo giá BH03_in
 - **(a) Hiện tại:** trang in `QuotationPrintPage` (A4) có cột chiết khấu hiện tên chính sách và số tiền giảm, dòng quà tặng in "1 cuốn", "1 giờ".
 - **(b) Canvas đòi (quyết định anh, thread 9233dbe0):** cột Chiết khấu chỉ in **%** (không có thì 0%); số tiền giảm ở cột **Giảm** riêng căn phải, không dấu "−"; dòng quà tặng, voucher: cột Giờ mua in "—"; voucher một dòng riêng, số âm; bố cục cột cố định (số căn phải, chữ căn trái).
+- **Quy tắc che số điện thoại phụ huynh (anh chốt 05/11):** **chỉ che ở bản in BH03_in**; màn xem báo giá trên hệ thống và mọi màn khác vẫn hiện đầy đủ, DB không đổi. Kiểu che: giữ 4 số đầu và 3 số cuối, che 3 số giữa, ví dụ `0912 *** 621`.
+  - **Hiện trạng code:** hàm `maskPhone` ở `src/pages/bao-gia/quotePrint.ts` đã che đúng kiểu này (`0912 *** 345`) và chỉ trang in `QuotationPrintPage.tsx` dùng nó; màn xem báo giá không che. Nên phần che **đã có**; việc còn lại là giữ nguyên và thêm bài kiểm xác nhận màn xem báo giá không che (`quotePrint.test.ts`, `e2e/bao-gia.spec.ts`), khoảng 0,5 giờ.
+  - **File liên quan:** `src/pages/bao-gia/quotePrint.ts`, `src/pages/bao-gia/QuotationPrintPage.tsx`, `src/pages/bao-gia/quotePrint.test.ts`.
 - **(c) Khác ở đâu:** đổi cột và căn lề; phần voucher chờ mục 5.
 - **(d) Migration:** không (dữ liệu đã có đủ: phần trăm và tiền giảm từng dòng).
-- **(e) Giờ:** 4 đến 6 (không gồm voucher).
+- **(e) Giờ:** 4 đến 6 (không gồm voucher), cộng khoảng 0,5 giờ bài kiểm che số.
 
 ## 3. Chiết khấu chip
 - **(a) Hiện tại:** BH-02 sửa Nháp đã có hộp chọn chính sách (chọn nhiều, tối đa một chính sách tặng giờ), chip chính sách có ô nhập %, giờ tặng, "Tổng chiết khấu"; DB `price_apply_discounts` cộng dồn, `price_line` trả `total_discount_percent`.
