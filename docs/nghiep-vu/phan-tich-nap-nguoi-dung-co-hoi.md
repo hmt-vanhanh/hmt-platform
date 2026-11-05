@@ -58,14 +58,16 @@ Lead gốc tạo cùng lúc mang nguồn, người phụ trách, ngày như cơ 
 ### Câu hỏi 5 chi tiết (luật R-CRM-03)
 Từ L5 trở lên luật bắt buộc em đầu có tên và năm sinh. Dữ liệu cũ có dòng ở L5 trở lên mà em trống tên hoặc năm sinh (file mẫu nói tên em trống vẫn nạp). Em đề xuất: **dòng nào vi phạm thì `LOI`** kèm lý do, anh sửa trong Sheet rồi nạp lại (đúng luật, không nới).
 
-## Câu hỏi cần anh quyết
-1. **Email quy ước khi cột `email` trống:** dạng gì (ví dụ `tên đăng nhập@<tên miền>`; môi trường thử dùng miền giả)? Tên miền thật là gì?
-2. **`co_so_truy_cap` có nhiều cơ sở hoặc ALL:** DB hiện mỗi người một cơ sở chính (danh sách cơ sở theo người làm ở PR riêng sau 10/11). Tạm thời em đề xuất: **lấy cơ sở đầu tiên trong danh sách làm cơ sở chính, ALL lấy cơ sở của dòng `co_so` đầu hoặc báo `LOI` với ALL**, và ghi cảnh báo "chờ danh sách cơ sở". Anh chọn: lấy cơ sở đầu, hay `LOI` khi có nhiều cơ sở?
-3. **Mật khẩu tạm:** đồng ý trả một lần về trình duyệt Admin để tải file giao người dùng, không lưu, không gửi email?
-4. **Cơ hội có SĐT trùng phụ huynh có sẵn:** gắn vào phụ huynh đó (đề xuất; đây là liên kết, không phải gộp), chưa có phụ huynh thì tạo mới. Khác với nạp Phụ huynh (trùng thì bỏ qua). Đồng ý?
-5. **Dòng L5 trở lên thiếu tên hoặc năm sinh em:** `LOI` để anh sửa Sheet (đề xuất), hay nạp được bằng cách nới luật R-CRM-03 riêng cho lượt nạp?
-6. **Giữ ngày tạo cũ:** `ngay_tao` có phải ghi vào ngày tạo của cơ hội và lead không? Hiện trigger chuẩn luôn đặt ngày tạo là lúc ghi. Để giữ ngày cũ, em thêm một cờ chỉ hàm nạp bật được (trong cùng giao dịch) cho phép ghi ngày tạo từ file. Nhật ký thao tác vẫn ghi giờ nạp thật. Đồng ý?
-7. **Lý do bỏ qua test "Nạp dữ liệu cũ":** đề xuất thêm mục `NAP_CU` ở danh mục 33 ở trạng thái **Ngừng** (người dùng không chọn được, chỉ hàm nạp dùng). Đồng ý?
+## Anh đã chốt (05/11/2026, trả lời 7 câu)
+1. **Email khi cột `email` trống:** dùng email quy ước `tên đăng nhập@<miền>`, miền là tham số Cài đặt `import_user_email_domain` (môi trường thử dùng miền giả `tam.invalid`), không viết cứng. (Sau đó anh dặn: email người dùng lấy từ file nhân sự; hàng nào thiếu email thì báo anh bổ sung. Xem PR dữ liệu CS5.)
+2. **`co_so_truy_cap` nhiều cơ sở:** lấy cơ sở đầu tiên làm cơ sở chính, kèm cảnh báo "chờ danh sách cơ sở" và ghi nguyên chuỗi gốc vào bảng chờ `import_user_branch_pending` để PR danh sách cơ sở theo người (sau 10/11) áp dụng.
+3. **Mật khẩu tạm:** trả một lần về trình duyệt Admin để tải file giao người dùng; không lưu ở máy chủ, không vào nhật ký, không gửi email.
+4. **Cơ hội có SĐT trùng phụ huynh có sẵn:** gắn vào phụ huynh đó (liên kết, không gộp), kèm cảnh báo; chưa có thì tạo mới.
+5. **Dòng L5 trở lên thiếu tên hoặc năm sinh em:** `LOI`, anh sửa Sheet; không nới luật R-CRM-03 cho lượt nạp.
+6. **Ngày tạo cũ:** ghi ở **cột riêng**, không ghi đè ngày tạo hệ thống (`created_at`); nhật ký thao tác vẫn ghi giờ nạp thật.
+7. **Lý do bỏ qua test "Nạp dữ liệu cũ":** thêm `NAP_CU` ở danh mục 33 trạng thái **Ngừng** (chỉ hàm nạp dùng).
+
+T4b đã làm theo 1 đến 3 (#162, migration 069). T4c làm theo 4 đến 7.
 
 ## Trình tự làm sau khi anh duyệt
 T4b (hàm DB kiểm, Edge Function `import-users`, bài kiểm pgTAP và Deno) rồi T4c (hàm DB nạp cơ hội, `NAP_CU`, cờ ngày tạo, bài kiểm pgTAP). Phiếu test (T4d) sau Cơ hội. Màn Nhập (T5) dựng khi Design vẽ khuôn "chọn loại nạp" và "xuất dòng lỗi".
