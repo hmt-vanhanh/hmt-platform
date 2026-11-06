@@ -1,5 +1,5 @@
 // Edge Function quản trị tài khoản (chỉ ADMIN đã xác thực hai bước): tạo tài khoản, đổi vai trò,
-// đổi cơ sở, khoá/mở khoá, đặt lại mật khẩu. Khoá secret chỉ nằm trong secrets của Supabase.
+// đổi cơ sở, khoá/mở khoá, đặt lại mật khẩu, đặt tên đăng nhập, sửa email. Khoá secret chỉ nằm trong secrets của Supabase.
 // Kiểm quyền: gọi hàm DB bằng chính token của người gọi (app.assert_account_admin).
 import { createClient } from 'npm:@supabase/supabase-js@2.117.3';
 import { corsHeaders, fail, HTTP, json, publishableKey, secretKey } from '../_shared/http.ts';
@@ -73,6 +73,7 @@ Deno.serve(async (req) => {
         p_staff_code: typeof body.staffCode === 'string' ? body.staffCode : null,
         p_staff_kind: typeof body.staffKind === 'string' ? body.staffKind : null,
         p_student_code: studentCode,
+        p_username: typeof body.username === 'string' && body.username.trim() !== '' ? body.username : null,
       });
       if (error) {
         // Khai báo HMT lỗi thì gỡ tài khoản Auth vừa tạo (chưa có dữ liệu gì gắn vào).
@@ -80,6 +81,26 @@ Deno.serve(async (req) => {
         return rpcFail(error);
       }
       return json(req, HTTP.OK, { userId: created.user.id });
+    }
+    case 'set_username': {
+      // Đặt tên đăng nhập MỘT lần cho tài khoản chưa có (ví dụ Admin tạo bằng Bootstrap admin). Đã có thì DB chặn.
+      const { error } = await asCaller.rpc('admin_set_username', { p_user_id: userId, p_username: String(body.username ?? '') });
+      return error ? rpcFail(error) : json(req, HTTP.OK, { ok: true });
+    }
+    case 'set_email': {
+      // Sửa email (R-HT-12): DB kiểm luật (chỉ Admin, người khác, không trùng) -> đổi ở Supabase Auth -> DB áp dụng, thu hồi phiên, ghi nhật ký.
+      // Áp dụng ở DB trượt thì trả email cũ cho Auth để hai bên không lệch.
+      const newEmail = String(body.email ?? '').trim().toLowerCase();
+      const { data: oldEmail, error: checkError } = await asCaller.rpc('admin_change_email_check', { p_user_id: userId, p_new_email: newEmail });
+      if (checkError) return rpcFail(checkError);
+      const { error: authError } = await admin.auth.admin.updateUserById(userId, { email: newEmail, email_confirm: true });
+      if (authError) return fail(req, HTTP.BAD_REQUEST, 'HMT_LOI', authError.message);
+      const { error } = await asCaller.rpc('admin_change_email_apply', { p_user_id: userId, p_new_email: newEmail });
+      if (error) {
+        await admin.auth.admin.updateUserById(userId, { email: String(oldEmail), email_confirm: true });
+        return rpcFail(error);
+      }
+      return json(req, HTTP.OK, { ok: true });
     }
     case 'set_roles': {
       const { error } = await asCaller.rpc('admin_set_roles', { p_user_id: userId, p_roles: body.roles });
