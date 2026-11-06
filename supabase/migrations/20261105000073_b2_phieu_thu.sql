@@ -26,7 +26,7 @@ values
   ('RECEIPT_CANCEL_REASON', 'SAI_SO_TIEN', 'Sai số tiền', 1, false),
   ('RECEIPT_CANCEL_REASON', 'KHACH_DOI_Y', 'Khách đổi ý', 2, false),
   ('RECEIPT_CANCEL_REASON', 'TRUNG_PHIEU', 'Trùng phiếu', 3, false),
-  ('RECEIPT_CANCEL_REASON', 'KHAC', 'Lý do khác', 4, true),
+  ('RECEIPT_CANCEL_REASON', 'KHAC', 'Khác', 4, true),
   ('DOC_TYPE', 'KTV', 'Khoản tiền vào', 7, false);
 
 -- ---------------------------------------------------------------------------
