@@ -141,6 +141,9 @@ select is(pg_temp.err($$select app.save_receipt(pg_temp.r('p1'), '{"amount": 500
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 
 -- ================= Gửi, quản lý duyệt (R-TIEN-01, R-HT-06) =================
+select app.save_receipt(pg_temp.r('p1'), '{"amount": 1000000, "payment_method_code": "CHUYEN_KHOAN"}');
+select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p1'))$$), 'HMT_THIEU_MA_GIAO_DICH', 'Chặn: chuyển khoản chưa có mã giao dịch thì không gửi được');
+select app.save_receipt(pg_temp.r('p1'), '{"amount": 1000000, "payment_method_code": "CHUYEN_KHOAN", "txn_ref": "GD001"}');
 select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p1'))$$), null, 'Đúng: người lập gửi phiếu thu');
 select is(pg_temp.rst('p1'), 'DA_GUI', 'Phiếu về Đã gửi');
 select is((select approval_route || ':' || (select key from u where id = assigned_approver_id) from app.receipt where id = pg_temp.r('p1')), 'QUAN_LY:bm1',
@@ -158,7 +161,7 @@ select is(pg_temp.err($$select app.approve_receipt_accounting(pg_temp.r('p1'))$$
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
 select is(pg_temp.err($$select app.approve_receipt_manager(pg_temp.r('p1'))$$), null, 'Đúng: quản lý đã chốt duyệt bước quản lý');
 select is(pg_temp.rst('p1'), 'CHO_KE_TOAN', 'Sau bước quản lý phiếu Chờ kế toán');
-select is(pg_temp.rev('p1'), 'TAO,SUA,GUI,DUYET_QL', 'Lịch sử: tạo, sửa, gửi, quản lý duyệt');
+select is(pg_temp.rev('p1'), 'TAO,SUA,SUA,SUA,GUI,DUYET_QL', 'Lịch sử: tạo, sửa (ba lần), gửi, quản lý duyệt');
 select is(pg_temp.err($$select app.approve_receipt_accounting(pg_temp.r('p1'))$$), 'HMT_KHONG_CO_QUYEN', 'Quản lý không có quyền duyệt bước kế toán');
 
 -- ================= Kế toán từ chối, gửi lại đi lại từ bước quản lý (R-TIEN-06, TD14) =================
@@ -276,6 +279,14 @@ select pg_temp.claims(pg_temp.uid('sales5'), 'aal1');
 select is((app.list_receipts('{}') ->> 'total')::int, 0, 'RLS: Sale CS5 không thấy phiếu thu CS1 trong danh sách');
 select is(pg_temp.err($$select app.get_receipt(pg_temp.r('p1'))$$), 'HMT_KHONG_CO_QUYEN', 'Sale CS5 không đọc được bản ghi phiếu CS1');
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+
+-- ============ Ô chọn người nhận tiền ============
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select ok(jsonb_array_length(app.receipt_receiver_options(null, 5)) between 1 and 5, 'Sale chọn được người nhận tiền, tối đa số dòng yêu cầu');
+select is(app.receipt_receiver_options('Giả sales1', 5) -> 0 ->> 'same_branch', 'true', 'Người cùng cơ sở xếp đầu');
+select is((select count(*)::int from jsonb_array_elements(app.receipt_receiver_options('hs', 20)) e where e ->> 'name' = 'Giả hs'), 0, 'Không có tài khoản học sinh trong ô người nhận');
+select pg_temp.claims(pg_temp.uid('teacher1'), 'aal1');
+select is(pg_temp.err($$select app.receipt_receiver_options(null, 5)$$), 'HMT_KHONG_CO_QUYEN', 'Giáo viên không chọn người nhận tiền');
 
 select * from finish();
 rollback;

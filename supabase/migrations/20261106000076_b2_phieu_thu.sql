@@ -547,6 +547,10 @@ begin
   if r.status_code <> 'NHAP' then
     perform app.raise_error('HMT_SAI_TRANG_THAI', 'Chỉ gửi được phiếu thu Nháp.');
   end if;
+  -- Luật (canvas TC02_nhap_loi): chuyển khoản bắt buộc có mã giao dịch trước khi gửi.
+  if r.payment_method_code = 'CHUYEN_KHOAN' and r.txn_ref is null then
+    perform app.raise_error('HMT_THIEU_MA_GIAO_DICH', 'Còn 1 ô bắt buộc: Mã giao dịch (chuyển khoản). Điền xong rồi bấm Trình quản lý.');
+  end if;
   select * into v_o from app.sales_order where id = r.order_id;
   if v_o.status_code <> 'DA_DUYET' then
     perform app.raise_error('HMT_DON_CHUA_DUYET', 'Đơn hàng không còn ở trạng thái đã duyệt.');
@@ -892,5 +896,38 @@ revoke execute on function app.create_receipt(uuid, jsonb), app.save_receipt(uui
 grant execute on function app.create_receipt(uuid, jsonb), app.save_receipt(uuid, jsonb), app.submit_receipt(uuid),
   app.approve_receipt_manager(uuid), app.reject_receipt(uuid, text), app.cancel_receipt(uuid, text, text),
   app.approve_receipt_accounting(uuid), app.order_payment_summary(uuid), app.list_receipts(jsonb, text, integer, integer), app.get_receipt(uuid) to authenticated;
+
+
+-- ---------------------------------------------------------------------------
+-- 8. Ô chọn "Người nhận tiền" của phiếu thu (TC-02): nhân sự đang hoạt động, cùng cơ sở với người gọi xếp đầu.
+-- app.receipt_receiver_options(tìm, số dòng): Ai gọi: người có quyền Phiếu thu · Tạo hoặc Sửa. Kết quả: mảng {id, name, branch_code, same_branch}.
+-- Chỉ nhân sự (không học sinh), không bị khoá; tìm theo tên; tối đa 20 dòng (ô chọn có tìm, không tải cả bảng).
+-- ---------------------------------------------------------------------------
+create or replace function app.receipt_receiver_options(p_search text default null, p_limit integer default 20)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_q text := nullif(app.fold_text(btrim(coalesce(p_search, ''))), '');
+begin
+  if not (app.has_permission('RECEIPT', 'TAO') or app.has_permission('RECEIPT', 'SUA')) then
+    perform app.raise_error('HMT_KHONG_CO_QUYEN', 'Bạn không có quyền chọn người nhận tiền.');
+  end if;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object('id', t.id, 'name', t.display_name, 'branch_code', t.branch_code, 'same_branch', t.same_branch)
+                     order by t.same_branch desc, t.display_name)
+      from (select u.id, u.display_name, b.code as branch_code, (u.branch_id = app.current_branch_id()) as same_branch
+              from app.user_account u join app.branch b on b.id = u.branch_id
+             where u.student_code is null and not u.is_locked
+               and (v_q is null or app.fold_text(u.display_name) like '%' || v_q || '%')
+             order by (u.branch_id = app.current_branch_id()) desc, u.display_name
+             limit least(greatest(coalesce(p_limit, 20), 1), 20)) t), '[]'::jsonb);
+end;
+$$;
+revoke execute on function app.receipt_receiver_options(text, integer) from public, anon;
+grant execute on function app.receipt_receiver_options(text, integer) to authenticated;
 
 select set_config('hmt.migration', '', false);
