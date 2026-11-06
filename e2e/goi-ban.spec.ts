@@ -48,9 +48,7 @@ test('Danh sách gói: có gói mẫu, lọc theo trạng thái và loại gói'
   await expect(table.getByRole('row', { name: /LC-TOAN-K09/ })).toHaveCount(0);
 });
 
-test('Tạo gói: mã tự ghép Loại-Môn-Khối, tạo xong có trong danh sách', async ({
-  page,
-}) => {
+test('Tạo gói: mã tự ghép Loại-Môn-Khối, tạo xong có trong danh sách', async ({ page }) => {
   await openList(page);
   await page.getByRole('button', { name: 'Tạo gói' }).click();
   const dialog = page.getByRole('dialog', { name: 'Tạo gói bán' });
