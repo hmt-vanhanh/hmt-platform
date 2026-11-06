@@ -369,6 +369,11 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
           setEditing(false);
           setDraft(draftOf(record));
         }}
+        headerActions={
+          <Button icon="printer" onClick={() => openFrom(`/crm/phieu-thu/${record.id}/in`)}>
+            In biên nhận
+          </Button>
+        }
         stageShowCode={false}
         stage={{ steps, current: record.status_code, forwardOnly: true, onSelect: () => undefined }}
         stageNote="Stage chỉ đọc, đổi bằng nút bên dưới."

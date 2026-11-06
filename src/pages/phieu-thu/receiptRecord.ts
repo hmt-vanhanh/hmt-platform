@@ -71,3 +71,11 @@ export const EVENT_TEXT: Record<string, string> = {
   TU_CHOI: 'Từ chối',
   HUY: 'Huỷ phiếu thu',
 };
+
+/** Nhãn đóng khung theo tình trạng: chỉ phiếu đã duyệt in sạch. */
+export function receiptStamp(status: ReceiptStatus): string | null {
+  if (status === 'NHAP') return 'BẢN NHÁP';
+  if (status === 'DA_GUI' || status === 'CHO_KE_TOAN') return 'CHỜ DUYỆT';
+  if (status === 'HUY') return 'ĐÃ HUỶ';
+  return null;
+}

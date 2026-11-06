@@ -81,6 +81,14 @@ test('Sale tạo phiếu thu nháp từ đơn Đã duyệt, sửa ghi chú, trì
   await page.getByRole('button', { name: 'Trình quản lý' }).click();
   await expect(page.getByText(/Đã trình, chờ quản lý duyệt/)).toBeVisible();
   await expect(page.getByRole('button', { name: 'Trình quản lý' })).toHaveCount(0);
+  // Bản in biên nhận (TC-07): nhãn CHỜ DUYỆT, số tiền, số điện thoại chỉ che ở bản in.
+  await page.getByRole('button', { name: 'In biên nhận' }).click();
+  await expect(page).toHaveURL(/\/crm\/phieu-thu\/[0-9a-f-]{36}\/in$/);
+  const sheet = page.getByRole('article', { name: 'BIÊN NHẬN' });
+  await expect(sheet.getByText('CHỜ DUYỆT')).toBeVisible();
+  await expect(sheet.getByText('1.000.000 đ')).toBeVisible();
+  await expect(sheet.getByText(/\d{4} \*\*\* \d{3}/)).toBeVisible();
+  await expectAccessible(page);
 });
 
 test('Trưởng cơ sở duyệt phiếu: chuyển Kế toán, không còn nút Duyệt cho quản lý', async ({

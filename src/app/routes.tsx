@@ -45,6 +45,10 @@ const ReceiptRecordPage = lazyScreen(
   () => import('../pages/phieu-thu/ReceiptRecordPage'),
   'ReceiptRecordPage',
 );
+const ReceiptPrintPage = lazyScreen(
+  () => import('../pages/phieu-thu/ReceiptPrintPage'),
+  'ReceiptPrintPage',
+);
 const ReceiptListPage = lazyScreen(
   () => import('../pages/phieu-thu/ReceiptListPage'),
   'ReceiptListPage',
@@ -205,6 +209,14 @@ export const routes: RouteObject[] = [
             element: (
               <GatedCrmEntry slug="phieu-thu">
                 <ReceiptListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'phieu-thu/:id/in',
+            element: (
+              <GatedCrmEntry slug="phieu-thu">
+                <ReceiptPrintPage />
               </GatedCrmEntry>
             ),
           },
