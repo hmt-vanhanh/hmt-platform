@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inputOf, reasonText, receiptSteps, txnRefError, type ReceiptDraft } from './receiptRecord';
+import { inputOf, reasonText, receiptSteps, type ReceiptDraft } from './receiptRecord';
 
 const draft: ReceiptDraft = {
   amount: 7000000,
@@ -17,11 +17,6 @@ describe('receiptRecord', () => {
   it('thanh tình trạng: Huỷ thay cho Đã duyệt', () => {
     expect(receiptSteps('NHAP').at(-1)).toBe('DA_DUYET');
     expect(receiptSteps('HUY').at(-1)).toBe('HUY');
-  });
-  it('chuyển khoản thiếu mã giao dịch bị báo, hình thức khác thì không', () => {
-    expect(txnRefError(draft, 'CHUYEN_KHOAN')).not.toBeNull();
-    expect(txnRefError({ ...draft, txnRef: 'FT1' }, 'CHUYEN_KHOAN')).toBeNull();
-    expect(txnRefError({ ...draft, paymentMethod: 'TIEN_MAT' }, 'CHUYEN_KHOAN')).toBeNull();
   });
   it('dữ liệu gửi: ô trống thành null', () => {
     expect(inputOf(draft)).toMatchObject({

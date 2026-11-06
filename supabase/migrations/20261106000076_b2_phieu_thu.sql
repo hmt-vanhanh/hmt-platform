@@ -547,10 +547,6 @@ begin
   if r.status_code <> 'NHAP' then
     perform app.raise_error('HMT_SAI_TRANG_THAI', 'Chỉ gửi được phiếu thu Nháp.');
   end if;
-  -- Luật (canvas TC02_nhap_loi): chuyển khoản bắt buộc có mã giao dịch trước khi gửi.
-  if r.payment_method_code = 'CHUYEN_KHOAN' and r.txn_ref is null then
-    perform app.raise_error('HMT_THIEU_MA_GIAO_DICH', 'Còn 1 ô bắt buộc: Mã giao dịch (chuyển khoản). Điền xong rồi bấm Trình quản lý.');
-  end if;
   select * into v_o from app.sales_order where id = r.order_id;
   if v_o.status_code <> 'DA_DUYET' then
     perform app.raise_error('HMT_DON_CHUA_DUYET', 'Đơn hàng không còn ở trạng thái đã duyệt.');

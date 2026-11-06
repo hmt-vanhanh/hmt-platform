@@ -48,13 +48,6 @@ export function inputOf(d: ReceiptDraft): ReceiptInput {
   };
 }
 
-/** Hình thức chuyển khoản bắt buộc mã giao dịch (hàm DB cũng kiểm; đây chỉ báo sớm tại ô). */
-export function txnRefError(draft: ReceiptDraft, transferCode: string): string | null {
-  return draft.paymentMethod === transferCode && draft.txnRef.trim() === ''
-    ? 'Bắt buộc nhập mã giao dịch với chuyển khoản.'
-    : null;
-}
-
 /** Lý do gửi hàm từ chối, huỷ: tên lý do, kèm ghi chú nếu có ("Sai chứng từ: ghi chú"). */
 export function reasonText(reasonName: string, note: string): string {
   const extra = note.trim();

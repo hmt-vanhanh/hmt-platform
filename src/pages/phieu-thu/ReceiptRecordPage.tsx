@@ -30,7 +30,6 @@ import {
   inputOf,
   reasonText,
   receiptSteps,
-  txnRefError,
   type ReceiptDraft,
 } from './receiptRecord';
 import type { ReceiptRecord } from './receiptTypes';
@@ -45,8 +44,6 @@ import {
   useReceiverOptions,
   useRefreshReceipt,
 } from './useReceiptData';
-
-const TRANSFER_CODE = 'CHUYEN_KHOAN';
 
 const toDate = (key: string): Date | null => {
   const [y, m, d] = key.split('-').map(Number);
@@ -118,7 +115,6 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
   }));
   const isDraft = record.status_code === 'NHAP';
   const order = useOrder(isDraft || tab === 'lines' ? record.order.id : undefined);
-  const txnProblem = editing ? txnRefError(draft, TRANSFER_CODE) : null;
 
   async function run(key: string, action: () => Promise<void>, message: string) {
     if (busy) return;
@@ -224,10 +220,8 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
           />
           <DetailField
             label="Mã giao dịch"
-            required={draft.paymentMethod === TRANSFER_CODE}
             mode={editing ? 'edit' : 'view'}
             value={record.txn_ref ?? '—'}
-            error={txnProblem}
             editor={
               <TextField
                 label="Mã giao dịch"
@@ -384,7 +378,7 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
               <Button
                 variant="primary"
                 loading={busy === 'gui'}
-                disabled={editing || txnProblem !== null}
+                disabled={editing}
                 onClick={() =>
                   void run(
                     'gui',
@@ -529,7 +523,7 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
               <DetailField
                 label="Đơn đã thu"
                 mode="view"
-                value={`${formatMoney(payment.paid)} / ${formatMoney(payment.total)} · còn ${formatMoney(payment.remaining)}`}
+                value={`${formatMoney(payment.paid)} / ${formatMoney(payment.total)} · còn ${formatMoney(payment.remaining)} · ${payment.deposit_reached ? 'đã đủ cọc' : 'chưa đủ cọc'}`}
               />
             </dl>
           </section>

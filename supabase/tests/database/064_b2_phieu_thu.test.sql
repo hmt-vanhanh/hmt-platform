@@ -141,8 +141,9 @@ select is(pg_temp.err($$select app.save_receipt(pg_temp.r('p1'), '{"amount": 500
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 
 -- ================= Gửi, quản lý duyệt (R-TIEN-01, R-HT-06) =================
+-- Anh chốt 06/11 (Q-B1): mã giao dịch KHÔNG bắt buộc với mọi hình thức; kế toán thấy khi duyệt và có thể từ chối nếu thiếu.
 select app.save_receipt(pg_temp.r('p1'), '{"amount": 1000000, "payment_method_code": "CHUYEN_KHOAN"}');
-select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p1'))$$), 'HMT_THIEU_MA_GIAO_DICH', 'Chặn: chuyển khoản chưa có mã giao dịch thì không gửi được');
+select is((select txn_ref from app.receipt where id = pg_temp.r('p1')), null, 'Q-B1: chuyển khoản không có mã giao dịch vẫn lưu được');
 select app.save_receipt(pg_temp.r('p1'), '{"amount": 1000000, "payment_method_code": "CHUYEN_KHOAN", "txn_ref": "GD001"}');
 select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p1'))$$), null, 'Đúng: người lập gửi phiếu thu');
 select is(pg_temp.rst('p1'), 'DA_GUI', 'Phiếu về Đã gửi');
