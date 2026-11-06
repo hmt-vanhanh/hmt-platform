@@ -38,7 +38,7 @@ Cổng xong khi **tất cả** các mục sau đạt (em báo từng mục khi x
 7. **Bộ chuyển và nối**: bộ chuyển Cơ hội (xong), Phụ huynh, Học sinh, Ghi danh, Số dư (viết khi anh chốt ngày); **bảng ghép 7 người phụ trách Cơ hội** với tài khoản nhân sự; chức năng nối Phụ huynh, Học sinh theo SĐT đã làm.
 8. **Diễn tập đầy đủ xong** trên staging bằng dữ liệu giả lớn, đạt tiêu chí mục 3.
 9. **Sao lưu đêm** của bản chạy thật chạy được và đã khôi phục thử (anh làm).
-10. **Mỗi cơ sở có người duyệt phiếu thu bước quản lý:** CS1, CS2, CS4 đã có Trưởng cơ sở trong file nhân sự; **CS5 chưa có**. Anh chốt tạm dùng quản lý CS4 duyệt cho CS5, nhưng **luật hiện hành không cho người duyệt đa cơ sở** (xem mục 5): cần PR "cơ sở phụ của người dùng" (ước 6 đến 8 giờ) hoặc có một Trưởng cơ sở thật ở CS5 trước khi dùng phiếu thu thật.
+10. **Mỗi cơ sở có người duyệt phiếu thu bước quản lý:** CS1, CS2, CS4 có Trưởng cơ sở trong file nhân sự. **CS5 có tài khoản quản lý tạm do người thật giữ** (anh chốt 06/11): "Quản lý CS5 (tạm)", vai BRANCH_MANAGER, cơ sở CS5, do người quản lý CS4 giữ (một người thật, không dùng chung, không phải người lập phiếu CS5); thêm một dòng vào bộ chuyển Người dùng (tổng nạp 112, tên đăng nhập theo quy tắc, email quy ước). **Đổi tài khoản này khi CS5 có Trưởng cơ sở** (xem "Việc cần đổi sau"). Không làm PR "cơ sở phụ".
 11. **Dự phòng bước kế toán:** R-HT-01 cho Admin gán tạm vai Kế toán cho người làm thay khi kế toán vắng (có nhật ký, có thời hạn); **cột thời hạn của vai trò chưa có** nên hiện phải gỡ vai tay; cân nhắc làm vai trò có hạn trước khi nạp.
 
 Không thuộc cổng (làm sau): voucher, Aftersale phiếu nhóm B, C, báo cáo, Cổng học tập.
@@ -72,3 +72,26 @@ Kết quả quét 05/11 (anh đã duyệt): không có khoá bí mật; email v�
 5. **Cấu hình CI**: secrets chỉ nằm ở Settings của repo (không lộ khi công khai), nhưng workflow chạy được bởi PR từ fork với quyền đọc: kiểm `pull_request_target`, quyền `permissions`, bài kiểm cách ly với hmt-prod.
 6. **Email còn trong lịch sử cũ** (anh đã chấp nhận ở 05/11): xác nhận lại khi mở.
 7. **Sau khi mở:** bật quét bí mật (secret scanning, push protection) trên GitHub.
+
+## 6. Việc cần đổi sau (ghi nhận 06/11)
+
+- **Tài khoản "Quản lý CS5 (tạm)":** khi CS5 có Trưởng cơ sở thì Admin gán vai Trưởng cơ sở cho người đó (màn Người dùng), gỡ vai và khoá tài khoản tạm; phiếu thu đang chờ ở bước quản lý chuyển người duyệt bằng "Chuyển người duyệt" trước khi khoá.
+- **Cột thời hạn cho vai tạm của kế toán** (câu d, R-HT-01 "có thời hạn"): **làm sau 28/11**, chưa làm. Trước đó, kế toán vắng thì Admin gán tạm vai Kế toán cho người làm thay và gỡ vai bằng tay, có nhật ký.
+- **Người dùng ở nhiều cơ sở** (danh sách cơ sở theo người): hoãn, không làm PR "cơ sở phụ".
+
+## 7. Quét repo trước khi mở công khai: kế hoạch và giờ-ước (bắt đầu sáng 07/11, anh duyệt kết quả rồi tự đổi chế độ repo)
+
+Một phiên, không đẩy commit chỉ để thử CI, gom lại, chạy `check:all` trên máy. Chưa đổi chế độ repo. Báo kết quả từng mục.
+
+| # | Mục quét | Cách làm | Giờ-ước |
+|---|---|---|---|
+| 1 | Khoá và token | gitleaks toàn lịch sử và mọi nhánh, quét tay các mẫu, file mới từ 05/11 | 1 |
+| 2 | Dữ liệu thật trong lịch sử | file xlsx, csv, dump, `_inbox`; đối chiếu trong bộ nhớ với file nhân sự và các file nạp đang có (không in); tài liệu, ảnh chụp | 2 |
+| 3 | Seed và bài kiểm | số điện thoại, tên trong seed, 063, 073, các bài kiểm mới | 0,5 |
+| 4 | Tài liệu nội bộ công khai theo | liệt kê `CLAUDE.md`, `docs/`, `design/` để anh quyết | 0,5 |
+| 5 | Cấu hình CI | workflow cho phép PR từ fork, `pull_request_target`, `permissions`, secrets, bài kiểm cách ly hmt-prod | 1 |
+| 6 | Email trong lịch sử cũ | đề xuất cách xử lý **không force-push main** (xem dưới) | 1 |
+| 7 | Bật secret scanning | các bước chủ repo bật secret scanning và push protection (anh làm trên trình duyệt) | 0,5 |
+| | **Cộng** | | **6,5** |
+
+**Đề xuất xử lý email trong lịch sử cũ (không force-push `main`):** (a) chấp nhận: email là địa chỉ liên hệ, không phải khoá; hoặc (b) **tạo repo công khai mới** từ cây thư mục hiện tại (đã dùng nhãn thay email) với lịch sử gộp một commit, repo `hmt-platform` hiện tại giữ riêng tư làm kho lịch sử; mất lịch sử PR trong repo công khai, phải gắn lại Cloudflare và Secrets (khoảng 2 đến 3 giờ-ước); hoặc (c) viết lại lịch sử bằng `git filter-repo` trên **bản sao** rồi đẩy sang repo công khai mới, giữ commit nhưng đổi email (khoảng 3 đến 4 giờ-ước). `main` của repo riêng tư không bị đụng ở cả ba cách.
