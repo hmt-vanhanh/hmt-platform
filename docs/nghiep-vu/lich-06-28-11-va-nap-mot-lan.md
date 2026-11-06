@@ -16,11 +16,14 @@ Bản chạy thật **không cập nhật 07/11**: cập nhật một lần cùn
 | 12/11 | **Cập nhật bản chạy thật (anh làm qua `hmt-deploy`, kèm B2, nạp 110 tài khoản nhân sự)**; ưu đãi linh hoạt (mặc định 5%); nạp Số dư sổ chỉ đọc; màn Cơ sở và phòng học | 26 |
 | 13 đến 14/11 | Đăng nhập bằng tên đăng nhập; giờ lưới lịch 7 đến 21, thời lượng lịch hẹn, phiếu test thành tham số; chỉnh màn Nhập theo khung Design, nút **Tải file mẫu**; Thu nợ đầu kỳ và "Dùng số dư" | 34 |
 | 15 đến 21/11 | Đào tạo: lớp, thời khoá biểu, ghi danh, buổi học, điểm danh (phần tối thiểu), nối ghi danh với phiếu thu | 190 |
-| 22 đến 25/11 | Cổng giáo viên: lịch dạy, việc cần làm, điểm danh, nhận xét buổi, BTVN | 110 |
-| 26 đến 28/11 | Aftersale tối thiểu: lõi ticket, SLA, màn cấu hình, ticket giáo viên, phiếu 1 (cập nhật hồ sơ); phiếu 2 đến 4 nếu Đào tạo đủ | 80 |
-| **Cộng** | | **562** |
+| 22 đến 23/11 | **Chuẩn bị nạp một lần (anh chốt Q-N1):** bộ chuyển Phụ huynh, Học sinh, Ghi danh, Số dư; bảng ghép 7 người phụ trách Cơ hội với tài khoản nhân sự; diễn tập đầy đủ trên staging bằng dữ liệu giả lớn (hai lần, có hoàn tác); nạp thử 3 dòng mỗi loại trên bản chạy thật | 46 |
+| 24 đến 27/11 | **Nạp thật một lần (dự kiến 25/11)** và theo dõi, sửa lỗi sau nạp (khoảng 8); Cổng giáo viên: lịch dạy, việc cần làm, điểm danh, nhận xét buổi (phần tối thiểu, phần BTVN lùi nếu vượt) | 110 |
+| 28/11 | Aftersale: chỉ lõi ticket và SLA (A1a, A1b) | 28 |
+| **Cộng** | | **608** |
 
-Nhu cầu đầy đủ ước 520 đến 780 giờ-ước so với công suất khoảng 690 (23 ngày): **sát trần**. Đào tạo, Cổng giáo viên, Aftersale là phần có khả năng không xong hết; cam kết tối thiểu như đã chốt, phần còn lại ghi "làm tay" hoặc sau 28/11. Nếu chạy hai phiên song song sau 12/11 (anh quyết sau khi xem phút CI) thì Đào tạo và Cổng giáo viên có thể xong trọn.
+**Phần lùi sau 28/11 nếu vượt công suất:** Aftersale giao diện (A2), ticket giáo viên trên cổng (A3), phiếu nghiệp vụ nền và phiếu 1 đến 4 (A4, A5); Cổng giáo viên: BTVN, xuất nhận xét. Anh chốt bản cuối khi thấy tiến độ thật ở 21/11.
+
+Nhu cầu đầy đủ ước 560 đến 830 giờ-ước so với công suất khoảng 690 (23 ngày): **sát trần, nhiều khả năng vượt ở Aftersale và Cổng giáo viên**. Đào tạo, Cổng giáo viên, Aftersale là phần có khả năng không xong hết; cam kết tối thiểu như đã chốt, phần còn lại ghi "làm tay" hoặc sau 28/11. Nếu chạy hai phiên song song sau 12/11 (anh quyết sau khi xem phút CI) thì Đào tạo và Cổng giáo viên có thể xong trọn.
 
 ## 2. "Cổng CRM xong": điều kiện để anh chốt ngày nạp một lần
 
@@ -35,6 +38,8 @@ Cổng xong khi **tất cả** các mục sau đạt (em báo từng mục khi x
 7. **Bộ chuyển và nối**: bộ chuyển Cơ hội (xong), Phụ huynh, Học sinh, Ghi danh, Số dư (viết khi anh chốt ngày); **bảng ghép 7 người phụ trách Cơ hội** với tài khoản nhân sự; chức năng nối Phụ huynh, Học sinh theo SĐT đã làm.
 8. **Diễn tập đầy đủ xong** trên staging bằng dữ liệu giả lớn, đạt tiêu chí mục 3.
 9. **Sao lưu đêm** của bản chạy thật chạy được và đã khôi phục thử (anh làm).
+10. **Mỗi cơ sở có người duyệt phiếu thu bước quản lý:** CS1, CS2, CS4 đã có Trưởng cơ sở trong file nhân sự; **CS5 chưa có**. Anh chốt tạm dùng quản lý CS4 duyệt cho CS5, nhưng **luật hiện hành không cho người duyệt đa cơ sở** (xem mục 5): cần PR "cơ sở phụ của người dùng" (ước 6 đến 8 giờ) hoặc có một Trưởng cơ sở thật ở CS5 trước khi dùng phiếu thu thật.
+11. **Dự phòng bước kế toán:** R-HT-01 cho Admin gán tạm vai Kế toán cho người làm thay khi kế toán vắng (có nhật ký, có thời hạn); **cột thời hạn của vai trò chưa có** nên hiện phải gỡ vai tay; cân nhắc làm vai trò có hạn trước khi nạp.
 
 Không thuộc cổng (làm sau): voucher, Aftersale phiếu nhóm B, C, báo cáo, Cổng học tập.
 
@@ -49,3 +54,21 @@ Mục tiêu: nạp một lần trên bản thật chỉ chạy đúng thứ tự
 5. **Hoàn tác**: câu SQL xoá sạch dữ liệu diễn tập trên staging (em soạn, anh chạy); tập hai lần.
 6. **Tiêu chí đạt**: hai lần diễn tập liên tiếp cho cùng kết quả đếm; không lỗi hệ thống; mỗi lô dưới 2 phút; không dòng nào mất.
 7. **Trên bản chạy thật**: nạp thử 3 dòng thật mỗi loại, anh kiểm, rồi nạp toàn bộ; đối chiếu số dòng với `app.import_log`.
+
+## 4. Số phút GitHub Actions và hai phiên song song
+
+- **Đã dùng (repo `hmt-platform`, từ 01/11):** 538 phút tính tiền trong 41 lượt chạy (04/11: 187, 05/11: 350). Hoá đơn của anh (4,51 đô trong 5 ngày đầu tháng) lệch với số này (em không thấy phần chênh: có thể từ `hmt-deploy`, `hmt-v2` hoặc làm tròn); em **không xem được trang Billing**, anh xem số chính thức (Settings, Billing and plans, Actions).
+- **Còn lại (ước):** hạn mức 12 đô tương đương 2.000 phút Linux ở giá 0,006 đô mỗi phút; nếu hoá đơn thực tế gấp khoảng 2,6 lần số phút của repo này (như đã thấy) thì còn khoảng 220 phút, nếu không thì còn khoảng 1.460 phút.
+- **Mức dùng dự kiến:** sau khi giảm phút CI (#171), một PR có code tốn khoảng 19 đến 28 phút; một phiên làm 8 đến 10 PR mỗi ngày tốn khoảng 200 phút mỗi ngày. Một phiên: **hết hạn mức khoảng 10 đến 14/11 (ước thấp) hoặc 08 đến 09/11 (nếu hoá đơn gấp 2,6)**. Hai phiên song song: hết nhanh gấp đôi (khoảng 400 phút mỗi ngày).
+- **Kết luận:** chạy hai phiên từ 13/11 gần như chắc chắn cần repo công khai (hoặc thêm thanh toán, anh đã nói không). Nên anh quyết sớm và chạy quét trước (mục 5).
+
+## 5. Danh sách quét cần anh duyệt nếu phải mở repo công khai (chỉ lập danh sách, chưa quét lại)
+
+Kết quả quét 05/11 (anh đã duyệt): không có khoá bí mật; email và tên tài khoản vận hành đã thay bằng nhãn trong bản hiện tại. Trước khi mở công khai quét lại:
+1. **Khoá và token** trong toàn bộ lịch sử và mọi nhánh: gitleaks cộng quét tay các mẫu `sb_secret_`, JWT, khoá riêng tư, token Cloudflare, mã Turnstile, chuỗi kết nối DB (kể cả file mới từ 05/11: `import-users`, bộ chuyển, bài kiểm).
+2. **Dữ liệu thật** trong lịch sử commit: file xlsx, csv, dump SQL, `_inbox`; số điện thoại, email, họ tên thật (đối chiếu với file nhân sự và các file nạp đang có trên máy, trong bộ nhớ, không in); tài liệu và ảnh chụp màn hình (`docs/anh-chup/`) có dữ liệu thật không.
+3. **Seed và bài kiểm**: không có tên, SĐT thật của học sinh, phụ huynh (CLAUDE.md đã cấm); kiểm các số 20 file đã liệt kê 05/11 và file bài kiểm mới (063, 073).
+4. **Tài liệu nội bộ** công khai theo: `CLAUDE.md`, `docs/`, `design/` (anh cân nhắc có chấp nhận lộ thiết kế và nghiệp vụ không).
+5. **Cấu hình CI**: secrets chỉ nằm ở Settings của repo (không lộ khi công khai), nhưng workflow chạy được bởi PR từ fork với quyền đọc: kiểm `pull_request_target`, quyền `permissions`, bài kiểm cách ly với hmt-prod.
+6. **Email còn trong lịch sử cũ** (anh đã chấp nhận ở 05/11): xác nhận lại khi mở.
+7. **Sau khi mở:** bật quét bí mật (secret scanning, push protection) trên GitHub.
