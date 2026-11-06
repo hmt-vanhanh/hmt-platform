@@ -38,7 +38,7 @@ export function isMoney(file: string): boolean {
 /**
  * Cần chạy Playwright trên PR (Q-21, anh chốt 06/11): CHỈ khi PR có migration hoặc đụng tiền (isMoney). Nhãn `full-ci` ép chạy (scripts/ci-changes.sh);
  * không lấy được danh sách file thì chạy. PR khác: Code dán kết quả `npm run check:all` trên máy (commit, số bài qua) vào bình luận PR; nhánh main sau khi gộp
- * vẫn chạy đủ (deploy-staging.yml). Đổi cho từng loại file: xem bảng trong mô tả PR Q-21.
+ * KHÔNG chạy đủ mỗi lần gộp: main chạy đủ theo lịch đêm khi có commit mới (ci.yml, job gate) và chạy tay trước đợt cập nhật bản thật (Q-37). Đổi cho từng loại file: xem bảng trong mô tả PR Q-21.
  */
 export function needsE2e(files: string[]): boolean {
   if (files.length === 0) return true;
