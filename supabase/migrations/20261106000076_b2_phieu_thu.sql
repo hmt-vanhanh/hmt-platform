@@ -74,6 +74,7 @@ create table app.receipt (
   cancelled_at timestamptz,
   cancelled_by uuid,
   legacy_ref text,
+  search_text text not null default '',
   created_at timestamptz not null default now(),
   created_by uuid,
   updated_at timestamptz not null default now(),
@@ -90,12 +91,56 @@ create index receipt_parent_idx on app.receipt (parent_id);
 -- Danh sách theo cơ sở và trạng thái (cột lọc, RLS); hàng chờ kế toán.
 create index receipt_branch_status_idx on app.receipt (branch_id, status_code, created_at desc);
 create index receipt_collect_branch_idx on app.receipt (collect_branch_id);
+-- Hàng chờ kế toán (TC-04) xem MỌI cơ sở: chỉ mục riêng cho phiếu Chờ kế toán, đã xếp mới nhất trước (EXPLAIN 20.000 phiếu: trước đó quét cả bảng).
+create index receipt_waiting_accounting_idx on app.receipt (created_at desc, id) where status_code = 'CHO_KE_TOAN';
 -- Hàng chờ "việc của tôi duyệt" ở bước quản lý.
 create index receipt_approver_idx on app.receipt (assigned_approver_id) where status_code = 'DA_GUI';
 create index receipt_target_line_idx on app.receipt (target_line_id) where target_line_id is not null;
 create index receipt_receiver_idx on app.receipt (receiver_id) where receiver_id is not null;
+-- Tìm theo mã phiếu, mã đơn, mã và tên phụ huynh, SĐT (ô tìm của TC-01): cột search_text đã gấp dấu, chỉ mục trigram để LIKE '%…%' không quét cả bảng.
+create index receipt_search_idx on app.receipt using gin (search_text gin_trgm_ops);
 
 select app.apply_standard('app.receipt');
+
+-- Chữ để tìm của phiếu thu: mã phiếu, mã đơn, mã cũ, mã và tên phụ huynh, SĐT; đã gấp dấu, chữ thường.
+create or replace function app.receipt_search_text(p_receipt app.receipt)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select app.fold_text(p_receipt.code || ' ' || coalesce((select o.code from app.sales_order o where o.id = p_receipt.order_id), '')
+                       || ' ' || coalesce((select pa.code || ' ' || pa.full_name || ' ' || pa.phone from app.parent pa where pa.id = p_receipt.parent_id), '')
+                       || ' ' || coalesce(p_receipt.legacy_ref, '') || ' ' || coalesce(p_receipt.txn_ref, ''));
+$$;
+create or replace function app.tg_receipt_search_text()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.search_text := app.receipt_search_text(new);
+  return new;
+end;
+$$;
+create trigger receipt_search_text before insert or update of txn_ref, legacy_ref on app.receipt
+  for each row execute function app.tg_receipt_search_text();
+-- Phụ huynh đổi tên hoặc SĐT thì chữ để tìm của các phiếu thu tính lại (như đơn hàng).
+create or replace function app.tg_parent_refresh_receipt_search()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if new.full_name is distinct from old.full_name or new.phone is distinct from old.phone then
+    update app.receipt r set search_text = app.receipt_search_text(r) where r.parent_id = new.id;
+  end if;
+  return null;
+end;
+$$;
+create trigger parent_refresh_receipt_search after update on app.parent
+  for each row execute function app.tg_parent_refresh_receipt_search();
 
 -- Lịch sử phiếu thu (chỉ thêm).
 create table app.receipt_event (
@@ -782,11 +827,7 @@ begin
        and (not v_wait_acc or r.status_code = 'CHO_KE_TOAN')
        and (v_from is null or r.created_at >= v_from)
        and (v_to is null or r.created_at < v_to)
-       and (v_q is null
-            or lower(r.code) like '%' || v_q || '%'
-            or exists (select from app.sales_order o where o.id = r.order_id and lower(o.code) like '%' || v_q || '%')
-            or exists (select from app.parent p where p.id = r.parent_id
-                          and (app.fold_text(p.full_name) like '%' || v_q || '%' or p.phone like '%' || v_q || '%')))
+       and (v_q is null or r.search_text like '%' || v_q || '%')
   ),
   page as (
     select * from f

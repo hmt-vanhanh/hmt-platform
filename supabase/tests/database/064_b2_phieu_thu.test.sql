@@ -264,6 +264,10 @@ select is((app.list_receipts('{}', 'created_desc', 2, 0) -> 'rows')::jsonb -> 0 
 select is(jsonb_array_length(app.list_receipts('{}', 'created_desc', 2, 0) -> 'rows'), 2, 'Danh sách: phân trang ở máy chủ, giới hạn số dòng');
 select is((app.list_receipts(jsonb_build_object('q', 'phieu thu')) ->> 'total')::int >= 5, true, 'Danh sách: tìm theo tên phụ huynh (bỏ dấu)');
 select is((app.list_receipts('{"q": "0900007001"}') ->> 'total')::int >= 2, true, 'Danh sách: tìm theo SĐT phụ huynh');
+select is((app.list_receipts(jsonb_build_object('q', lower((select code from app.receipt where id = pg_temp.r('p1'))))) ->> 'total')::int, 1, 'Danh sách: tìm theo mã phiếu');
+select is((app.list_receipts(jsonb_build_object('q', lower((select o.code from app.receipt r join app.sales_order o on o.id = r.order_id where r.id = pg_temp.r('p1'))))) ->> 'total')::int >= 1, true, 'Danh sách: tìm theo mã đơn');
+select pg_temp.sudo($$update app.parent set full_name = 'Chị Đổi Tên Mới' where id = (select parent_id from app.receipt where id = pg_temp.r('p1'))$$);
+select is((app.list_receipts('{"q": "doi ten moi"}') ->> 'total')::int >= 1, true, 'Danh sách: phụ huynh đổi tên thì tìm theo tên mới được (chữ để tìm tính lại)');
 select is(app.get_receipt(pg_temp.r('p6')) -> 'actions', '["sua", "gui", "huy"]'::jsonb, 'Bản ghi: người lập thấy Sửa, Gửi, Huỷ ở phiếu Nháp');
 select is(app.get_receipt(pg_temp.r('p1')) -> 'money_in' ->> 'amount', '1000000', 'Bản ghi: khoản tiền vào của phiếu đã duyệt');
 select is((select sum((x ->> 'amount')::bigint)::int from jsonb_array_elements(app.get_receipt(pg_temp.r('p1')) -> 'money_in' -> 'allocations') x), 1000000, 'Bản ghi: phần chia tiền về dòng');
