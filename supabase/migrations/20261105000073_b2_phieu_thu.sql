@@ -734,14 +734,163 @@ begin
 end;
 $$;
 
+-- ---------------------------------------------------------------------------
+-- 7. Hàm đọc: danh sách và bản ghi phiếu thu (TC-01, TC-02, TC-04)
+-- ---------------------------------------------------------------------------
+-- app.list_receipts(bộ lọc, sắp xếp, số dòng, vị trí): danh sách phiếu thu có phân trang ở máy chủ (R-HT, hiệu năng: mặc định theo tham số, tối đa
+-- list_page_size_max). Ai gọi: người có quyền Phiếu thu · Xem (phạm vi cơ sở hoặc toàn hệ thống). Bộ lọc p_filters: q (tìm mã phiếu, mã đơn, tên và
+-- SĐT phụ huynh), status (mảng), branch_id, order_id, parent_id, mine (phiếu của tôi), waiting_manager (Đã gửi chờ tôi duyệt bước quản lý),
+-- waiting_accounting (Chờ kế toán, TC-04), created_from, created_to. Kết quả: {total, rows}.
+create or replace function app.list_receipts(p_filters jsonb default '{}'::jsonb, p_sort text default 'created_desc', p_limit integer default null,
+                                             p_offset integer default 0)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_scope text := app.permission_scope('RECEIPT', 'XEM');
+  v_my_branch uuid := app.current_branch_id();
+  v_limit integer := least(greatest(coalesce(p_limit, app.get_setting_int('list_page_size_default')), 1), app.get_setting_int('list_page_size_max'));
+  v_offset integer := greatest(coalesce(p_offset, 0), 0);
+  v_q text := app.fold_text(nullif(btrim(coalesce(p_filters ->> 'q', '')), ''));
+  v_status text[] := array(select jsonb_array_elements_text(p_filters -> 'status'));
+  v_branch uuid := nullif(p_filters ->> 'branch_id', '')::uuid;
+  v_order uuid := nullif(p_filters ->> 'order_id', '')::uuid;
+  v_parent uuid := nullif(p_filters ->> 'parent_id', '')::uuid;
+  v_mine boolean := coalesce((p_filters ->> 'mine')::boolean, false);
+  v_wait_mgr boolean := coalesce((p_filters ->> 'waiting_manager')::boolean, false);
+  v_wait_acc boolean := coalesce((p_filters ->> 'waiting_accounting')::boolean, false);
+  v_from timestamptz := nullif(p_filters ->> 'created_from', '')::timestamptz;
+  v_to timestamptz := nullif(p_filters ->> 'created_to', '')::timestamptz;
+  v_result jsonb;
+begin
+  if v_scope is null then
+    perform app.raise_error('HMT_KHONG_CO_QUYEN', 'Bạn không có quyền xem danh sách phiếu thu.');
+  end if;
+  with f as not materialized (
+    select r.*
+      from app.receipt r
+     where (v_scope = 'TOAN_HE_THONG' or r.branch_id = v_my_branch)
+       and (cardinality(v_status) = 0 or r.status_code = any (v_status))
+       and (v_branch is null or r.branch_id = v_branch)
+       and (v_order is null or r.order_id = v_order)
+       and (v_parent is null or r.parent_id = v_parent)
+       and (not v_mine or r.created_by = auth.uid())
+       and (not v_wait_mgr or (r.status_code = 'DA_GUI' and r.assigned_approver_id = auth.uid()))
+       and (not v_wait_acc or r.status_code = 'CHO_KE_TOAN')
+       and (v_from is null or r.created_at >= v_from)
+       and (v_to is null or r.created_at < v_to)
+       and (v_q is null
+            or lower(r.code) like '%' || v_q || '%'
+            or exists (select from app.sales_order o where o.id = r.order_id and lower(o.code) like '%' || v_q || '%')
+            or exists (select from app.parent p where p.id = r.parent_id
+                          and (app.fold_text(p.full_name) like '%' || v_q || '%' or p.phone like '%' || v_q || '%')))
+  ),
+  page as (
+    select * from f
+     order by case when p_sort = 'created_asc' then f.created_at end asc,
+              case when p_sort = 'amount_desc' then f.amount end desc,
+              f.created_at desc, f.id
+     limit v_limit offset v_offset
+  )
+  select jsonb_build_object(
+           'total', (select count(*) from f),
+           'rows', coalesce(jsonb_agg(jsonb_build_object(
+             'id', p.id, 'code', p.code, 'status_code', p.status_code,
+             'status', (select c.name from app.catalog_item c where c.catalog_code = 'RECEIPT_STATUS' and c.code = p.status_code),
+             'order_id', p.order_id, 'order_code', o.code, 'parent_id', p.parent_id, 'parent_code', par.code, 'parent_name', par.full_name,
+             'amount', p.amount, 'payment_method_code', p.payment_method_code,
+             'payment_method', (select c.name from app.catalog_item c where c.catalog_code = 'PAYMENT_METHOD' and c.code = p.payment_method_code),
+             'paid_on', p.paid_on, 'branch_code', b.code, 'collect_branch_code', cb.code,
+             'created_at', p.created_at, 'created_by_name', app.staff_display_name(p.created_by),
+             'approver_name', app.staff_display_name(p.assigned_approver_id), 'submitted_at', p.submitted_at)
+             order by case when p_sort = 'created_asc' then p.created_at end asc,
+                      case when p_sort = 'amount_desc' then p.amount end desc,
+                      p.created_at desc, p.id), '[]'::jsonb))
+    into v_result
+    from page p
+    join app.branch b on b.id = p.branch_id
+    join app.branch cb on cb.id = p.collect_branch_id
+    join app.parent par on par.id = p.parent_id
+    join app.sales_order o on o.id = p.order_id;
+  return v_result;
+end;
+$$;
+
+-- app.get_receipt(phiếu): bản ghi phiếu thu kèm đơn, tóm tắt thanh toán của đơn, lịch sử, khoản tiền vào và phần chia, và các việc người gọi làm được
+-- ở trạng thái hiện tại (actions) để giao diện chỉ hiện nút đúng, không lặp luật quyền. Ai gọi: người có quyền Phiếu thu · Xem ở cơ sở của phiếu.
+create or replace function app.get_receipt(p_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  r app.receipt;
+  v_o app.sales_order;
+  v_actions text[] := array[]::text[];
+  v_me uuid := auth.uid();
+begin
+  select * into r from app.receipt where id = p_id;
+  if r.id is null then
+    perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy phiếu thu.');
+  end if;
+  perform app.assert_can('RECEIPT', 'XEM', r.branch_id);
+  select * into v_o from app.sales_order where id = r.order_id;
+  if r.status_code = 'NHAP' and r.created_by is not distinct from v_me and app.can_see_branch('RECEIPT', 'TAO', r.branch_id) then
+    v_actions := v_actions || array['sua', 'gui'];
+  end if;
+  if r.status_code = 'DA_GUI' and app.can_see_branch('RECEIPT', 'DUYET', r.branch_id)
+     and app.can_approve_as_manager(r.created_by, 'PHIEU_THU', r.assigned_approver_id) then
+    v_actions := v_actions || array['duyet_quan_ly', 'tu_choi'];
+  end if;
+  if r.status_code = 'CHO_KE_TOAN' and app.can_see_branch('ACCOUNTING', 'DUYET', r.branch_id) then
+    v_actions := v_actions || array['duyet_ke_toan', 'tu_choi'];
+  end if;
+  if r.status_code in ('NHAP', 'DA_GUI', 'CHO_KE_TOAN')
+     and (r.created_by is not distinct from v_me and app.can_see_branch('RECEIPT', 'TAO', r.branch_id) or app.can_see_branch('RECEIPT', 'HUY', r.branch_id)) then
+    v_actions := v_actions || array['huy'];
+  end if;
+  return jsonb_build_object(
+    'id', r.id, 'code', r.code, 'status_code', r.status_code,
+    'status', (select c.name from app.catalog_item c where c.catalog_code = 'RECEIPT_STATUS' and c.code = r.status_code),
+    'order', jsonb_build_object('id', v_o.id, 'code', v_o.code, 'total_amount', v_o.total_amount, 'status_code', v_o.status_code),
+    'parent', (select jsonb_build_object('id', p.id, 'code', p.code, 'name', p.full_name, 'phone', p.phone) from app.parent p where p.id = r.parent_id),
+    'amount', r.amount, 'payment_method_code', r.payment_method_code,
+    'payment_method', (select c.name from app.catalog_item c where c.catalog_code = 'PAYMENT_METHOD' and c.code = r.payment_method_code),
+    'txn_ref', r.txn_ref, 'paid_on', r.paid_on, 'note', r.note, 'target_line_id', r.target_line_id,
+    'branch_code', (select code from app.branch where id = r.branch_id), 'collect_branch_id', r.collect_branch_id,
+    'collect_branch_code', (select code from app.branch where id = r.collect_branch_id),
+    'receiver_id', r.receiver_id, 'receiver_name', app.staff_display_name(r.receiver_id),
+    'created_at', r.created_at, 'created_by', r.created_by, 'created_by_name', app.staff_display_name(r.created_by),
+    'approver_name', app.staff_display_name(r.assigned_approver_id), 'approval_route', r.approval_route,
+    'submitted_at', r.submitted_at, 'manager_approved_at', r.manager_approved_at, 'accountant_approved_at', r.accountant_approved_at,
+    'cancel_reason', (select c.name from app.catalog_item c where c.catalog_code = 'RECEIPT_CANCEL_REASON' and c.code = r.cancel_reason_code),
+    'cancel_note', r.cancel_note, 'cancelled_at', r.cancelled_at,
+    'payment', app.order_payment_summary(r.order_id),
+    'actions', to_jsonb(v_actions),
+    'events', coalesce((select jsonb_agg(jsonb_build_object('event_code', e.event_code, 'from_status', e.from_status, 'to_status', e.to_status,
+                                                            'note', e.note, 'at', e.created_at, 'by_name', app.staff_display_name(e.created_by))
+                                         order by e.seq) from app.receipt_event e where e.receipt_id = r.id), '[]'::jsonb),
+    'money_in', (select jsonb_build_object('code', m.code, 'amount', m.amount,
+                   'allocations', (select coalesce(jsonb_agg(jsonb_build_object('line_no', l.line_no, 'package_name', l.package_name, 'amount', a.amount)
+                                                             order by l.line_no), '[]'::jsonb)
+                                     from app.money_in_allocation a join app.sales_order_line l on l.id = a.order_line_id where a.money_in_id = m.id))
+                   from app.money_in m where m.receipt_id = r.id));
+end;
+$$;
+
 revoke execute on function app.order_paid_amount(uuid), app.order_receivable(uuid, uuid), app.receipt_add_event(uuid, text, text, text, text),
   app.receipt_normalize(app.sales_order, jsonb, uuid), app.allocate_money_in(uuid, uuid, bigint, uuid, uuid),
   app.receipt_manager_step_done(uuid, text) from public, anon, authenticated;
 revoke execute on function app.create_receipt(uuid, jsonb), app.save_receipt(uuid, jsonb), app.submit_receipt(uuid),
   app.approve_receipt_manager(uuid), app.reject_receipt(uuid, text), app.cancel_receipt(uuid, text, text),
-  app.approve_receipt_accounting(uuid), app.order_payment_summary(uuid) from public, anon;
+  app.approve_receipt_accounting(uuid), app.order_payment_summary(uuid), app.list_receipts(jsonb, text, integer, integer), app.get_receipt(uuid) from public, anon;
 grant execute on function app.create_receipt(uuid, jsonb), app.save_receipt(uuid, jsonb), app.submit_receipt(uuid),
   app.approve_receipt_manager(uuid), app.reject_receipt(uuid, text), app.cancel_receipt(uuid, text, text),
-  app.approve_receipt_accounting(uuid), app.order_payment_summary(uuid) to authenticated;
+  app.approve_receipt_accounting(uuid), app.order_payment_summary(uuid), app.list_receipts(jsonb, text, integer, integer), app.get_receipt(uuid) to authenticated;
 
 select set_config('hmt.migration', '', false);

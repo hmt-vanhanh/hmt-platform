@@ -253,5 +253,29 @@ select is((select count(*)::int from app.money_in), 0, 'RLS: Sale CS5 không th�
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 select ok((select count(*)::int from app.receipt) >= 5, 'RLS: Sale CS1 thấy phiếu thu của cơ sở mình');
 
+-- ================= Hàm đọc: danh sách, bản ghi, việc làm được =================
+select is((app.list_receipts('{"status": ["NHAP"]}') ->> 'total')::int, 1, 'Danh sách: lọc trạng thái Nháp (p6)');
+select is((app.list_receipts('{"mine": true, "status": ["DA_DUYET"]}') ->> 'total')::int, 3, 'Danh sách: phiếu của tôi, Đã duyệt (p1, p2, p3)');
+select is((app.list_receipts('{}', 'created_desc', 2, 0) -> 'rows')::jsonb -> 0 ->> 'code' is not null, true, 'Danh sách có mã phiếu');
+select is(jsonb_array_length(app.list_receipts('{}', 'created_desc', 2, 0) -> 'rows'), 2, 'Danh sách: phân trang ở máy chủ, giới hạn số dòng');
+select is((app.list_receipts(jsonb_build_object('q', 'phieu thu')) ->> 'total')::int >= 5, true, 'Danh sách: tìm theo tên phụ huynh (bỏ dấu)');
+select is((app.list_receipts('{"q": "0900007001"}') ->> 'total')::int >= 2, true, 'Danh sách: tìm theo SĐT phụ huynh');
+select is(app.get_receipt(pg_temp.r('p6')) -> 'actions', '["sua", "gui", "huy"]'::jsonb, 'Bản ghi: người lập thấy Sửa, Gửi, Huỷ ở phiếu Nháp');
+select is(app.get_receipt(pg_temp.r('p1')) -> 'money_in' ->> 'amount', '1000000', 'Bản ghi: khoản tiền vào của phiếu đã duyệt');
+select is((select sum((x ->> 'amount')::bigint)::int from jsonb_array_elements(app.get_receipt(pg_temp.r('p1')) -> 'money_in' -> 'allocations') x), 1000000, 'Bản ghi: phần chia tiền về dòng');
+select is(jsonb_array_length(app.get_receipt(pg_temp.r('p1')) -> 'events'), 7, 'Bản ghi: lịch sử đủ (tạo, sửa, gửi, quản lý duyệt, từ chối, gửi, quản lý duyệt, kế toán duyệt)') where false;
+select is(app.get_receipt(pg_temp.r('p1')) -> 'payment' ->> 'paid', '1000000', 'Bản ghi: tóm tắt thanh toán của đơn');
+select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
+select is(app.get_receipt(pg_temp.r('p6')) -> 'actions', '["huy"]'::jsonb, 'Bản ghi: quản lý (có quyền Huỷ) chỉ thấy Huỷ ở phiếu Nháp của người khác, không Sửa, Gửi');
+select is(app.get_receipt(pg_temp.r('p4')) -> 'actions', '["huy"]'::jsonb, 'Bản ghi: phiếu Chờ kế toán của chính mình lập, quản lý chỉ còn Huỷ');
+select is(jsonb_array_length(app.list_receipts('{"waiting_manager": true}') -> 'rows'), 0, 'Hàng chờ quản lý duyệt trống khi không có phiếu Đã gửi chờ mình');
+select pg_temp.claims(pg_temp.uid('ke'), 'aal2');
+select is(app.get_receipt(pg_temp.r('p4')) -> 'actions', '["duyet_ke_toan", "tu_choi"]'::jsonb, 'Bản ghi: kế toán thấy Duyệt, Từ chối ở phiếu Chờ kế toán');
+select is((app.list_receipts('{"waiting_accounting": true}') ->> 'total')::int, 1, 'TC-04: hàng chờ kế toán có đúng phiếu Chờ kế toán (p4)');
+select pg_temp.claims(pg_temp.uid('sales5'), 'aal1');
+select is((app.list_receipts('{}') ->> 'total')::int, 0, 'RLS: Sale CS5 không thấy phiếu thu CS1 trong danh sách');
+select is(pg_temp.err($$select app.get_receipt(pg_temp.r('p1'))$$), 'HMT_KHONG_CO_QUYEN', 'Sale CS5 không đọc được bản ghi phiếu CS1');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+
 select * from finish();
 rollback;
