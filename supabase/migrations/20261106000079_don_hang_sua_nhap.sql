@@ -4,6 +4,8 @@
 --  (2) app.edit_order(đơn, danh sách sửa, điều khoản): sửa đơn Nháp TẠI CHỖ, cả đơn lập thẳng từ cơ hội lẫn đơn chuyển từ báo giá. Mỗi phần tử
 --      {line_no, quantity?, delivery_mode_code?, discounts?, remove?}; dòng không nêu giữ nguyên. Tính lại bằng app.price_line theo ngày tính giá của đơn
 --      (priced_on: đơn thẳng là ngày tạo đơn, đơn từ báo giá là ngày của báo giá; R-TIEN-14). Dòng giữ nguyên học sinh, gói, liên kết dòng báo giá.
+--      Anh chốt 07/11: báo giá chỉ là giấy in gửi phụ huynh, chuyển lên đơn là đi tắt; sau khi thành đơn Nháp thì sửa y như đơn thường, tính theo bảng giá tại
+--      priced_on cho mọi dòng được sửa (đóng băng chỉ áp dụng lúc chuyển báo giá thành đơn, sao nguyên). Nhật ký ghi "đơn giá X → Y" khi đơn giá đổi.
 --      Luật khoá cũ của save_order cho đơn từ báo giá (chỉ đổi lớp, ngày vào lớp) xuất phát từ R-TIEN-14 (đơn từ báo giá sao nguyên đơn giá, chiết khấu,
 --      số giờ đã đóng băng lúc Gửi, R-TIEN-05): để giá đã báo cho phụ huynh không đổi. Anh chốt 06/11 (B1) đơn Nháp từ báo giá được sửa như đơn Nháp
 --      thường, nhưng PHẢI ghi nhật ký "Đơn đã sửa so với báo giá <mã>" kèm cũ, mới (Q-31); không chặn. save_order giữ nguyên (lớp, ngày vào lớp).
@@ -38,6 +40,8 @@ set search_path = ''
 as $$
   select nullif(concat_ws('; ',
     case when p_old.quantity <> p_new.quantity then format('số giờ %s → %s', trim_scale(p_old.quantity), trim_scale(p_new.quantity)) end,
+    case when p_old.unit_price <> p_new.unit_price then format('đơn giá %s → %s',
+      replace(to_char(p_old.unit_price, 'FM999,999,999,999'), ',', '.'), replace(to_char(p_new.unit_price, 'FM999,999,999,999'), ',', '.')) end,
     case when p_old.delivery_mode_code <> p_new.delivery_mode_code then format('hình thức %s → %s', p_old.delivery_mode_code, p_new.delivery_mode_code) end,
     case when p_old.discount_percent <> p_new.discount_percent then format('chiết khấu %s%% → %s%%', trim_scale(p_old.discount_percent), trim_scale(p_new.discount_percent)) end,
     case when p_old.gifted_quantity <> p_new.gifted_quantity then format('giờ tặng %s → %s', trim_scale(p_old.gifted_quantity), trim_scale(p_new.gifted_quantity)) end

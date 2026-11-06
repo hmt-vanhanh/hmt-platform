@@ -145,6 +145,11 @@ select ok(pg_temp.note('e2', 'SUA') like 'Đơn đã sửa so với báo giá %:
 select ok(pg_temp.note('e2', 'SUA') like '%' || (select code from qs where key = 'q1') || '%', 'Nhật ký nêu đúng mã báo giá');
 select is(app.edit_order(pg_temp.o('e2'), '[{"line_no": 1, "discounts": []}]') ->> 'changed', 'true', 'Đơn từ báo giá: bỏ chiết khấu được');
 
+-- Đổi hình thức: tra bảng giá tại ngày tính giá của đơn (cho mọi dòng được sửa, anh chốt 07/11); nhật ký ghi hình thức và đơn giá cũ, mới.
+select is(app.edit_order(pg_temp.o('e2'), '[{"line_no": 1, "delivery_mode_code": "ONL"}]') ->> 'changed', 'true', 'Đổi hình thức dòng đơn từ báo giá');
+select is(pg_temp.lq('e2', 1, 'unit_price'), '120000', 'Đổi hình thức thì tra bảng giá (online 120.000)');
+select ok(pg_temp.note('e2', 'SUA') like 'Đơn đã sửa so với báo giá %đơn giá 220.000 → 120.000%' and pg_temp.note('e2', 'SUA') like '%hình thức OFF → ONL%', 'Nhật ký ghi hình thức OFF → ONL và đơn giá 220.000 → 120.000');
+
 -- ================= Quyền, trạng thái =================
 select pg_temp.claims(pg_temp.uid('hs'), 'aal1');
 select is(pg_temp.err($$select app.edit_order(pg_temp.o('e1'), '[]')$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: học sinh không sửa đơn');
