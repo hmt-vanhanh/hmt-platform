@@ -1,4 +1,4 @@
-# Kiểm thử mỗi PR: kiểm tra nhanh, DB (pgTAP) + Playwright, bản xem trước trên Cloudflare Pages.
+# Kiểm thử mỗi PR: kiểm tra nhanh, DB (pgTAP), Playwright (chỉ khi có migration, đụng tiền hoặc nhãn full-ci), bản xem trước trên Cloudflare Pages (chỉ khi có nhãn preview).
 name: CI
 
 on:
@@ -19,7 +19,9 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Gắn nhãn khác `full-ci` (ví dụ `preview`) chỉ chạy lại phần cần thiết, không chạy lại cả CI (tiết kiệm phút Actions, Q-21).
   checks:
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
     permissions:
       contents: read
     uses: ./.github/workflows/_checks.yml
@@ -31,6 +33,7 @@ jobs:
   # không lấy được danh sách file: chạy đủ. Logic ở scripts/ci-filter.ts (có bài kiểm Vitest).
   changes:
     name: Chọn phần CI cần chạy
+    if: github.event.action != 'labeled' || github.event.label.name == 'full-ci'
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     permissions:
@@ -63,15 +66,18 @@ jobs:
     # Chờ kiểm tra nhanh xanh rồi mới chạy (đỡ tốn phút khi lint/test đã trượt); bỏ khi PR chỉ đổi deploy/, docs/, design/, *.md.
     needs: [checks, changes]
     # Chạy khi bộ lọc báo cần chạy đủ HOẶC bộ lọc/job `changes` hỏng (mặc định an toàn: chạy đủ). always() để job `changes` hỏng không làm bỏ qua.
+    # Gắn nhãn khác `full-ci` thì bỏ qua (đã chạy ở lần đẩy commit).
     if: >-
       always() && needs.checks.result == 'success' &&
+      (github.event.action != 'labeled' || github.event.label.name == 'full-ci') &&
       (needs.changes.result != 'success' || needs.changes.outputs.full == 'true')
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     permissions:
       contents: read
-    # Playwright chỉ chạy khi PR đổi giao diện hoặc luồng (src/, e2e/, supabase/functions/, seed, cấu hình...); PR chỉ đổi migration, test pgTAP
-    # thì chạy pgTAP, bỏ Playwright (scripts/ci-filter.ts, needsE2e). Nhãn `full-ci` hoặc bộ lọc hỏng: chạy đủ.
+    # Playwright trên PR (Q-21, anh chốt 06/11) chỉ chạy khi PR có migration hoặc đụng tiền (đơn hàng, phiếu thu, số dư; theo đường dẫn, xem
+    # scripts/ci-filter.ts: isMoney, needsE2e). PR khác chạy pgTAP, bỏ Playwright (Code dán kết quả `npm run check:all` trên máy vào bình luận PR).
+    # Nhãn `full-ci` hoặc bộ lọc hỏng: chạy đủ. Nhánh main sau khi gộp vẫn chạy đủ (deploy-staging.yml).
     env:
       RUN_E2E: ${{ needs.changes.result != 'success' || needs.changes.outputs.e2e == 'true' }}
     steps:
@@ -234,10 +240,13 @@ jobs:
   preview:
     name: Bản xem trước (Cloudflare Pages)
     needs: [checks, db-e2e, changes]
-    # Chỉ PR từ chính repo (PR từ fork không có secrets) và chỉ khi PR đổi giao diện.
-    # Bộ lọc/job `changes` hỏng thì vẫn chạy đủ (an toàn); always() để không bị bỏ qua dây chuyền.
+    # Chỉ khi PR gắn nhãn `preview` (Q-21, anh chốt 06/11), chỉ PR từ chính repo (PR từ fork không có secrets) và chỉ khi PR đổi giao diện.
+    # Gắn nhãn `preview` thì chỉ job này chạy (kiểm nhanh, DB, Playwright bị bỏ: kết quả skipped được chấp nhận); đẩy commit mới thì chờ kiểm nhanh
+    # và DB xanh như trước. Bộ lọc/job `changes` hỏng hoặc bị bỏ thì vẫn chạy (an toàn); always() để không bị bỏ qua dây chuyền.
     if: >-
-      always() && needs.checks.result == 'success' && needs.db-e2e.result == 'success' &&
+      always() && contains(github.event.pull_request.labels.*.name, 'preview') &&
+      (needs.checks.result == 'success' || needs.checks.result == 'skipped') &&
+      (needs.db-e2e.result == 'success' || needs.db-e2e.result == 'skipped') &&
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       (needs.changes.result != 'success' ||
