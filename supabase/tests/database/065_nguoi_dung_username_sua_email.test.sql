@@ -77,5 +77,10 @@ select is((select session_version - (select v from before_v) from app.user_accou
 select ok(exists (select from app.audit_log where action = 'U' and record_id = pg_temp.uid('nv1')
                     and changes::text like '%login_name%'), 'Nhật ký ghi thay đổi email');
 
+select is(app.get_account_form_defaults() ->> 'email_domain', lower(app.get_setting('import_user_email_domain')), 'Form Tạo lấy tên miền email từ tham số');
+select is(app.get_user(pg_temp.uid('nv1')) ->> 'username', 'nv.mot', 'Bản ghi người dùng có tên đăng nhập');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select is(pg_temp.err($$select app.get_account_form_defaults()$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: Tuyển sinh không đọc mặc định form tạo');
+
 select * from finish();
 rollback;

@@ -42,6 +42,14 @@ Deno.serve(async (req) => {
     ]);
     return checkPassword(password, { minLength: Number(minLength), requireLetterDigit: Boolean(requireLetterDigit) });
   };
+  // Mật khẩu tạm ngẫu nhiên (cùng độ dài, chính sách như lúc nạp người dùng); trả MỘT lần cho Admin, không lưu, không ghi nhật ký.
+  const makeTempPassword = async () => {
+    const [{ data: lengthSetting }, { data: minLength }] = await Promise.all([
+      asCaller.rpc('get_setting_int', { p_key: 'import_temp_password_length' }),
+      asCaller.rpc('get_setting_int', { p_key: 'password_min_length' }),
+    ]);
+    return generateTempPassword(Math.max(Number(lengthSetting), Number(minLength)), (buffer) => crypto.getRandomValues(buffer));
+  };
   const rpcFail = (error: { message: string; hint?: string }) =>
     fail(req, HTTP.BAD_REQUEST, error.hint?.startsWith('HMT_') ? error.hint : 'HMT_LOI', error.message);
 
@@ -50,7 +58,10 @@ Deno.serve(async (req) => {
       const isStudent = body.kind === 'student';
       const studentCode = typeof body.studentCode === 'string' ? body.studentCode.trim().toUpperCase() : null;
       const loginEmail = isStudent ? toAuthEmail(studentCode ?? '') : String(body.email ?? '').trim().toLowerCase();
-      const password = String(body.password ?? '');
+      // Không gửi sẵn mật khẩu thì máy chủ sinh mật khẩu tạm và trả một lần (form Tạo người dùng QT-03).
+      let password = String(body.password ?? '');
+      const generated = password === '';
+      if (generated) password = await makeTempPassword();
       if (!loginEmail || (isStudent && !studentCode)) return fail(req, HTTP.BAD_REQUEST, 'HMT_THIEU_THONG_TIN', 'Thiếu email hoặc mã học sinh.');
       const problem = await passwordProblem(password);
       if (problem) return fail(req, HTTP.BAD_REQUEST, 'HMT_MAT_KHAU_YEU', problem);
@@ -80,7 +91,9 @@ Deno.serve(async (req) => {
         await admin.auth.admin.deleteUser(created.user.id);
         return rpcFail(error);
       }
-      return json(req, HTTP.OK, { userId: created.user.id });
+      const response = json(req, HTTP.OK, generated ? { userId: created.user.id, password } : { userId: created.user.id });
+      response.headers.set('Cache-Control', 'no-store');
+      return response;
     }
     case 'set_username': {
       // Đặt tên đăng nhập MỘT lần cho tài khoản chưa có (ví dụ Admin tạo bằng Bootstrap admin). Đã có thì DB chặn.
@@ -125,11 +138,7 @@ Deno.serve(async (req) => {
       let password = String(body.password ?? '');
       let generated = false;
       if (password === '') {
-        const [{ data: lengthSetting }, { data: minLength }] = await Promise.all([
-          asCaller.rpc('get_setting_int', { p_key: 'import_temp_password_length' }),
-          asCaller.rpc('get_setting_int', { p_key: 'password_min_length' }),
-        ]);
-        password = generateTempPassword(Math.max(Number(lengthSetting), Number(minLength)), (buffer) => crypto.getRandomValues(buffer));
+        password = await makeTempPassword();
         generated = true;
       }
       const problem = await passwordProblem(password);

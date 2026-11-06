@@ -267,4 +267,62 @@ $$;
 revoke execute on function app.admin_set_username(uuid, text), app.admin_change_email_check(uuid, text), app.admin_change_email_apply(uuid, text) from public, anon;
 grant execute on function app.admin_set_username(uuid, text), app.admin_change_email_check(uuid, text), app.admin_change_email_apply(uuid, text) to authenticated;
 
+-- 7. Bản ghi người dùng có thêm tên đăng nhập (màn QT-02 hiện, QT-03 sửa email lấy tên).
+create or replace function app.get_user(p_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  u app.user_account;
+  v_rows integer := app.get_setting_int('user_login_history_rows');
+begin
+  if not app.has_permission('ADMIN', 'XEM') then
+    perform app.raise_error('HMT_KHONG_CO_QUYEN', 'Chỉ quản trị viên (đã xác thực hai bước) được xem người dùng.');
+  end if;
+  select * into u from app.user_account where id = p_id and student_code is null;
+  if u.id is null then
+    perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy người dùng.');
+  end if;
+  return jsonb_build_object(
+    'id', u.id, 'display_name', u.display_name, 'login_name', u.login_name, 'username', u.username, 'staff_code', u.staff_code,
+    'branch', (select jsonb_build_object('id', b.id, 'code', b.code, 'name', b.name) from app.branch b where b.id = u.branch_id),
+    'roles', coalesce((select jsonb_agg(jsonb_build_object('code', r.code, 'name', r.name, 'require_mfa', r.require_mfa)
+                                         order by r.sort_order, r.code)
+                         from app.user_role ur join app.role r on r.code = ur.role_code
+                        where ur.user_id = u.id and ur.is_active), '[]'::jsonb),
+    'manager', case when u.manager_id is null then null
+                    else jsonb_build_object('id', u.manager_id, 'name', app.staff_display_name(u.manager_id)) end,
+    'is_locked', u.is_locked, 'locked_at', u.locked_at, 'lock_reason', u.lock_reason,
+    'must_change_password', u.must_change_password, 'failed_login_count', u.failed_login_count,
+    'temp_locked_until', u.temp_locked_until, 'last_login_at', u.last_login_at, 'created_at', u.created_at,
+    'mfa_devices', (select count(*) from auth.mfa_factors f where f.user_id = u.id and f.status = 'verified'),
+    'mfa_required', exists (select from app.user_role ur join app.role r on r.code = ur.role_code
+                             where ur.user_id = u.id and ur.is_active and r.require_mfa),
+    'mfa_reset_at', u.mfa_reset_at, 'mfa_reset_by', app.staff_display_name(u.mfa_reset_by),
+    'recent_logins', coalesce((select jsonb_agg(jsonb_build_object('at', e.at, 'result', e.result, 'ip', e.ip::text,
+                                                                    'user_agent', e.user_agent) order by e.at desc)
+                                 from (select * from app.login_event where login_name = u.login_name
+                                        order by at desc limit v_rows) e), '[]'::jsonb));
+end;
+$$;
+
+-- Giá trị mặc định cho form Tạo người dùng: tên miền email quy ước (tham số import_user_email_domain, không viết cứng ở giao diện). Ai gọi: Admin.
+create or replace function app.get_account_form_defaults()
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  perform app.assert_account_admin();
+  return jsonb_build_object('email_domain', lower(app.get_setting('import_user_email_domain')));
+end;
+$$;
+revoke execute on function app.get_account_form_defaults() from public, anon;
+grant execute on function app.get_account_form_defaults() to authenticated;
+
 select set_config('hmt.migration', '', false);
