@@ -901,9 +901,9 @@ grant execute on function app.create_receipt(uuid, jsonb), app.save_receipt(uuid
 -- ---------------------------------------------------------------------------
 -- 8. Ô chọn "Người nhận tiền" của phiếu thu (TC-02): nhân sự đang hoạt động, cùng cơ sở với người gọi xếp đầu.
 -- app.receipt_receiver_options(tìm, số dòng): Ai gọi: người có quyền Phiếu thu · Tạo hoặc Sửa. Kết quả: mảng {id, name, branch_code, same_branch}.
--- Chỉ nhân sự (không học sinh), không bị khoá; tìm theo tên; tối đa 20 dòng (ô chọn có tìm, không tải cả bảng).
+-- Chỉ nhân sự (không học sinh), không bị khoá; tìm theo tên; số dòng tối đa list_page_size_max (ô chọn có tìm, không tải cả bảng).
 -- ---------------------------------------------------------------------------
-create or replace function app.receipt_receiver_options(p_search text default null, p_limit integer default 20)
+create or replace function app.receipt_receiver_options(p_search text default null, p_limit integer default null)
 returns jsonb
 language plpgsql
 stable
@@ -924,7 +924,7 @@ begin
              where u.student_code is null and not u.is_locked
                and (v_q is null or app.fold_text(u.display_name) like '%' || v_q || '%')
              order by (u.branch_id = app.current_branch_id()) desc, u.display_name
-             limit least(greatest(coalesce(p_limit, 20), 1), 20)) t), '[]'::jsonb);
+             limit least(greatest(coalesce(p_limit, app.get_setting_int('list_page_size_default')), 1), app.get_setting_int('list_page_size_max'))) t), '[]'::jsonb);
 end;
 $$;
 revoke execute on function app.receipt_receiver_options(text, integer) from public, anon;

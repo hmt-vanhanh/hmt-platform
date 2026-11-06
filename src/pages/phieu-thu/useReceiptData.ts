@@ -134,7 +134,7 @@ export type ReceiverOption = {
   same_branch: boolean;
 };
 
-/** Ô chọn "Người nhận tiền": tìm nhân sự ở máy chủ (cùng cơ sở xếp đầu), tối đa 20 dòng. */
+/** Ô chọn "Người nhận tiền": tìm nhân sự ở máy chủ (cùng cơ sở xếp đầu), số dòng theo tham số trang. */
 export function useReceiverOptions(search: string, enabled: boolean) {
   const supabase = useDb();
   return useQuery({
@@ -144,7 +144,6 @@ export function useReceiverOptions(search: string, enabled: boolean) {
     queryFn: () =>
       rpc<ReceiverOption[]>(supabase, 'receipt_receiver_options', {
         p_search: search === '' ? null : search,
-        p_limit: 20,
       }),
   });
 }
