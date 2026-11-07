@@ -23,7 +23,8 @@ import { INPUT_CLASS, TextAreaField } from '../../ui/Field';
 import { Icon } from '../../ui/icons';
 import { DateInput } from '../../ui/Inputs';
 import { OptionalSelect } from '../../ui/OptionalSelect';
-import { Tabs } from '../../ui/Overlays';
+import { Dialog, Tabs } from '../../ui/Overlays';
+import { fetchDraftOrdersOfOpportunity } from '../don-hang/useOrderData';
 import type { StageStep } from '../../ui/Stage';
 import { useToast } from '../../ui/toastContext';
 import { CreateTestDialog } from '../phieu/CreateTestDialog';
@@ -120,6 +121,32 @@ function OpportunityView({ record }: { record: OppRecord }) {
       : !access.featureOn('BAN_HANG')
         ? { ok: false, reason: 'Phân hệ Bán hàng chưa bật ở cơ sở này.' }
         : { ok: true };
+  // Tạo đơn hàng thẳng từ cơ hội (R-TIEN-02, R-CRM-16): quyền Đơn hàng · Tạo, Bán hàng bật, cơ hội ở L8, chưa gộp; máy chủ kiểm lại khi Lưu.
+  const orderReason: { ok: true } | { ok: false; reason: string } = merged
+    ? { ok: false, reason: 'Cơ hội đã gộp vào bản khác, không tạo đơn hàng.' }
+    : record.stage_code !== 'L8'
+      ? { ok: false, reason: 'Chỉ tạo đơn hàng khi cơ hội ở L8 (R-CRM-16).' }
+      : !access.can('SALES_ORDER', 'TAO')
+        ? { ok: false, reason: 'Bạn không có quyền lập đơn hàng.' }
+        : !access.featureOn('BAN_HANG')
+          ? { ok: false, reason: 'Phân hệ Bán hàng chưa bật ở cơ sở này.' }
+          : { ok: true };
+  // BH-11 (R-TIEN-39): cơ hội đã có đơn Nháp tạo thẳng thì cảnh báo, kèm mã đơn cũ; chọn Mở đơn cũ hoặc Vẫn tạo.
+  const [draftOrders, setDraftOrders] = useState<{ id: string; code: string }[] | null>(null);
+  const [checkingDrafts, setCheckingDrafts] = useState(false);
+  async function startCreateOrder() {
+    if (checkingDrafts) return;
+    setCheckingDrafts(true);
+    try {
+      const drafts = await fetchDraftOrdersOfOpportunity(supabase, record.id);
+      if (drafts.length > 0) setDraftOrders(drafts);
+      else openFrom(`/crm/don-hang/tao?co-hoi=${record.id}`);
+    } catch (e) {
+      toast({ tone: 'danger', title: errorOf(e).message });
+    } finally {
+      setCheckingDrafts(false);
+    }
+  }
   const canEdit = access.can('OPPORTUNITY', 'SUA') && !merged;
   const canAssign = access.can('OPPORTUNITY', 'GIAO_VIEC') && !merged;
   // Gộp trùng dùng quyền Duyệt trên phân hệ Cơ hội (R-CRM-22); bản đã gộp chỉ đọc.
@@ -427,16 +454,16 @@ function OpportunityView({ record }: { record: OppRecord }) {
                 Tạo báo giá
               </Button>
             )}
-            <Button
-              disabled
-              title={
-                record.stage_code === 'L8'
-                  ? 'Có ở phần Bán hàng (giai đoạn sau)'
-                  : 'Chỉ tạo đơn hàng khi cơ hội ở L8 (R-CRM-16)'
-              }
-            >
-              Tạo đơn hàng
-            </Button>
+            {!phone && (
+              <Button
+                disabled={!orderReason.ok}
+                loading={checkingDrafts}
+                title={orderReason.ok ? undefined : orderReason.reason}
+                onClick={() => void startCreateOrder()}
+              >
+                Tạo đơn hàng
+              </Button>
+            )}
           </>
         }
         subStage={
@@ -763,6 +790,57 @@ function OpportunityView({ record }: { record: OppRecord }) {
           />
         </div>
       </RecordDetail>
+
+      {/* BH-11 (R-TIEN-39, dựng từ khuôn K08, canvas chưa có khung riêng): cơ hội đã có đơn Nháp tạo thẳng. Không chặn: Vẫn tạo là xác nhận lần hai. */}
+      <Dialog
+        open={draftOrders !== null}
+        onOpenChange={(o) => !o && setDraftOrders(null)}
+        title="Cơ hội đã có đơn Nháp"
+        description="Cơ hội này đã có đơn hàng Nháp tạo thẳng từ cơ hội. Mở đơn cũ để sửa tiếp, hoặc vẫn tạo đơn mới."
+        footer={
+          <>
+            <Button
+              onClick={() => {
+                const first = draftOrders?.[0];
+                setDraftOrders(null);
+                if (first) openFrom(`/crm/don-hang/${first.id}`);
+              }}
+            >
+              Mở đơn cũ
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                setDraftOrders(null);
+                openFrom(`/crm/don-hang/tao?co-hoi=${record.id}`);
+              }}
+            >
+              Vẫn tạo
+            </Button>
+          </>
+        }
+      >
+        <ul className="flex flex-col gap-1">
+          {(draftOrders ?? []).map((d) => (
+            <li key={d.id}>
+              <Link
+                to={`/crm/don-hang/${d.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setDraftOrders(null);
+                  openFrom(`/crm/don-hang/${d.id}`);
+                }}
+                className="font-medium text-link hover:underline"
+              >
+                {d.code}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-caption text-fg-muted">
+          Đơn Nháp không dùng nữa thì Huỷ đơn (R-CRM-19).
+        </p>
+      </Dialog>
 
       {canMerge && (
         <MergeDialog

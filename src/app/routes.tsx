@@ -58,6 +58,10 @@ const OrderRecordPage = lazyScreen(
   () => import('../pages/don-hang/OrderRecordPage'),
   'OrderRecordPage',
 );
+const OrderCreatePage = lazyScreen(
+  () => import('../pages/don-hang/OrderCreatePage'),
+  'OrderCreatePage',
+);
 const QuotationCreatePage = lazyScreen(
   () => import('../pages/bao-gia/QuotationCreatePage'),
   'QuotationCreatePage',
@@ -241,6 +245,14 @@ export const routes: RouteObject[] = [
             element: (
               <GatedCrmEntry slug="don-hang">
                 <OrderListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'don-hang/tao',
+            element: (
+              <GatedCrmEntry slug="don-hang">
+                <OrderCreatePage />
               </GatedCrmEntry>
             ),
           },

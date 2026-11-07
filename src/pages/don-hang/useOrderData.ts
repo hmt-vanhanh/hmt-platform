@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { rpc, useDb } from '../../lib/db';
 import type { OrderFilters } from './orderFilters';
 import type { AddEdit } from './orderEdit';
-import type { OrderExportResult, OrderPage, OrderRecord } from './orderTypes';
+import type { OrderExportResult, OrderPage, OrderRecord, OrderRow } from './orderTypes';
 
 export function useOrderPage(
   filters: OrderFilters,
@@ -196,4 +196,45 @@ export function usePaymentTermNames() {
       return new Map(rows.map((t) => [t.id, t.name]));
     },
   });
+}
+
+/** Đơn vừa tạo từ cơ hội (create_order_from_opportunity): mã cấp trong cùng giao dịch, tổng tiền do máy chủ tính. */
+export type CreatedOrder = { id: string; code: string; total_amount: number };
+
+/**
+ * Tạo đơn hàng thẳng từ cơ hội (không qua báo giá, R-TIEN-02, R-CRM-16). Mã dòng cùng khuôn lưu báo giá; điều khoản thanh toán tuỳ chọn.
+ * Máy chủ kiểm quyền Đơn hàng · Tạo, công tắc Bán hàng (Đ173), cơ hội ở L8; tính giá, chiết khấu, tổng (giao diện KHÔNG tính tiền).
+ */
+export function createOrderFromOpportunity(
+  supabase: SupabaseClient,
+  opportunityId: string,
+  lines: unknown[],
+  paymentTermId: string | null,
+): Promise<CreatedOrder> {
+  return rpc<CreatedOrder>(supabase, 'create_order_from_opportunity', {
+    p_opportunity_id: opportunityId,
+    p_lines: lines,
+    p_payment_term_id: paymentTermId,
+  });
+}
+
+/** Đơn Nháp tạo thẳng từ cơ hội (không từ báo giá) đang có của cơ hội: cho hộp cảnh báo BH-11 (R-TIEN-39). Một lần gọi, lọc ở máy chủ theo cơ hội và tình trạng. */
+export async function fetchDraftOrdersOfOpportunity(
+  supabase: SupabaseClient,
+  opportunityId: string,
+): Promise<{ id: string; code: string }[]> {
+  const page = await rpc<OrderPage>(supabase, 'list_orders', {
+    p_filters: { opportunity_id: opportunityId, status: ['NHAP'] },
+    p_sort: 'created_desc',
+    p_limit: 20, // allow-number: một cơ hội hiếm khi có quá vài đơn Nháp, chỉ cần để cảnh báo
+    p_offset: 0,
+  });
+  return directDrafts(page.rows);
+}
+
+/** Chỉ đơn không sinh từ báo giá (R-TIEN-39 không áp cho đơn từ báo giá: R-TIEN-02 đã chặn một dòng nằm trong hai đơn sống). */
+export function directDrafts(
+  rows: Pick<OrderRow, 'id' | 'code' | 'quotation_id'>[],
+): { id: string; code: string }[] {
+  return rows.filter((r) => r.quotation_id === null).map((r) => ({ id: r.id, code: r.code }));
 }

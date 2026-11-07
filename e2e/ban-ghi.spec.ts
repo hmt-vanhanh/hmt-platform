@@ -82,7 +82,8 @@ test.describe('K3 Chi tiết', () => {
     page,
   }) => {
     const create = page.getByRole('button', { name: 'Tạo đơn hàng' });
-    await expect(create).toBeDisabled();
+    // Điện thoại ẩn nút Tạo đơn hàng (Đ248); máy tính: mờ khi chưa ở L8, bật khi ở L8 (R-CRM-16).
+    if (!isPhone(page)) await expect(create).toBeDisabled();
     await expect(page.getByRole('button', { name: 'Tạo báo giá' })).toBeEnabled();
     await page.getByRole('button', { name: /^L8 / }).click();
     const dialog = page.getByRole('dialog');
@@ -97,7 +98,8 @@ test.describe('K3 Chi tiết', () => {
     await move.click();
     await expect(page.getByRole('combobox', { name: 'Sub-stage' })).toContainText('L8A');
     await expect(page.getByRole('button', { name: 'Hoàn tác' })).toHaveCount(0);
-    await expect(create).toBeEnabled();
+    if (!isPhone(page)) await expect(create).toBeEnabled();
+    else await expect(create).toHaveCount(0);
   });
 
   test('thiếu tên/năm sinh học sinh: bấm L5, L7 hay L8 đều hiện hộp chặn (R-CRM-03)', async ({
