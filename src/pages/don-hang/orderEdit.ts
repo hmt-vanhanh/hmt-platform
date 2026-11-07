@@ -12,13 +12,16 @@ export type LineDraft = {
   removed: boolean;
 };
 
-/** Dòng mới thêm khi sửa (Q-67): chưa có số dòng, chưa có giá; máy chủ tính giá khi Lưu (R-TIEN-13). Chưa có chính sách chiết khấu (thêm sau khi lưu). */
+/** Dòng mới thêm khi sửa (Q-67, Q-69): chưa có số dòng, chưa có giá; máy chủ tính giá và chiết khấu khi Lưu (R-TIEN-13), một lần Lưu là xong. */
 export type AddedLine = {
   key: string;
   studentId: string;
   packageId: string;
   packageCode: string;
   packageName: string;
+  /** Loại gói: để chọn chính sách chiết khấu áp được. */
+  packageTypeCode: string;
+  discounts: DraftDiscount[];
   mode: string;
   /** Các hình thức gói có giá (để chọn). */
   modes: string[];
@@ -106,7 +109,7 @@ export function buildEdits(
         package_id: a.packageId,
         delivery_mode_code: a.mode,
         quantity: a.quantity,
-        discounts: [],
+        discounts: a.discounts,
       },
     });
   }

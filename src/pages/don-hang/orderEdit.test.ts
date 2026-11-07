@@ -75,6 +75,8 @@ describe('orderEdit', () => {
       packageId: 'pk1',
       packageCode: 'LC-TOAN-K09',
       packageName: 'Toán 9',
+      packageTypeCode: 'LC',
+      discounts: [],
       mode: 'OFF',
       modes: ['OFF', 'ONL'],
       quantity: 4,
@@ -102,6 +104,26 @@ describe('orderEdit', () => {
         },
       ]);
       expect(hasChanges(lines, draft, 't1', fixed)).toBe(true);
+    });
+    it('Q-69: chiết khấu chọn lúc thêm dòng được gửi cùng phần tử add (máy chủ tính khi Lưu)', () => {
+      const draft = draftOf({ lines }, 't1', fixed);
+      draft.added = [
+        added({
+          discounts: [
+            { policy_id: 'p6', value: null },
+            { policy_id: 'p10', value: 8 },
+          ],
+        }),
+      ];
+      const [edit] = buildEdits(lines, draft, fixed);
+      expect(edit).toMatchObject({
+        add: {
+          discounts: [
+            { policy_id: 'p6', value: null },
+            { policy_id: 'p10', value: 8 },
+          ],
+        },
+      });
     });
     it('lỗi nhập: phải chọn em và số lượng lớn hơn 0', () => {
       expect(addedError(added())).toBeNull();

@@ -148,11 +148,17 @@ test('Thêm dòng khi sửa (Q-67): chọn gói, em, số lượng; Lưu thì m�
   await page.getByRole('option').first().click();
   await expect(page.getByText('Nhập số lượng lớn hơn 0.')).toBeVisible();
   await page.getByLabel('Số lượng dòng mới 1').fill('3');
+  // Q-69: chọn chiết khấu ngay lúc thêm (loại, %), một lần Lưu là xong; máy chủ tính.
+  await page.getByRole('combobox', { name: 'Thêm chính sách chiết khấu dòng mới 1' }).click();
+  await page.getByRole('option', { name: 'Giảm thương lượng' }).click();
+  await page.getByLabel('Giá trị Giảm thương lượng dòng mới 1').fill('5');
   await expect(page.getByText('Chưa tính lại, bấm Lưu để cập nhật.')).toBeVisible();
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByText('Đã lưu đơn.').first()).toBeVisible();
   const timeline = page.getByRole('region', { name: 'Ghi chú & hoạt động' });
-  await expect(timeline.getByText(/thêm dòng \d+ \(LC-TOAN-K09\)/)).toBeVisible();
+  await expect(
+    timeline.getByText(/thêm dòng \d+ \(LC-TOAN-K09\): số giờ 3, chiết khấu 5%/),
+  ).toBeVisible();
 });
 
 test('Đơn chuyển từ báo giá Nháp sửa được; bỏ dòng; nhật ký ghi "Đơn đã sửa so với báo giá"', async ({

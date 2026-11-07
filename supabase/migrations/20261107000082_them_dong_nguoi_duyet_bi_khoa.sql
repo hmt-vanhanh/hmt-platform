@@ -11,7 +11,7 @@
 select set_config('hmt.migration', 'on', false);
 
 -- Thêm một dòng đã tính giá vào đơn Nháp. Ai gọi: edit_order (đã kiểm quyền, trạng thái, công tắc). Đầu vào: đơn, cơ hội, cơ sở, mô tả dòng, ngày tính giá.
--- Kết quả: {line_no, package_code, line_total}. Lỗi có mã của price_line, validate_line_student, check_order_line_class.
+-- Kết quả: {line_no, package_code, line_total, quantity, discount_percent, gifted_quantity, over_cap} (số do price_line tính; edit_order ghi vào nhật ký). Lỗi có mã của price_line, validate_line_student, check_order_line_class.
 create or replace function app.order_add_priced_line(p_order_id uuid, p_opportunity_id uuid, p_branch_id uuid, p_spec jsonb, p_on date)
 returns jsonb
 language plpgsql
@@ -56,7 +56,9 @@ begin
     values (v_line_id, (d ->> 'policy_id')::uuid, d ->> 'policy_code', d ->> 'policy_name', d ->> 'kind',
             (d ->> 'applied_value')::numeric, (d ->> 'requires_approval')::boolean);
   end loop;
-  return jsonb_build_object('line_no', v_n, 'package_code', r ->> 'package_code', 'line_total', (r ->> 'line_total')::bigint);
+  return jsonb_build_object('line_no', v_n, 'package_code', r ->> 'package_code', 'line_total', (r ->> 'line_total')::bigint,
+                            'quantity', (r ->> 'quantity')::numeric, 'discount_percent', (r ->> 'discount_percent')::numeric,
+                            'gifted_quantity', (r ->> 'gifted_quantity')::numeric, 'over_cap', (r ->> 'over_cap')::boolean);
 end;
 $$;
 
@@ -112,7 +114,11 @@ begin
           perform app.raise_error('HMT_DON_KHONG_CO_CO_HOI', 'Đơn này không sinh từ cơ hội nên chưa thêm dòng được.');
         end if;
         r := app.order_add_priced_line(p_id, v_o.opportunity_id, v_o.branch_id, e -> 'add', v_o.priced_on);
-        v_changes := array_append(v_changes, format('thêm dòng %s (%s)', r ->> 'line_no', r ->> 'package_code'));
+        -- Nhật ký (Q-69): mã gói, số giờ, chiết khấu % và giờ tặng do máy chủ tính. Vượt trần chiết khấu chỉ cảnh báo (R-V2-11), KHÔNG chặn ở đây: cảnh báo hiện ở hộp Duyệt.
+        v_changes := array_append(v_changes, format('thêm dòng %s (%s): số giờ %s%s%s', r ->> 'line_no', r ->> 'package_code',
+          trim_scale((r ->> 'quantity')::numeric),
+          case when (r ->> 'discount_percent')::numeric > 0 then format(', chiết khấu %s%%', trim_scale((r ->> 'discount_percent')::numeric)) else '' end,
+          case when (r ->> 'gifted_quantity')::numeric > 0 then format(', tặng %s giờ', trim_scale((r ->> 'gifted_quantity')::numeric)) else '' end));
         continue;
       end if;
       select * into l from app.sales_order_line where order_id = p_id and line_no = (e ->> 'line_no')::integer;

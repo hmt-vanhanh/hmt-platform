@@ -222,6 +222,7 @@ function OrderView({ record }: { record: OrderRecord }) {
     id: string;
     code: string;
     name: string;
+    package_type_code: string;
     prices: Record<string, number>;
   }) {
     const modes = Object.keys(pkg.prices);
@@ -238,6 +239,8 @@ function OrderView({ record }: { record: OrderRecord }) {
                 packageId: pkg.id,
                 packageCode: pkg.code,
                 packageName: pkg.name,
+                packageTypeCode: pkg.package_type_code,
+                discounts: [],
                 mode: modes[0] ?? '',
                 modes,
                 quantity: null,
@@ -411,8 +414,8 @@ function OrderView({ record }: { record: OrderRecord }) {
             onRemoveAdded={removeAdded}
           />
           <p className="text-caption text-fg-muted">
-            Dòng mới thêm chưa có chiết khấu (thêm sau khi lưu). Thành tiền, tổng, trần chiết khấu
-            do máy chủ tính lại khi bấm Lưu.
+            Dòng mới thêm cũng chọn chiết khấu ngay. Thành tiền, tổng, trần chiết khấu do máy chủ
+            tính lại khi bấm Lưu.
           </p>
         </>
       )}
