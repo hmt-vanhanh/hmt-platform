@@ -485,6 +485,12 @@ export function QuoteLineGrid({
         }}
       />
       <p className="text-caption text-fg-muted">Kéo thanh ngang để xem các cột bên phải.</p>
+      {/* Khung BH02_sua: trần đọc từ tham số cài đặt (discount_total_cap_percent), không viết cứng. */}
+      {cap !== null && (
+        <p className="text-caption text-fg-muted">
+          {`Trần chiết khấu mỗi dòng ${String(cap)}%. Vượt trần cần Trưởng cơ sở duyệt, vẫn lưu được (R-TIEN-29).`}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button
           icon="plus"

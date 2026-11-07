@@ -295,6 +295,12 @@ async function expectLineGrid(page: Page, headers: string[]) {
   // Mở ra phải thấy từ cột # (không cuộn sẵn), kèm dòng hướng dẫn kéo ngang của khung BH02_sua.
   await expect(grid.getByRole('columnheader', { name: '#', exact: true })).toBeInViewport();
   await expect(page.getByText('Kéo thanh ngang để xem các cột bên phải.')).toBeVisible();
+  // Trần chiết khấu (tham số cài đặt, mặc định 20%) hiện dưới bảng ở cả Tạo và Sửa, như khung BH02_sua.
+  await expect(
+    page.getByText(
+      /^Trần chiết khấu mỗi dòng \d+%\. Vượt trần cần Trưởng cơ sở duyệt, vẫn lưu được \(R-TIEN-29\)\.$/,
+    ),
+  ).toBeVisible();
   const overflow = await page.evaluate<number>(
     'document.documentElement.scrollWidth - document.documentElement.clientWidth',
   );
