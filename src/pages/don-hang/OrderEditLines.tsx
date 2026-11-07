@@ -6,7 +6,14 @@ import { discountText } from '../bao-gia/quoteRecord';
 import { Button } from '../../ui/Button';
 import { INPUT_CLASS } from '../../ui/Field';
 import { Select } from '../../ui/Overlays';
-import { lineError, type LineDraft, type OrderDraft } from './orderEdit';
+import {
+  addedError,
+  lineError,
+  type AddedLine,
+  type LineDraft,
+  type OrderDraft,
+} from './orderEdit';
+import type { OppStudent } from '../bao-gia/useQuoteData';
 import type { OrderLine } from './orderTypes';
 import type { PolicyOption } from './useOrderData';
 
@@ -20,6 +27,12 @@ type Props = {
   today: string;
   /** Đã đổi gì đó mà chưa Lưu: các số tiền là của lần lưu trước, hiện mờ kèm dòng "Chưa tính lại" (Q-50). */
   stale: boolean;
+  /** Học sinh (em) của cơ hội để chọn cho dòng mới; thêm em làm ở cơ hội. */
+  students: OppStudent[];
+  /** Mở hộp chọn gói để thêm một dòng (Q-67, canvas BH05_nhap_sua). */
+  onAdd: () => void;
+  onChangeAdded: (key: string, patch: Partial<AddedLine>) => void;
+  onRemoveAdded: (key: string) => void;
 };
 
 /** Chính sách áp được cho gói và cơ sở của dòng ở thời điểm hiện tại (máy chủ kiểm lại khi lưu). */
@@ -41,6 +54,10 @@ export function OrderEditLines({
   branchId,
   today,
   stale,
+  students,
+  onAdd,
+  onChangeAdded,
+  onRemoveAdded,
 }: Props) {
   const live = lines.filter((l) => !draft.lines[l.line_no]?.removed);
   const dim = stale ? 'opacity-50' : '';
@@ -91,7 +108,15 @@ export function OrderEditLines({
                       : 'border-t border-border align-top'
                   }
                 >
-                  <td className="px-3 py-2">{l.student_name ?? 'Chưa có học sinh'}</td>
+                  <td className="px-3 py-2">
+                    {l.student_name ?? 'Chưa có học sinh'}
+                    {/* BH05_chan_em_sua: em thiếu họ tên hoặc năm sinh vẫn báo ngay khi sửa (R-TIEN-35). */}
+                    {l.student_name && !l.student_complete && (
+                      <span className="block text-caption text-on-warning-subtle">
+                        {l.student_birth_year ? 'thiếu họ tên' : 'thiếu năm sinh'}
+                      </span>
+                    )}
+                  </td>
                   <td className="px-2 py-2">
                     <span className="font-medium">{l.package_name}</span>
                     {gift && (
@@ -250,8 +275,76 @@ export function OrderEditLines({
                 </tr>
               );
             })}
+            {draft.added.map((a, i) => {
+              const error = addedError(a);
+              return (
+                <tr key={a.key} className="border-t border-border align-top">
+                  <td className="px-3 py-2">
+                    <Select
+                      label={`Học sinh dòng mới ${i + 1}`}
+                      value={a.studentId}
+                      placeholder="Chọn học sinh"
+                      onChange={(v) => onChangeAdded(a.key, { studentId: v })}
+                      options={students.map((st) => ({
+                        value: st.id,
+                        label: `${st.full_name ?? 'Em chưa có tên'}${st.birth_year ? ` · ${st.birth_year}` : ''}`,
+                      }))}
+                    />
+                  </td>
+                  <td className="px-2 py-2">
+                    <span className="font-medium">{a.packageName}</span>
+                    <span className="block text-caption text-fg-muted">
+                      {`${a.packageCode} · dòng mới, tính giá khi Lưu`}
+                    </span>
+                  </td>
+                  <td className="px-2 py-2">
+                    <Select
+                      label={`Hình thức dòng mới ${i + 1}`}
+                      value={a.mode}
+                      onChange={(v) => onChangeAdded(a.key, { mode: v })}
+                      options={modes.filter((m) => a.modes.includes(m.value))}
+                    />
+                  </td>
+                  <td className="px-2 py-2 text-fg-muted">—</td>
+                  <td className="px-2 py-2 text-fg-muted">—</td>
+                  <td className="px-2 py-2">
+                    <span className="flex flex-col gap-1">
+                      <input
+                        aria-label={`Số lượng dòng mới ${i + 1}`}
+                        inputMode="decimal"
+                        autoComplete="off"
+                        className={`${INPUT_CLASS} tabular w-24 text-right`}
+                        value={a.quantity === null ? '' : String(a.quantity)}
+                        onChange={(e) => {
+                          const text = e.target.value.replace(',', '.').trim();
+                          onChangeAdded(a.key, {
+                            quantity:
+                              text === '' || Number.isNaN(Number(text)) ? null : Number(text),
+                          });
+                        }}
+                      />
+                      {error && <span className="text-caption text-on-danger-subtle">{error}</span>}
+                    </span>
+                  </td>
+                  <td className="px-2 py-2 text-right text-fg-muted opacity-50">—</td>
+                  <td className="px-2 py-2 text-fg-muted">—</td>
+                  <td className="px-2 py-2 text-right text-fg-muted opacity-50">—</td>
+                  <td className="px-2 py-2 text-right text-fg-muted opacity-50">—</td>
+                  <td className="px-2 py-2 text-right text-fg-muted opacity-50">—</td>
+                  <td className="px-2 py-2">
+                    <Button onClick={() => onRemoveAdded(a.key)}>Bỏ dòng</Button>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
+      </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button icon="plus" onClick={onAdd}>
+          Thêm dòng
+        </Button>
+        <span className="text-caption text-fg-muted">Chưa thấy em? Thêm em ở cơ hội.</span>
       </div>
     </div>
   );
