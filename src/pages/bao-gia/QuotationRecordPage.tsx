@@ -32,7 +32,7 @@ import {
   type RowIssue,
 } from './quoteEdit';
 import { percentText } from './quotePreview';
-import { UNIT_LABEL, quantityText, statusSteps } from './quoteRecord';
+import { UNIT_LABEL, quantityNumber, statusSteps } from './quoteRecord';
 import type { QuotationLine, QuotationRecord } from './quoteTypes';
 import {
   cancelQuotation,
@@ -268,7 +268,7 @@ function QuotationView({ record }: { record: QuotationRecord }) {
       key: 'quantity',
       header: 'Số lượng',
       align: 'right',
-      cell: (l) => <span className="tabular">{quantityText(l).split(' ')[0]}</span>,
+      cell: (l) => <span className="tabular">{quantityNumber(l)}</span>,
     },
     { key: 'unit', header: 'Đơn vị', cell: (l) => UNIT_LABEL[l.unit_code] },
     {
