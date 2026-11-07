@@ -4,10 +4,17 @@
 import { expect, test, type Page } from '@playwright/test';
 import pg from 'pg';
 import { PASSWORD, enterAs, expectAccessible, isPhone } from './helpers';
-import { DB_URL, clearMark, seed, setupOf, type Seeded } from './bao-gia-seed';
+import { DB_URL, clearMark, seed, type Seeded, type Setup } from './bao-gia-seed';
 
 test.skip(!PASSWORD || !DB_URL, 'Cần SEED_PASSWORD và DB_URL (dựng cơ hội giả).');
 test.describe.configure({ mode: 'serial' });
+
+// Dấu và số điện thoại riêng của bài này (không dùng chung với bài Báo giá: hai bài chạy song song, dùng chung dấu thì dọn dữ liệu của nhau).
+const SETUPS: Record<string, Setup> = {
+  'may-tinh': { mark: 'E2EDTMT', sale: 'sale.cs5', manager: 'truongcs.cs5', phone: 1400 },
+  'dien-thoai': { mark: 'E2EDTDT', sale: 'sale.cs5', manager: 'truongcs.cs5', phone: 1450 },
+};
+const setupOf = (project: string): Setup => SETUPS[project] ?? SETUPS['may-tinh']!;
 
 let seeded: Seeded;
 let oppId = '';
