@@ -127,5 +127,33 @@ select is((select max_value from app.discount_policy where code = 'GIAM_THUONG_L
 select is(pg_temp.err($$insert into app.discount_policy (code, name, kind, max_value, valid_from, is_flexible) values ('UU_DAI_2', 'Ưu đãi hai', 'PERCENT', 5, current_date, true)$$),
           'HMT_CHINH_SACH_HE_THONG', 'R-V2-45: không tạo thêm chính sách linh hoạt ngoài migration');
 
+-- ================= (6) Danh sách chính sách áp dụng được: mức tối đa của Ưu đãi linh hoạt lấy từ tham số, có cờ is_flexible =================
+-- Bán hàng bật ở CS1 cho bài (Đ173); seed thường chỉ bật CS5.
+select pg_temp.sudo($$insert into app.feature_flag (module_code, branch_id, enabled) select 'BAN_HANG', id, true from app.branch where code = 'CS1'
+  on conflict (module_code, branch_id) do update set enabled = true$$);
+select pg_temp.sudo($$create function pg_temp.oidp(p_phone text) returns uuid language sql stable security definer as
+  'select o.id from app.opportunity o join app.parent p on p.id = o.parent_id where p.phone = p_phone'$$);
+select pg_temp.sudo($$grant execute on function pg_temp.oidp(text) to public$$);
+set local role authenticated;
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select app.create_lead(pg_temp.lead_data('0900009101', '{"student_name": "Em Một", "student_birth_year": 2012}'));
+reset role;
+select pg_temp.sudo($$update app.lead set stage_code = 'C4', substage_code = 'C4C' where parent_phone = '0900009101'$$);
+set local role authenticated;
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select app.create_opportunity((select id from app.lead where parent_phone = '0900009101'));
+select is((select (x ->> 'max_value')::numeric from jsonb_array_elements(app.list_applicable_discount_policies(pg_temp.oidp('0900009101'))) x where x ->> 'code' = 'UU_DAI_LINH_HOAT'),
+          5::numeric, 'R-V2-45: danh sách chính sách trả hạn mức 5% (từ tham số) cho Ưu đãi linh hoạt');
+select is((select (x ->> 'is_flexible')::boolean from jsonb_array_elements(app.list_applicable_discount_policies(pg_temp.oidp('0900009101'))) x where x ->> 'code' = 'UU_DAI_LINH_HOAT'),
+          true, 'R-V2-45: có cờ is_flexible');
+select is((select (x ->> 'is_flexible')::boolean from jsonb_array_elements(app.list_applicable_discount_policies(pg_temp.oidp('0900009101'))) x where x ->> 'code' = 'GIAM_6_THANG'),
+          false, 'Chính sách thường: is_flexible là false');
+select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
+select app.set_setting('flexible_discount_max_percent', '12');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select is((select (x ->> 'max_value')::numeric from jsonb_array_elements(app.list_applicable_discount_policies(pg_temp.oidp('0900009101'))) x where x ->> 'code' = 'UU_DAI_LINH_HOAT'),
+          12::numeric, 'R-V2-45: Admin đổi hạn mức sang 12% thì danh sách trả 12%');
+reset role;
+
 select * from finish();
 rollback;
