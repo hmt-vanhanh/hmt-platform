@@ -8,7 +8,8 @@ import { useDebounced } from '../../lib/useDebounced';
 import { cn } from '../../ui/cn';
 import { useAccess } from '../../nav/AccessContext';
 import { Button, IconButton } from '../../ui/Button';
-import { Table, Tag } from '../../ui/Data';
+import { Tag } from '../../ui/Data';
+import { LineTable, type LineColumn } from '../../ui/LineTable';
 import { Alert, Spinner, StateView } from '../../ui/Feedback';
 import { TextField } from '../../ui/Field';
 import { useToast } from '../../ui/toastContext';
@@ -84,7 +85,7 @@ export function CatalogPage() {
           Lịch sử thay đổi
         </Button>
       </div>
-      <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <CatalogList
           list={list}
           loading={summary.isPending}
@@ -295,7 +296,7 @@ function CatalogPanel({
         : `${summary.levels[0]?.total ?? 0} mục · chỉ Admin sửa`;
 
   const code = (r: TreeRow) => (
-    <span className="flex items-center gap-1" style={{ paddingLeft: `${r.depth * 20}px` }}>
+    <span className="flex items-center gap-1" style={{ paddingLeft: `${r.depth * 16}px` }}>
       {r.depth > 0 && (
         <span aria-hidden="true" className="text-fg-muted">
           ↳
@@ -307,10 +308,10 @@ function CatalogPanel({
   const status = (r: TreeRow) =>
     r.node.is_active ? <Tag tone="success">Đang dùng</Tag> : <Tag tone="neutral">Ngừng</Tag>;
 
-  const columns =
+  const columns: LineColumn<TreeRow>[] =
     mode === 'view'
       ? [
-          { key: 'code', header: 'Mã', primary: true, cell: code },
+          { key: 'code', header: 'Mã', cell: code },
           { key: 'name', header: 'Tên', cell: (r: TreeRow) => r.node.name },
           {
             key: 'level',
@@ -320,7 +321,7 @@ function CatalogPanel({
           { key: 'status', header: 'Trạng thái', cell: status },
         ]
       : [
-          { key: 'code', header: 'Mã (không đổi)', primary: true, cell: code },
+          { key: 'code', header: 'Mã (không đổi)', cell: code },
           {
             key: 'name',
             header: 'Tên hiển thị',
@@ -338,15 +339,16 @@ function CatalogPanel({
           {
             key: 'order',
             header: 'Thứ tự',
-            numeric: true,
+            align: 'right',
             cell: (r: TreeRow) => (
               <span className="flex items-center justify-end gap-1">
-                <span className="mr-1 tabular-nums">{r.node.sort_order}</span>
+                <span className="tabular-nums">{r.node.sort_order}</span>
                 {writable && (
                   <>
                     <IconButton
                       icon="chevronUp"
                       bordered
+                      className="!size-6"
                       label={`Chuyển ${r.node.code} lên`}
                       disabled={r.first || busyId === r.node.id}
                       onClick={() => onMove(r.node, 'LEN')}
@@ -354,6 +356,7 @@ function CatalogPanel({
                     <IconButton
                       icon="chevronDown"
                       bordered
+                      className="!size-6"
                       label={`Chuyển ${r.node.code} xuống`}
                       disabled={r.last || busyId === r.node.id}
                       onClick={() => onMove(r.node, 'XUONG')}
@@ -371,20 +374,28 @@ function CatalogPanel({
               if (!canEdit) return null;
               const childName = childLevelName(levels, r.depth);
               return (
-                <span className="flex flex-wrap justify-end gap-2">
+                <span className="flex flex-nowrap justify-end gap-1.5 whitespace-nowrap">
                   {r.node.is_active || mode === 'locked' ? (
-                    <Button onClick={() => onRename(r.node)}>Đổi tên</Button>
+                    <Button size="sm" onClick={() => onRename(r.node)}>
+                      Đổi tên
+                    </Button>
                   ) : null}
                   {writable && r.node.is_active && childName && (
-                    <Button onClick={() => onAdd(addTarget(r.depth + 1, r.node))}>
+                    <Button size="sm" onClick={() => onAdd(addTarget(r.depth + 1, r.node))}>
                       Thêm {childName.toLowerCase()}
                     </Button>
                   )}
                   {writable &&
                     (r.node.is_active ? (
-                      <Button onClick={() => onStop(r.node)}>Ngừng</Button>
+                      <Button size="sm" onClick={() => onStop(r.node)}>
+                        Ngừng
+                      </Button>
                     ) : (
-                      <Button loading={busyId === r.node.id} onClick={() => onReuse(r.node)}>
+                      <Button
+                        size="sm"
+                        loading={busyId === r.node.id}
+                        onClick={() => onReuse(r.node)}
+                      >
                         Dùng lại
                       </Button>
                     ))}
@@ -418,7 +429,7 @@ function CatalogPanel({
             cấp. Không xoá, không đổi mã.
           </Alert>
         )}
-        <Table<TreeRow>
+        <LineTable<TreeRow>
           caption={`Các mục của ${rootName}`}
           rows={rows}
           rowKey={(r) => r.node.id}
