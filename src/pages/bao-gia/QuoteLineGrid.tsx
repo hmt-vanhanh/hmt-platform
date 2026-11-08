@@ -50,6 +50,7 @@ export function QuoteLineGrid({
   opportunityId,
   opportunityHref,
   issues,
+  limitIssues,
   disabled,
   policies,
   giftPolicies,
@@ -63,6 +64,8 @@ export function QuoteLineGrid({
   opportunityId: string;
   opportunityHref: string;
   issues: RowIssue[];
+  /** Vượt hạn mức Ưu đãi linh hoạt: chữ đỏ dưới chip của dòng, nút Lưu mờ (Q-151). */
+  limitIssues: RowIssue[];
   disabled: boolean;
   policies: DiscountPolicy[];
   giftPolicies: GiftPolicy[];
@@ -141,7 +144,7 @@ export function QuoteLineGrid({
             {d.name}
             {policy?.kind === 'PERCENT' && !policy.fixed_value && (
               <>
-                <span aria-hidden="true">·</span>
+                {policy.is_flexible !== true && <span aria-hidden="true">·</span>}
                 <input
                   type="text"
                   inputMode="decimal"
@@ -157,7 +160,12 @@ export function QuoteLineGrid({
                   }
                   className="h-7 w-14 rounded-control border border-border-strong bg-surface px-1.5 text-right tabular"
                 />
-                <span>{`% · tối đa ${percentText(policy.max_value)}%`}</span>
+                {/* Ưu đãi linh hoạt: chip chỉ ghi "tên + số %" (Design); hạn mức hiện ở câu lỗi khi vượt. */}
+                <span>
+                  {policy.is_flexible === true
+                    ? '%'
+                    : `% · tối đa ${percentText(policy.max_value)}%`}
+                </span>
               </>
             )}
             {policy?.kind === 'PERCENT' && policy.fixed_value && (
@@ -171,12 +179,31 @@ export function QuoteLineGrid({
               </span>
             )}
             {policy?.requires_approval && <span>· cần duyệt</span>}
+            <button
+              type="button"
+              aria-label={`Bỏ ${d.name} khỏi dòng ${String(index + 1)}`}
+              disabled={disabled}
+              onClick={() =>
+                update(row.key, {
+                  discounts: row.discounts.filter((x) => x.policyId !== d.policyId),
+                })
+              }
+              className="focus-ring rounded-tag px-1 text-fg-muted hover:bg-hover disabled:opacity-60"
+            >
+              ✕
+            </button>
           </span>
         );
       })}
       {row.kind !== 'GIFT' && (
-        <Button size="sm" icon="plus" disabled={disabled} onClick={() => setPolicyFor(row.key)}>
-          Chính sách
+        <Button
+          size="sm"
+          icon="plus"
+          disabled={disabled}
+          aria-label={layout === 'tao' ? `Thêm chiết khấu dòng ${String(index + 1)}` : undefined}
+          onClick={() => setPolicyFor(row.key)}
+        >
+          {layout === 'tao' ? 'Thêm' : 'Chính sách'}
         </Button>
       )}
     </>
@@ -348,12 +375,7 @@ export function QuoteLineGrid({
           key: 'discount',
           header: 'Chiết khấu',
           cell: (row, index) => (
-            <span className="flex items-center gap-1.5">
-              {discountChips(row, index)}
-              {totalPercentText(row) !== null && (
-                <span className="tabular text-caption text-fg-muted">{`= ${totalPercentText(row) ?? ''}`}</span>
-              )}
-            </span>
+            <span className="flex items-center gap-1.5">{discountChips(row, index)}</span>
           ),
         }
       : {
@@ -363,6 +385,17 @@ export function QuoteLineGrid({
             <span className="flex items-center gap-1.5">{discountChips(row, index)}</span>
           ),
         },
+    ...(layout === 'tao'
+      ? ([
+          {
+            key: 'percent',
+            header: 'Tổng %',
+            align: 'right',
+            width: 'w-[76px]',
+            cell: (row: EditRow) => <span className="tabular">{totalPercentText(row) ?? '—'}</span>,
+          },
+        ] satisfies LineColumn<EditRow>[])
+      : []),
     ...(layout === 'sua'
       ? ([
           {
@@ -448,11 +481,12 @@ export function QuoteLineGrid({
         below={(row) => {
           const calc: RowCalc | undefined = calcs[row.key];
           const issue = issueOf(row.key);
+          const limit = limitIssues.find((i) => i.rowKey === row.key);
           const gift = row.kind === 'GIFT';
           const overCap = calc?.status === 'ok' && calc.overCap;
           const calcError = calc?.status === 'error' ? calc.message : null;
           const needsStudent = calc?.status === 'needs-student';
-          if (!overCap && !calcError && !gift && !issue && !needsStudent) return null;
+          if (!overCap && !calcError && !gift && !issue && !needsStudent && !limit) return null;
           return (
             <div className="flex flex-col gap-0.5">
               {needsStudent && (
@@ -462,7 +496,12 @@ export function QuoteLineGrid({
               )}
               {overCap && (
                 <p className="text-on-warning-subtle">
-                  Vượt trần: cần Trưởng cơ sở duyệt. Vẫn lưu được.
+                  {`Trần chiết khấu mỗi dòng ${cap_ === null ? '' : `${String(cap_)}%`}. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được.`}
+                </p>
+              )}
+              {limit && (
+                <p role="alert" className="text-on-danger-subtle">
+                  {limit.message}
                 </p>
               )}
               {calcError && (
@@ -488,7 +527,7 @@ export function QuoteLineGrid({
       {/* Khung BH02_sua: trần đọc từ tham số cài đặt (discount_total_cap_percent), không viết cứng. */}
       {cap !== null && (
         <p className="text-caption text-fg-muted">
-          {`Trần chiết khấu mỗi dòng ${String(cap)}%. Vượt trần cần Trưởng cơ sở duyệt, vẫn lưu được (R-TIEN-29).`}
+          {`Trần chiết khấu mỗi dòng ${String(cap)}%. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được.`}
         </p>
       )}
       <div className="flex flex-wrap gap-2">

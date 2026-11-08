@@ -8,6 +8,7 @@ import { INPUT_CLASS } from '../../ui/Field';
 import { Select } from '../../ui/Overlays';
 import {
   addedError,
+  flexibleLimitError,
   lineError,
   type AddedLine,
   type DraftDiscount,
@@ -75,6 +76,8 @@ function DiscountEditor({
   addable: PolicyOption[];
   oldOf?: ((policyId: string) => OrderLineDiscount | undefined) | undefined;
 }) {
+  // Vượt hạn mức Ưu đãi linh hoạt: chữ đỏ dưới chip, nút Lưu mờ (Q-151); máy chủ kiểm lại khi Lưu.
+  const limitError = flexibleLimitError(discounts, policies);
   return (
     <span className="flex flex-col gap-1.5">
       <span className="flex flex-wrap gap-1.5">
@@ -118,6 +121,11 @@ function DiscountEditor({
           );
         })}
       </span>
+      {limitError !== null && (
+        <span role="alert" className="text-caption text-on-danger-subtle">
+          {limitError}
+        </span>
+      )}
       {addable.length > 0 && (
         <Select
           label={`Thêm chính sách chiết khấu ${label}`}
@@ -128,7 +136,11 @@ function DiscountEditor({
             if (!p) return;
             onChange([
               ...discounts,
-              { policy_id: p.id, value: p.fixed_value ? null : p.max_value },
+              // Ưu đãi linh hoạt: nhân viên tự gõ %, không đặt sẵn hạn mức (R-V2-45).
+              {
+                policy_id: p.id,
+                value: p.fixed_value || p.is_flexible === true ? null : p.max_value,
+              },
             ]);
           }}
           options={addable.map((p) => ({ value: p.id, label: p.name }))}
@@ -174,8 +186,8 @@ export function OrderEditLines({
               <th className="px-2 py-2">Ngày vào lớp</th>
               <th className="px-2 py-2">Số lượng</th>
               <th className="px-2 py-2 text-right">Đơn giá</th>
-              <th className="px-2 py-2">Loại chiết khấu</th>
-              <th className="px-2 py-2 text-right">%</th>
+              <th className="px-2 py-2">Chiết khấu</th>
+              <th className="px-2 py-2 text-right">Tổng %</th>
               <th className="px-2 py-2 text-right">Giảm</th>
               <th className="px-2 py-2 text-right">Thành tiền</th>
               <th className="px-2 py-2">

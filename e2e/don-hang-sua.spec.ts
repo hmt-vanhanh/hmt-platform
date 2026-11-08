@@ -93,8 +93,8 @@ test('Sửa đơn bị từ chối: đổi số giờ, chọn điều khoản, l
     'Ngày vào lớp',
     'Số lượng',
     'Đơn giá',
-    'Loại chiết khấu',
-    '%',
+    'Chiết khấu',
+    'Tổng %',
     'Giảm',
     'Thành tiền',
   ])
@@ -160,6 +160,15 @@ test('Thêm dòng khi sửa (Q-67): chọn gói, em, số lượng; Lưu thì m�
   await page.getByRole('option', { name: 'Giảm thương lượng' }).click();
   await page.getByLabel('Giá trị Giảm thương lượng dòng mới 1').fill('5');
   await expect(page.getByText('Chưa tính lại, bấm Lưu để cập nhật.')).toBeVisible();
+  // Chip Ưu đãi linh hoạt (R-V2-45, Q-151): vượt hạn mức 5% thì chữ đỏ dưới chip và Lưu mờ; bỏ chip (✕) thì Lưu mở lại.
+  await page.getByRole('combobox', { name: 'Thêm chính sách chiết khấu dòng mới 1' }).click();
+  await page.getByRole('option', { name: 'Ưu đãi linh hoạt' }).click();
+  await page.getByLabel('Giá trị Ưu đãi linh hoạt dòng mới 1').fill('9');
+  await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeDisabled();
+  await page.getByRole('button', { name: 'Bỏ Ưu đãi linh hoạt khỏi dòng mới 1' }).click();
+  await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeEnabled();
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByText('Đã lưu đơn.').first()).toBeVisible();
   const timeline = page.getByRole('region', { name: 'Ghi chú & hoạt động' });

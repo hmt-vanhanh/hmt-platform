@@ -138,6 +138,23 @@ export function addedError(a: AddedLine): string | null {
   return a.quantity === null || a.quantity <= 0 ? 'Nhập số lượng lớn hơn 0.' : null;
 }
 
+/**
+ * Vượt hạn mức Ưu đãi linh hoạt (R-V2-45, Q-151): trả câu lỗi đỏ của chip, null nếu hợp lệ. Máy chủ kiểm lại khi Lưu
+ * (HMT_UU_DAI_VUOT_MUC). `policies` có max_value của chính sách linh hoạt là hạn mức đọc từ Cài đặt.
+ */
+export function flexibleLimitError(
+  discounts: DraftDiscount[],
+  policies: { id: string; is_flexible?: boolean | undefined; max_value: number }[],
+): string | null {
+  for (const d of discounts) {
+    const p = policies.find((q) => q.id === d.policy_id);
+    if (p?.is_flexible === true && d.value !== null && d.value > p.max_value) {
+      return `Ưu đãi linh hoạt tối đa ${String(p.max_value).replace('.', ',')}%`;
+    }
+  }
+  return null;
+}
+
 export function allRemoved(draft: OrderDraft): boolean {
   // Còn dòng mới thêm thì đơn vẫn còn dòng.
   if (draft.added.length > 0) return false;

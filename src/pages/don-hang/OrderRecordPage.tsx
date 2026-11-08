@@ -24,6 +24,7 @@ import type { StageStep } from '../../ui/Stage';
 import { useToast } from '../../ui/toastContext';
 import { NARROW_TABLE, useMedia } from '../../ui/useMedia';
 import { discountText, quantityText } from '../bao-gia/quoteRecord';
+import { percentText } from '../bao-gia/quotePreview';
 import { formatPhone } from '../lead/leadFormat';
 import { useLeadCatalogs } from '../lead/useCatalogs';
 import {
@@ -55,6 +56,7 @@ import {
   type LineDraft,
   type OrderDraft,
   addedError,
+  flexibleLimitError,
   allRemoved,
   buildEdits,
   draftOf,
@@ -254,10 +256,21 @@ function OrderView({ record }: { record: OrderRecord }) {
     );
     setPickOpen(false);
   }
+  // Vượt hạn mức Ưu đãi linh hoạt: nút Lưu mờ (Q-151), chữ đỏ ở chip của dòng.
+  const limitBlocked =
+    draft !== null &&
+    (Object.values(draft.lines).some(
+      (l) =>
+        !l.removed && flexibleLimitError(l.discounts, editOptions.data?.policies ?? []) !== null,
+    ) ||
+      draft.added.some(
+        (a) => flexibleLimitError(a.discounts, editOptions.data?.policies ?? []) !== null,
+      ));
   const draftInvalid =
     draft !== null &&
     (Object.values(draft.lines).some((l) => lineError(l) !== null) ||
       draft.added.some((a) => addedError(a) !== null) ||
+      limitBlocked ||
       allRemoved(draft));
   const dirty = draft !== null && hasChanges(record.lines, draft, initialTermId, fixedPolicyIds);
 
@@ -364,19 +377,33 @@ function OrderView({ record }: { record: OrderRecord }) {
     },
     {
       key: 'discount-type',
-      header: 'Loại chiết khấu',
+      header: 'Chiết khấu',
+      // Chip một hàng (canvas BH05 xem): tên chính sách kèm mức đã áp; quà tặng ghi tên chính sách quà.
       cell: (l: OrderLine) => {
-        const names =
+        const chips =
           l.line_kind === 'GIFT'
             ? [l.gift_policy_name ?? 'Quà tặng']
-            : l.discounts.map((d) => d.policy_name);
-        return names.length === 0 ? '—' : names.join(', ');
+            : l.discounts.map(
+                (d) =>
+                  `${d.policy_name} ${percentText(d.applied_value)}${d.kind === 'GIFT_HOURS' ? ' giờ' : '%'}`,
+              );
+        return chips.length === 0 ? (
+          '—'
+        ) : (
+          <span className="flex items-center gap-1.5 whitespace-nowrap">
+            {chips.map((c) => (
+              <span key={c} className="rounded-tag bg-surface-subtle px-2 py-0.5 text-caption">
+                {c}
+              </span>
+            ))}
+          </span>
+        );
       },
     },
     {
       key: 'discount',
       align: 'right',
-      header: '%',
+      header: 'Tổng %',
       cell: (l: OrderLine) => {
         const text = l.line_kind === 'GIFT' ? '' : discountText(l);
         return text === '' ? '—' : text;
@@ -537,6 +564,7 @@ function OrderView({ record }: { record: OrderRecord }) {
         mode={editing ? 'edit' : 'view'}
         dirty={editing && dirty}
         saving={saving}
+        saveDisabled={limitBlocked}
         onEdit={startEdit}
         onSave={() => void saveEdit()}
         onCancel={() => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addedError,
+  flexibleLimitError,
   allRemoved,
   buildEdits,
   draftOf,
@@ -138,5 +139,22 @@ describe('orderEdit', () => {
       draft.added = [added()];
       expect(allRemoved(draft)).toBe(false);
     });
+  });
+});
+
+describe('flexibleLimitError (Ưu đãi linh hoạt vượt hạn mức, Q-151)', () => {
+  const policies = [
+    { id: 'flex', is_flexible: true, max_value: 5 },
+    { id: 'fix', max_value: 10 },
+  ];
+  it('trong hạn mức, ô trống, chính sách thường: không lỗi', () => {
+    expect(flexibleLimitError([{ policy_id: 'flex', value: 5 }], policies)).toBeNull();
+    expect(flexibleLimitError([{ policy_id: 'flex', value: null }], policies)).toBeNull();
+    expect(flexibleLimitError([{ policy_id: 'fix', value: 50 }], policies)).toBeNull();
+  });
+  it('vượt hạn mức: câu lỗi nêu hạn mức thật', () => {
+    expect(flexibleLimitError([{ policy_id: 'flex', value: 5.5 }], policies)).toBe(
+      'Ưu đãi linh hoạt tối đa 5%',
+    );
   });
 });

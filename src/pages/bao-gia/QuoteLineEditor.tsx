@@ -4,7 +4,7 @@ import { errorOf, useIntSetting } from '../../lib/db';
 import { formatMoney } from '../../lib/format';
 import { Button } from '../../ui/Button';
 import { Alert } from '../../ui/Feedback';
-import { pruneIssues, type EditRow, type RowIssue } from './quoteEdit';
+import { flexibleLimitIssues, pruneIssues, type EditRow, type RowIssue } from './quoteEdit';
 import { QuoteLineGrid } from './QuoteLineGrid';
 import { useDiscountPolicies, useGiftPolicies, useOpportunityStudents } from './useQuoteData';
 import { useQuotePreview } from './useQuotePreview';
@@ -34,6 +34,7 @@ export function QuoteLineEditor({
   const policies = useDiscountPolicies(opportunityId, true);
   const giftPolicies = useGiftPolicies(opportunityId, true);
   const preview = useQuotePreview(opportunityId, rows, true);
+  const limitIssues = flexibleLimitIssues(rows, policies.data ?? []);
   return (
     <div className="flex flex-col gap-2">
       {(issues.length > 0 || saveError !== null) && (
@@ -59,6 +60,7 @@ export function QuoteLineEditor({
         opportunityId={opportunityId}
         opportunityHref={`/crm/co-hoi/${opportunityId}`}
         issues={issues}
+        limitIssues={limitIssues}
         disabled={saving || students.isPending}
         policies={policies.data ?? []}
         giftPolicies={giftPolicies.data ?? []}
