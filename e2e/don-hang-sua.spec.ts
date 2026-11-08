@@ -106,6 +106,10 @@ test('Sửa đơn bị từ chối: đổi số giờ, chọn điều khoản, l
       /^Chiết khấu cộng dồn; giờ tặng quy ra % tính vào trần \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/,
     ),
   ).toBeVisible();
+  // Quy tắc lưới một dòng một hàng: tên học sinh, sản phẩm, tiêu đề cột không xuống dòng (bảng cuộn ngang).
+  for (const row of await grid.getByRole('row').all()) {
+    expect((await row.boundingBox())?.height ?? 999).toBeLessThan(110);
+  }
   const hours = page.getByLabel('Số giờ dòng 1');
   await expect(hours).toBeVisible();
   await hours.fill('0');

@@ -23,7 +23,7 @@ import { Select, Tabs, type MenuItem } from '../../ui/Overlays';
 import type { StageStep } from '../../ui/Stage';
 import { useToast } from '../../ui/toastContext';
 import { NARROW_TABLE, useMedia } from '../../ui/useMedia';
-import { discountText, quantityText } from '../bao-gia/quoteRecord';
+import { quantityText } from '../bao-gia/quoteRecord';
 import { percentText } from '../bao-gia/quotePreview';
 import { formatPhone } from '../lead/leadFormat';
 import { useLeadCatalogs } from '../lead/useCatalogs';
@@ -64,7 +64,13 @@ import {
   lineError,
 } from './orderEdit';
 import { ApproveOrderDialog, RejectOrderDialog } from './OrderApproveDialogs';
-import { capPercentText, orderCapText, overCapLines } from './orderApprove';
+import {
+  capPercentText,
+  orderCapText,
+  overCapLines,
+  roundOne,
+  totalPercentText,
+} from './orderApprove';
 import { CreateReceiptDialog } from '../phieu-thu/CreateReceiptDialog';
 import { useOrderPayment, useReceiptPage } from '../phieu-thu/useReceiptData';
 
@@ -383,9 +389,11 @@ function OrderView({ record }: { record: OrderRecord }) {
         const chips =
           l.line_kind === 'GIFT'
             ? [l.gift_policy_name ?? 'Quà tặng']
-            : l.discounts.map(
-                (d) =>
-                  `${d.policy_name} ${percentText(d.applied_value)}${d.kind === 'GIFT_HOURS' ? ' giờ' : '%'}`,
+            : l.discounts.map((d) =>
+                d.kind === 'GIFT_HOURS'
+                  ? // Khung BH05_nhap_xem: chip giờ tặng ghi số giờ và % quy ra (máy chủ trả gift_percent): "Tên (2 giờ) 8,3%".
+                    `${d.policy_name} (${percentText(d.applied_value)} giờ) ${percentText(roundOne(l.gift_percent))}%`
+                  : `${d.policy_name} ${percentText(d.applied_value)}%`,
               );
         return chips.length === 0 ? (
           '—'
@@ -405,7 +413,7 @@ function OrderView({ record }: { record: OrderRecord }) {
       align: 'right',
       header: 'Tổng %',
       cell: (l: OrderLine) => {
-        const text = l.line_kind === 'GIFT' ? '' : discountText(l);
+        const text = totalPercentText(l);
         return text === '' ? '—' : text;
       },
     },

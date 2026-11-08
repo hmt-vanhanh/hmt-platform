@@ -211,6 +211,20 @@ export function QuoteLineGrid({
       )}
     </>
   );
+  /** Ô Chiết khấu: chip một hàng; vượt hạn mức Ưu đãi linh hoạt thì câu đỏ ngay dưới chip (khung BH02_chip_vuot_han_muc). */
+  const discountCell = (row: EditRow, index: number) => {
+    const limit = limitIssues.find((i) => i.rowKey === row.key);
+    return (
+      <span className="flex flex-col gap-1">
+        <span className="flex items-center gap-1.5">{discountChips(row, index)}</span>
+        {limit && (
+          <span role="alert" className="text-caption whitespace-nowrap text-on-danger-subtle">
+            {limit.message}
+          </span>
+        )}
+      </span>
+    );
+  };
   const cap_ = cap;
   const columns: LineColumn<EditRow>[] = [
     {
@@ -377,16 +391,12 @@ export function QuoteLineGrid({
       ? {
           key: 'discount',
           header: 'Chiết khấu',
-          cell: (row, index) => (
-            <span className="flex items-center gap-1.5">{discountChips(row, index)}</span>
-          ),
+          cell: (row, index) => discountCell(row, index),
         }
       : {
           key: 'discount',
           header: 'Loại chiết khấu',
-          cell: (row, index) => (
-            <span className="flex items-center gap-1.5">{discountChips(row, index)}</span>
-          ),
+          cell: (row, index) => discountCell(row, index),
         },
     ...(layout === 'tao'
       ? ([
@@ -486,21 +496,15 @@ export function QuoteLineGrid({
         below={(row) => {
           const calc: RowCalc | undefined = calcs[row.key];
           const issue = issueOf(row.key);
-          const limit = limitIssues.find((i) => i.rowKey === row.key);
           const gift = row.kind === 'GIFT';
           const calcError = calc?.status === 'error' ? calc.message : null;
           const needsStudent = calc?.status === 'needs-student';
-          if (!calcError && !gift && !issue && !needsStudent && !limit) return null;
+          if (!calcError && !gift && !issue && !needsStudent) return null;
           return (
             <div className="flex flex-col gap-0.5">
               {needsStudent && (
                 <p className="text-fg-muted">
                   {gift ? 'Chọn em để thêm quà' : 'Chọn em để xem giá'}
-                </p>
-              )}
-              {limit && (
-                <p role="alert" className="text-on-danger-subtle">
-                  {limit.message}
                 </p>
               )}
               {calcError && (

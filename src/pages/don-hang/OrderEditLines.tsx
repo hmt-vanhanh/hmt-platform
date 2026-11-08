@@ -176,7 +176,10 @@ export function OrderEditLines({
       )}
       {/* relative: chữ sr-only (cột Bỏ dòng) không thoát khỏi vùng cuộn làm cả trang tràn ngang ở 1280 (Q-72). */}
       <div className="relative overflow-x-auto rounded-control border border-border">
-        <table aria-label="Dòng đơn đang sửa" className="w-full min-w-[1180px] text-body">
+        <table
+          aria-label="Dòng đơn đang sửa"
+          className="w-full min-w-[1180px] text-body whitespace-nowrap"
+        >
           <thead className="bg-surface-subtle text-left text-caption text-fg-muted">
             <tr>
               <th className="px-3 py-2">Học sinh</th>
