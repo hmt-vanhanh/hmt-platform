@@ -10,7 +10,7 @@ Dùng cho QT-07 (danh mục) và QT-09 (Cài đặt). Giá trị ở đây là d
 
 **Loại khoá:**
 - **Khoá:** mã dùng trong luật hoặc trong mã đối tượng, nên chỉ được đổi tên hiển thị. Không thêm, không ngừng.
-- **Khoá mục cha:** mục cấp 1 khoá; **nhóm con (mục cấp 2) chỉ đổi tên trên màn hình; thêm hoặc ngừng nhóm con chỉ làm bằng migration (R-V2-42, Q-122, 08/11).**
+- **Khoá mục cha:** mục cấp 1 khoá; mục con (cấp 2) thêm, đổi tên, ngừng được. **Ngoại lệ (R-V2-42, Q-122, 08/11), chỉ hai danh mục: dòng 10 Giai đoạn lead và dòng 11 Giai đoạn cơ hội: nhóm con chỉ đổi tên trên màn hình; thêm hoặc ngừng nhóm con chỉ làm bằng migration.** Dòng 12 (Giai đoạn phiếu tái tục) và dòng 19 (Nhóm, nhóm con đề nghị) không đổi.
 - **Mở:** thêm, đổi tên, đổi thứ tự, ngừng được.
 
 Không danh mục nào được xoá hay đổi mã.
