@@ -27,6 +27,22 @@ export async function fillLogin(
     .click();
 }
 
+/**
+ * Đăng nhập rồi chờ tới trang đích; về lại /dang-nhap (dịch vụ đăng nhập local vừa dựng lại chưa sẵn sàng ở lần đầu) thì đăng nhập lại,
+ * tối đa trong 40 giây, như người dùng thật bấm lại. Dùng cho bài mà đích sau đăng nhập khác /crm (vd. thiết lập hai bước).
+ */
+export async function loginStaffUntil(
+  page: Page,
+  account: string,
+  target: RegExp,
+  password = PASSWORD,
+) {
+  await expect(async () => {
+    await loginStaff(page, account, password);
+    await expect(page).toHaveURL(target, { timeout: 8000 });
+  }).toPass({ timeout: 40_000 });
+}
+
 export async function loginStaff(page: Page, account: string, password = PASSWORD) {
   await page.goto('/dang-nhap');
   await fillLogin(page, 'Email', `${account}@${DOMAIN}`, password);
@@ -73,11 +89,7 @@ async function saveSession(page: Page, account: string) {
 
 export async function enterAs(page: Page, account: string) {
   if (await restoreSession(page, account)) return;
-  // Đăng nhập trên máy thử đôi khi chưa qua ở lần đầu (dịch vụ đăng nhập local vừa dựng lại): thử lại tới 3 lần như người dùng thật.
-  await expect(async () => {
-    await loginStaff(page, account);
-    await expect(page).toHaveURL(/\/crm$/, { timeout: 8000 });
-  }).toPass({ timeout: 40_000 });
+  await loginStaffUntil(page, account, /\/crm$/);
   await saveSession(page, account);
 }
 
