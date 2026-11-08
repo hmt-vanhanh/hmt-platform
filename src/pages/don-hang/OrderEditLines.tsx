@@ -80,7 +80,7 @@ function DiscountEditor({
   const limitError = flexibleLimitError(discounts, policies);
   return (
     <span className="flex flex-col gap-1.5">
-      <span className="flex flex-wrap gap-1.5">
+      <span className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
         {discounts.map((x) => {
           const p = policies.find((q) => q.id === x.policy_id);
           const old = oldOf?.(x.policy_id);
@@ -120,31 +120,31 @@ function DiscountEditor({
             </span>
           );
         })}
+        {addable.length > 0 && (
+          <Select
+            label={`Thêm chính sách chiết khấu ${label}`}
+            value=""
+            placeholder="+ Thêm"
+            onChange={(id) => {
+              const p = addable.find((q) => q.id === id);
+              if (!p) return;
+              onChange([
+                ...discounts,
+                // Ưu đãi linh hoạt: nhân viên tự gõ %, không đặt sẵn hạn mức (R-V2-45).
+                {
+                  policy_id: p.id,
+                  value: p.fixed_value || p.is_flexible === true ? null : p.max_value,
+                },
+              ]);
+            }}
+            options={addable.map((p) => ({ value: p.id, label: p.name }))}
+          />
+        )}
       </span>
       {limitError !== null && (
         <span role="alert" className="text-caption text-on-danger-subtle">
           {limitError}
         </span>
-      )}
-      {addable.length > 0 && (
-        <Select
-          label={`Thêm chính sách chiết khấu ${label}`}
-          value=""
-          placeholder="+ Thêm"
-          onChange={(id) => {
-            const p = addable.find((q) => q.id === id);
-            if (!p) return;
-            onChange([
-              ...discounts,
-              // Ưu đãi linh hoạt: nhân viên tự gõ %, không đặt sẵn hạn mức (R-V2-45).
-              {
-                policy_id: p.id,
-                value: p.fixed_value || p.is_flexible === true ? null : p.max_value,
-              },
-            ]);
-          }}
-          options={addable.map((p) => ({ value: p.id, label: p.name }))}
-        />
       )}
     </span>
   );

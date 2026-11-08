@@ -120,6 +120,8 @@ export function QuoteLineGrid({
 
   /** Tổng % chiết khấu máy chủ vừa trả (gồm giờ tặng quy ra %); chưa có hoặc 0 thì null. */
   const totalPercentText = (row: EditRow): string | null => {
+    // Vượt hạn mức Ưu đãi linh hoạt: chưa có số hợp lệ, hiện "—" như khung BH02_chip_vuot_han_muc.
+    if (limitIssues.some((i) => i.rowKey === row.key)) return null;
     const c = calcs[row.key];
     return c?.status === 'ok' && c.totalPercent > 0 ? `${percentText(c.totalPercent)}%` : null;
   };
@@ -429,7 +431,9 @@ export function QuoteLineGrid({
         <span className="tabular font-semibold">
           {calcs[row.key]?.status === 'pending'
             ? '…'
-            : priceText(calcs[row.key], row, 'lineTotal', row.kind === 'GIFT')}
+            : limitIssues.some((i) => i.rowKey === row.key)
+              ? '—'
+              : priceText(calcs[row.key], row, 'lineTotal', row.kind === 'GIFT')}
         </span>
       ),
     },
