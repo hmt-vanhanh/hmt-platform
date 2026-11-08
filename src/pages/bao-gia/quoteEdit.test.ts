@@ -279,4 +279,12 @@ describe('flexibleLimitIssues (Ưu đãi linh hoạt vượt hạn mức, Q-151)
       [],
     );
   });
+  it('gõ dấu phẩy: 5,5 vượt hạn mức 5; 1,5 hợp lệ và gửi máy chủ đúng 1.5', () => {
+    expect(
+      flexibleLimitIssues([rowWith([{ policyId: 'flex', value: '5,5' }])], policies),
+    ).toHaveLength(1);
+    const ok = rowWith([{ policyId: 'flex', value: '1,5' }]);
+    expect(flexibleLimitIssues([ok], policies)).toEqual([]);
+    expect(buildSaveLines([ok])[0]?.discounts).toEqual([{ policy_id: 'flex', value: 1.5 }]);
+  });
 });

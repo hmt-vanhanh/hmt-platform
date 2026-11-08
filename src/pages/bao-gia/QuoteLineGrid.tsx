@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { formatMoney, formatNumber } from '../../lib/format';
 import { Button, IconButton } from '../../ui/Button';
+import { Alert } from '../../ui/Feedback';
 import { Select } from '../../ui/Overlays';
 import { INPUT_CLASS } from '../../ui/Field';
 import { cn } from '../../ui/cn';
@@ -21,7 +22,7 @@ import {
 import { QuotePackageDialog } from './QuotePackageDialog';
 import { QuoteGiftDialog } from './QuoteGiftDialog';
 import { QuotePolicyDialog } from './QuotePolicyDialog';
-import { percentText, type RowCalc } from './quotePreview';
+import { percentText, quoteCapText, type RowCalc } from './quotePreview';
 import { UNIT_LABEL } from './quoteRecord';
 import type { DiscountPolicy, GiftPolicy, OppStudent, SellablePackage } from './useQuoteData';
 
@@ -487,20 +488,14 @@ export function QuoteLineGrid({
           const issue = issueOf(row.key);
           const limit = limitIssues.find((i) => i.rowKey === row.key);
           const gift = row.kind === 'GIFT';
-          const overCap = calc?.status === 'ok' && calc.overCap;
           const calcError = calc?.status === 'error' ? calc.message : null;
           const needsStudent = calc?.status === 'needs-student';
-          if (!overCap && !calcError && !gift && !issue && !needsStudent && !limit) return null;
+          if (!calcError && !gift && !issue && !needsStudent && !limit) return null;
           return (
             <div className="flex flex-col gap-0.5">
               {needsStudent && (
                 <p className="text-fg-muted">
                   {gift ? 'Chọn em để thêm quà' : 'Chọn em để xem giá'}
-                </p>
-              )}
-              {overCap && (
-                <p className="text-on-warning-subtle">
-                  {`Trần chiết khấu mỗi dòng ${cap_ === null ? '' : `${String(cap_)}%`}. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được.`}
                 </p>
               )}
               {limit && (
@@ -529,11 +524,16 @@ export function QuoteLineGrid({
       />
       <p className="text-caption text-fg-muted">Kéo thanh ngang để xem các cột bên phải.</p>
       {/* Khung BH02_sua: trần đọc từ tham số cài đặt (discount_total_cap_percent), không viết cứng. */}
-      {cap !== null && (
-        <p className="text-caption text-fg-muted">
-          {`Trần chiết khấu mỗi dòng ${String(cap)}%. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được.`}
-        </p>
-      )}
+      {/* Khung BH02_chip_vuot_tran: có dòng vượt trần thì câu hiện trong hộp cảnh báo vàng; vẫn Lưu và Gửi được (R-V2-11). */}
+      {cap !== null &&
+        (rows.some((r) => {
+          const c: RowCalc | undefined = calcs[r.key];
+          return c?.status === 'ok' && c.overCap;
+        }) ? (
+          <Alert tone="warning">{quoteCapText(cap)}</Alert>
+        ) : (
+          <p className="text-caption text-fg-muted">{quoteCapText(cap)}</p>
+        ))}
       <div className="flex flex-wrap gap-2">
         <Button
           icon="plus"

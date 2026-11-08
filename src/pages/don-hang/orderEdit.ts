@@ -155,6 +155,19 @@ export function flexibleLimitError(
   return null;
 }
 
+/**
+ * Hạn mức Ưu đãi linh hoạt đọc từ Cài đặt thay cho max_value của chính sách (R-V2-45). Đọc Cài đặt lỗi (null) thì giữ
+ * max_value của chính sách: màn vẫn dùng được, máy chủ vẫn chặn vượt hạn mức khi Lưu (HMT_UU_DAI_VUOT_MUC).
+ */
+export function withFlexibleMax<T extends { is_flexible?: boolean | undefined; max_value: number }>(
+  policies: T[],
+  flexMax: number | null,
+): T[] {
+  return policies.map((p) =>
+    p.is_flexible === true && flexMax !== null ? { ...p, max_value: flexMax } : p,
+  );
+}
+
 export function allRemoved(draft: OrderDraft): boolean {
   // Còn dòng mới thêm thì đơn vẫn còn dòng.
   if (draft.added.length > 0) return false;

@@ -27,3 +27,8 @@ export function overCapLines(lines: OrderLine[]): OverCapLine[] {
 export function capPercentText(cap: number | null): string {
   return cap === null ? 'đã cấu hình' : `${cap}%`;
 }
+
+/** Câu dưới bảng Đơn đang sửa (khung BH05_chip_*, R-V2-11): giờ tặng quy ra % tính vào trần; N đọc từ tham số. */
+export function orderCapText(cap: number | null): string {
+  return `Chiết khấu cộng dồn; giờ tặng quy ra % tính vào trần ${capPercentText(cap)}. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được.`;
+}

@@ -499,11 +499,12 @@ test('BH-02 sửa Nháp: chính sách chiết khấu, Tổng chiết khấu, T�
   await expect(row1.getByText(/phải lớn hơn 0/)).toBeVisible();
   // Nhập 4 giờ tặng trên 20 giờ mua: 5% + 20% = 25%, vượt trần, vẫn lưu được.
   await page.getByLabel('Giờ tặng dòng 1').fill('4');
-  await expect(
-    row1.getByText(
-      /^Trần chiết khấu mỗi dòng \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/,
-    ),
-  ).toBeVisible();
+  // Khung BH02_chip_vuot_tran: câu trần hiện trong hộp cảnh báo vàng (role status), vẫn Lưu được (R-V2-11).
+  const capBox = page.getByRole('status').filter({
+    hasText: /^Trần chiết khấu mỗi dòng \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/,
+  });
+  await expect(capBox).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeEnabled();
   await expect(row1.getByText('25%', { exact: true })).toBeVisible();
   // Chữ đơn vị của ô Số lượng không đè lên ô Giờ tặng; hai ô cùng hàng, cùng cao.
   const qty = await page.getByLabel('Số lượng dòng 1').boundingBox();
@@ -765,6 +766,9 @@ test('Tạo báo giá: nhập dòng, Lưu mới cấp mã và tạo báo giá Nh
   await chipInput.fill('9');
   await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeDisabled();
+  // Dấu phẩy thập phân: 5,5 vượt hạn mức 5%; 1,5 hợp lệ.
+  await chipInput.fill('5,5');
+  await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toBeVisible();
   await chipInput.fill('3');
   await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeEnabled();

@@ -100,6 +100,12 @@ test('Sửa đơn bị từ chối: đổi số giờ, chọn điều khoản, l
   ])
     await expect(grid.getByRole('columnheader', { name, exact: true })).toBeVisible();
   await expect(page.getByText('Chưa tính lại, bấm Lưu để cập nhật.')).toHaveCount(0);
+  // Khung BH05_chip_*: câu trần luôn hiện dưới bảng khi sửa (hộp vàng chỉ khi bản đã lưu vượt trần).
+  await expect(
+    page.getByText(
+      /^Chiết khấu cộng dồn; giờ tặng quy ra % tính vào trần \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/,
+    ),
+  ).toBeVisible();
   const hours = page.getByLabel('Số giờ dòng 1');
   await expect(hours).toBeVisible();
   await hours.fill('0');

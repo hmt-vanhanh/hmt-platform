@@ -17,7 +17,7 @@ import { DetailField, RecordDetail } from '../../record/Detail';
 import { Button } from '../../ui/Button';
 import { Table, Tag, type TagTone } from '../../ui/Data';
 import { LineTable, type LineColumn } from '../../ui/LineTable';
-import { Spinner, StateView } from '../../ui/Feedback';
+import { Alert, Spinner, StateView } from '../../ui/Feedback';
 import { ConfirmDialog, ReasonDialog } from '../../ui/Dialogs';
 import { Select, Tabs, type MenuItem } from '../../ui/Overlays';
 import type { StageStep } from '../../ui/Stage';
@@ -64,7 +64,7 @@ import {
   lineError,
 } from './orderEdit';
 import { ApproveOrderDialog, RejectOrderDialog } from './OrderApproveDialogs';
-import { capPercentText, overCapLines } from './orderApprove';
+import { capPercentText, orderCapText, overCapLines } from './orderApprove';
 import { CreateReceiptDialog } from '../phieu-thu/CreateReceiptDialog';
 import { useOrderPayment, useReceiptPage } from '../phieu-thu/useReceiptData';
 
@@ -454,10 +454,12 @@ function OrderView({ record }: { record: OrderRecord }) {
             onChangeAdded={patchAdded}
             onRemoveAdded={removeAdded}
           />
-          <p className="text-caption text-fg-muted">
-            Dòng mới thêm cũng chọn chiết khấu ngay. Thành tiền, tổng, trần chiết khấu do máy chủ
-            tính lại khi bấm Lưu.
-          </p>
+          {/* Khung BH05_chip_vuot_tran: câu luôn hiện dưới bảng; hộp vàng chỉ khi bản ĐÃ LƯU vượt trần (Tổng % chỉ cập nhật khi Lưu, Q-157). */}
+          {record.lines.some((l) => l.over_cap) ? (
+            <Alert tone="warning">{orderCapText(cap)}</Alert>
+          ) : (
+            <p className="text-caption text-fg-muted">{orderCapText(cap)}</p>
+          )}
         </>
       )}
       {!(editing && draft) && (

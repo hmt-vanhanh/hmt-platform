@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { capPercentText, overCapLines, percentText } from './orderApprove';
+import { capPercentText, orderCapText, overCapLines, percentText } from './orderApprove';
 import type { OrderLine } from './orderTypes';
 
 const line = (over: Partial<OrderLine>): OrderLine =>
@@ -27,5 +27,15 @@ describe('orderApprove', () => {
   it('chữ trần lấy từ tham số, chưa tải thì chữ chung', () => {
     expect(capPercentText(20)).toBe('20%');
     expect(capPercentText(null)).toBe('đã cấu hình');
+  });
+});
+
+describe('orderCapText (khung BH05_chip_*)', () => {
+  it('đúng chữ khung, trần lấy từ tham số', () => {
+    expect(orderCapText(20)).toBe(
+      'Chiết khấu cộng dồn; giờ tặng quy ra % tính vào trần 20%. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được.',
+    );
+    expect(orderCapText(25)).toContain('trần 25%.');
+    expect(orderCapText(null)).toContain('trần đã cấu hình.');
   });
 });

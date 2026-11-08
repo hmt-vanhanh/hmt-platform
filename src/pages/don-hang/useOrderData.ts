@@ -4,6 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback } from 'react';
 import { rpc, useDb } from '../../lib/db';
 import { readNumberSetting } from '../../lib/auth/api';
+import { withFlexibleMax } from './orderEdit';
 import type { OrderFilters } from './orderFilters';
 import type { AddEdit } from './orderEdit';
 import type { OrderExportResult, OrderPage, OrderRecord } from './orderTypes';
@@ -182,9 +183,7 @@ export function useOrderEditOptions(enabled: boolean) {
       if (policies.error) throw new Error(policies.error.message);
       if (terms.error) throw new Error(terms.error.message);
       // Chính sách linh hoạt: hạn mức lấy từ Cài đặt (cột max_value của chính sách không phải nguồn hạn mức).
-      const policyRows: PolicyOption[] = (policies.data ?? []).map((p: PolicyOption) =>
-        p.is_flexible === true && flexMax !== null ? { ...p, max_value: flexMax } : p,
-      );
+      const policyRows: PolicyOption[] = withFlexibleMax(policies.data ?? [], flexMax);
       const termRows: TermOption[] = terms.data ?? [];
       return { policies: policyRows, terms: termRows };
     },
