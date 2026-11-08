@@ -4,6 +4,7 @@
 // Luật và quyền do hàm DB kiểm; giao diện chỉ ẩn nút cho đúng kiểu danh mục.
 import { useMemo, useState } from 'react';
 import { errorOf, useDb } from '../../lib/db';
+import { foldText } from '../../lib/format';
 import { useDebounced } from '../../lib/useDebounced';
 import { cn } from '../../ui/cn';
 import { useAccess } from '../../nav/AccessContext';
@@ -18,6 +19,7 @@ import {
   childLevelName,
   flattenTree,
   MODE_LABEL,
+  rootLabel,
   summaryLine,
   type CatalogMode,
   type CatalogNode,
@@ -47,8 +49,15 @@ export function CatalogPage() {
   const refresh = useRefreshCatalogs();
   const [search, setSearch] = useState('');
   const q = useDebounced(search);
-  const summary = useCatalogSummary(q);
-  const list = summary.data ?? [];
+  const summary = useCatalogSummary();
+  // Tìm theo tên hiển thị (Nguồn lead, Tỉnh, phường) hoặc tên trong DB, không dấu; danh sách chỉ khoảng 50 danh mục nên lọc ở máy khách.
+  const key = foldText(q.trim());
+  const list = (summary.data ?? []).filter(
+    (c) =>
+      key === '' ||
+      foldText(rootLabel(c.code, c.name)).includes(key) ||
+      foldText(c.name).includes(key),
+  );
   const [picked, setPicked] = useState<string | null>(null);
   // Chưa chọn (hoặc danh mục đang chọn bị lọc mất): lấy danh mục đầu của danh sách.
   const selectedCode = list.some((c) => c.code === picked) ? picked : (list[0]?.code ?? null);
@@ -225,7 +234,7 @@ function CatalogList({
                   )}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className="text-body font-semibold">{c.name}</span>
+                    <span className="text-body font-semibold">{rootLabel(c.code, c.name)}</span>
                     <Tag tone={MODE_TONE[mode]}>{MODE_LABEL[mode]}</Tag>
                   </span>
                   <span className="text-caption text-fg-muted">{summaryLine(c)}</span>
@@ -266,7 +275,7 @@ function CatalogPanel({
   const nested = levels.length > 1;
   const writable = canEdit && mode === 'open';
   const levelOf = (node: CatalogNode) => levels.findIndex((l) => l.code === node.catalog_code);
-  const rootName = tree.root.name;
+  const rootName = rootLabel(tree.root.code, tree.root.name);
 
   const addTarget = (levelIdx: number, parent: CatalogNode | null): AddTarget => {
     const level = levels[levelIdx];
@@ -281,7 +290,7 @@ function CatalogPanel({
       parent,
       parents: parentLevel ? tree.items.filter((i) => i.catalog_code === parentLevel.code) : [],
       parentLevelName: parentLevel?.name ?? '',
-      nextOrder: siblings.reduce((m, s) => Math.max(m, s.sort_order), 0) + 1,
+      nextOrder: siblings.length + 1,
     };
   };
 
@@ -342,7 +351,7 @@ function CatalogPanel({
             align: 'right',
             cell: (r: TreeRow) => (
               <span className="flex items-center justify-end gap-1">
-                <span className="tabular-nums">{r.node.sort_order}</span>
+                <span className="tabular-nums">{r.rank}</span>
                 {writable && (
                   <>
                     <IconButton

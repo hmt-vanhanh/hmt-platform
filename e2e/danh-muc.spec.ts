@@ -44,11 +44,9 @@ test('Cột trái: danh mục kèm nhãn Mở, Khoá, Chỉ xem; tìm theo tên 
   await expect(stage).toContainText('Khoá');
   await expect(stage).toContainText('chỉ đổi tên');
   await expect(nav(page).getByRole('button', { name: /^Loại hoạt động/ })).toContainText('Mở');
-  await expect(nav(page).getByRole('button', { name: /^Tỉnh\/Thành phố/ })).toContainText(
-    'Chỉ xem',
-  );
+  await expect(nav(page).getByRole('button', { name: /^Tỉnh, phường/ })).toContainText('Chỉ xem');
   await nav(page).getByRole('textbox', { name: 'Tìm danh mục' }).fill('tinh');
-  await expect(nav(page).getByRole('button', { name: /^Tỉnh\/Thành phố/ })).toBeVisible();
+  await expect(nav(page).getByRole('button', { name: /^Tỉnh, phường/ })).toBeVisible();
   await expect(nav(page).getByRole('button', { name: /^Loại hoạt động/ })).toHaveCount(0);
   await expectAccessible(page);
 });
@@ -128,6 +126,11 @@ test('Danh mục Khoá (Giai đoạn cơ hội): chỉ Đổi tên; không Thêm
     panel(page).getByRole('heading', { level: 2, name: 'Giai đoạn cơ hội' }),
   ).toBeVisible();
   await expect(panel(page).getByText('Khoá: chỉ đổi tên hiển thị.')).toBeVisible();
+  // Q-132: nhóm con L3A là số 1 dưới L3 (đếm lại từ 1 trong từng giai đoạn).
+  const l3a = panel(page)
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'L3A', exact: true }) });
+  await expect(l3a.getByRole('cell').nth(2)).toHaveText('1');
   await expect(panel(page).getByRole('button', { name: /^Thêm/ })).toHaveCount(0);
   await expect(panel(page).getByRole('button', { name: 'Ngừng' })).toHaveCount(0);
   await expect(panel(page).getByRole('button', { name: /^Dùng lại/ })).toHaveCount(0);
@@ -163,10 +166,8 @@ test('Danh mục Khoá (Giai đoạn cơ hội): chỉ Đổi tên; không Thêm
 
 test('Danh mục Chỉ xem (Tỉnh/Thành phố, Phường/Xã): không có nút sửa (Q-110)', async ({ page }) => {
   await open(page);
-  await pick(page, /^Tỉnh\/Thành phố/);
-  await expect(
-    panel(page).getByRole('heading', { level: 2, name: 'Tỉnh/Thành phố' }),
-  ).toBeVisible();
+  await pick(page, /^Tỉnh, phường/);
+  await expect(panel(page).getByRole('heading', { level: 2, name: 'Tỉnh, phường' })).toBeVisible();
   await expect(panel(page).getByText('Nạp từ file chuẩn, chỉ xem.')).toBeVisible();
   await expect(panel(page).getByRole('columnheader', { name: 'Cấp' })).toBeVisible();
   await expect(panel(page).getByRole('button')).toHaveCount(0);
@@ -179,13 +180,22 @@ test('Danh mục nhiều cấp (Loại nguồn): Thêm nguồn ở một loại,
   test.setTimeout(90_000);
   const code = `E2E${Date.now() % 1_000_000}`;
   await open(page);
-  await pick(page, /^Loại nguồn/);
+  await pick(page, /^Nguồn lead/);
   await expect(panel(page).getByText(/Danh mục nhiều cấp/)).toBeVisible();
+  // Q-132: số thứ tự hiển thị đếm lại từ 1 trong từng nhóm cùng cha (Cold Call dưới Telemarketing là 1, không phải số lưu trong DB).
+  const coldCall = panel(page)
+    .getByRole('row')
+    .filter({ has: page.getByRole('cell', { name: 'COLD_CALL', exact: true }) });
+  await expect(coldCall.getByRole('cell').nth(2)).toHaveText('1');
+  // Q-128: tên danh mục hiện "Nguồn lead" và dòng tóm tắt theo đơn vị từng tầng.
+  await expect(nav(page).getByRole('button', { name: /^Nguồn lead/ })).toContainText(
+    /\d+ loại · \d+ nguồn · \d+ kênh/,
+  );
   const marketing = panel(page)
     .getByRole('row')
     .filter({ has: page.getByRole('cell', { name: 'MARKETING', exact: true }) });
   await marketing.getByRole('button', { name: 'Thêm nguồn' }).click();
-  const add = page.getByRole('dialog', { name: 'Thêm nguồn · Loại nguồn' });
+  const add = page.getByRole('dialog', { name: 'Thêm nguồn · Nguồn lead' });
   await expect(add.getByRole('combobox', { name: 'Thuộc loại nguồn' })).toContainText('MARKETING');
   await add.getByLabel('Mã', { exact: true }).fill(code);
   await add.getByLabel('Tên hiển thị').fill('Nguồn thử e2e');

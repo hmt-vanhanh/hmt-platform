@@ -42,7 +42,7 @@ export type AddTarget = {
   /** Các mục cha chọn được ở ô "Thuộc …" (tầng cha); rỗng khi thêm ở tầng đầu. */
   parents: CatalogNode[];
   parentLevelName: string;
-  /** Thứ tự gợi ý cho mục mới: đặt cuối nhóm cùng cha (max thứ tự + 1). */
+  /** Số thứ tự hiển thị của mục mới: đếm lại từ 1 trong nhóm cùng cha, mục mới luôn đặt cuối (Q-132). */
   nextOrder: number;
 };
 
@@ -77,13 +77,10 @@ function AddForm({
   const supabase = useDb();
   const [code, setCode] = useState('');
   const [name, setName] = useState('');
-  const [order, setOrder] = useState(String(target.nextOrder));
   const [parentId, setParentId] = useState(target.parent?.id ?? '');
   const { busy, error, run } = useRun(onOpenChange, onDone);
   const child = target.parents.length > 0;
   const errors = addInputErrors(code);
-  const orderNumber = order.trim() === '' ? null : Number(order);
-  const orderBad = orderNumber !== null && (!Number.isInteger(orderNumber) || orderNumber < 0);
   const title = `Thêm ${target.levelName} · ${target.catalogName}`;
   return (
     <FormDialog
@@ -92,11 +89,7 @@ function AddForm({
       title={title}
       confirmLabel={`Thêm ${target.levelName}`}
       canSubmit={
-        code.trim() !== '' &&
-        name.trim() !== '' &&
-        !errors.code &&
-        !orderBad &&
-        (!child || parentId !== '')
+        code.trim() !== '' && name.trim() !== '' && !errors.code && (!child || parentId !== '')
       }
       busy={busy}
       error={error}
@@ -108,7 +101,7 @@ function AddForm({
               code,
               name,
               parent_id: child ? parentId : null,
-              sort_order: orderNumber,
+              sort_order: null,
             }),
           `Đã thêm ${target.levelName} ${code.trim().toUpperCase()}.`,
         )
@@ -143,12 +136,10 @@ function AddForm({
           />
           <TextField
             label="Thứ tự"
-            inputMode="numeric"
-            value={order}
-            onChange={(e) => setOrder(e.target.value)}
-            invalid={orderBad}
-            error={orderBad ? 'Thứ tự là số nguyên từ 0.' : undefined}
-            help="Mục mới đặt cuối."
+            value={String(target.nextOrder)}
+            readOnly
+            disabled
+            help="Mục mới đặt cuối. Đổi chỗ bằng nút ▲▼."
           />
         </div>
         <TextField

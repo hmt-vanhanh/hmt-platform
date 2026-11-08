@@ -7,13 +7,12 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { rpc, useDb } from '../../lib/db';
 import type { CatalogSummary, CatalogTree } from './catalogLogic';
 
-export function useCatalogSummary(q: string) {
+export function useCatalogSummary() {
   const supabase = useDb();
   return useQuery({
-    queryKey: ['catalog-summary', q],
+    queryKey: ['catalog-summary'],
     placeholderData: keepPreviousData,
-    queryFn: () =>
-      rpc<CatalogSummary[]>(supabase, 'list_catalog_summary', { p_q: q.trim() || null }),
+    queryFn: () => rpc<CatalogSummary[]>(supabase, 'list_catalog_summary'),
   });
 }
 

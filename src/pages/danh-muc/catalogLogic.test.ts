@@ -4,6 +4,7 @@ import {
   catalogMode,
   childLevelName,
   flattenTree,
+  rootLabel,
   summaryLine,
   type CatalogNode,
   type CatalogSummary,
@@ -43,6 +44,19 @@ describe('QT-07: cây mục thành danh sách phẳng', () => {
       'b2:1',
     ]);
   });
+  it('Q-132: số thứ tự hiển thị đếm lại từ 1 trong từng nhóm cùng cha (không dùng số lưu trong DB)', () => {
+    const rows = flattenTree([
+      node('t', null, 2),
+      node('c1', 't', 7),
+      node('c2', 't', 8),
+      node('s', null, 1),
+      node('s1', 's', 20),
+    ]);
+    const by = Object.fromEntries(rows.map((r) => [r.node.id, r.rank]));
+    expect([by.s, by.t]).toEqual([1, 2]);
+    expect([by.c1, by.c2]).toEqual([1, 2]);
+    expect(by.s1).toBe(1);
+  });
   it('first, last theo nhóm cùng cha: ▲ mờ ở mục đầu, ▼ mờ ở mục cuối', () => {
     const rows = flattenTree([node('a', null, 1), node('b', null, 2), node('b1', 'b', 1)]);
     const by = Object.fromEntries(rows.map((r) => [r.node.id, r]));
@@ -81,6 +95,11 @@ describe('QT-06: nhãn và tóm tắt danh mục', () => {
     expect(catalogMode({ ...base, kind: 'MO', is_read_only: true })).toBe('view');
     expect(catalogMode({ ...base, kind: 'HE_THONG', is_read_only: true })).toBe('view');
   });
+  it('Q-128: tên danh mục gốc hiện theo spec 06 (Nguồn lead, Tỉnh, phường); danh mục khác giữ tên trong DB', () => {
+    expect(rootLabel('SOURCE_TYPE', 'Loại nguồn')).toBe('Nguồn lead');
+    expect(rootLabel('PROVINCE', 'Tỉnh/Thành phố')).toBe('Tỉnh, phường');
+    expect(rootLabel('ACTIVITY_TYPE', 'Loại hoạt động')).toBe('Loại hoạt động');
+  });
   it('danh mục chưa có mục nào: "Chưa có mục"', () => {
     expect(summaryLine({ ...base, levels: [{ code: 'X', name: 'X', total: 0, active: 0 }] })).toBe(
       'Chưa có mục',
@@ -96,7 +115,26 @@ describe('QT-06: nhãn và tóm tắt danh mục', () => {
         { code: 'S', name: 'Giai đoạn con cơ hội', total: 62, active: 60 },
       ],
     };
-    expect(summaryLine(nested)).toBe('8 mục · 62 giai đoạn con cơ hội · chỉ đổi tên');
+    expect(summaryLine(nested)).toBe('8 mục · 62 mục · chỉ đổi tên');
+    // Q-128: tầng có đơn vị riêng theo mã tầng.
+    const source: CatalogSummary = {
+      ...base,
+      levels: [
+        { code: 'SOURCE_TYPE', name: 'Loại nguồn', total: 4, active: 4 },
+        { code: 'SOURCE', name: 'Nguồn', total: 12, active: 12 },
+        { code: 'SOURCE_CHANNEL', name: 'Kênh', total: 14, active: 14 },
+      ],
+    };
+    expect(summaryLine(source)).toBe('4 loại · 12 nguồn · 14 kênh');
+    const stage: CatalogSummary = {
+      ...base,
+      kind: 'HE_THONG',
+      levels: [
+        { code: 'OPP_STAGE', name: 'Giai đoạn cơ hội', total: 8, active: 8 },
+        { code: 'OPP_SUBSTAGE', name: 'Giai đoạn con cơ hội', total: 62, active: 60 },
+      ],
+    };
+    expect(summaryLine(stage)).toBe('8 giai đoạn · 62 nhóm con · chỉ đổi tên');
   });
 });
 

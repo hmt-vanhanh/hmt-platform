@@ -61,6 +61,16 @@ export function activeOptions(all: CatalogItem[], catalog: string, keep?: string
 }
 
 /**
+ * Danh sách cho BỘ LỌC (Q-127, R-V2-43): liệt kê cả mục đã Ngừng, kèm nhãn "(ngừng)", để lọc được dữ liệu cũ. Ô chọn khi tạo hoặc sửa
+ * dùng `activeOptions`, không có mục Ngừng.
+ */
+export function filterOptions(all: CatalogItem[], catalog: string) {
+  return all
+    .filter((i) => i.catalog_code === catalog)
+    .map((i) => ({ value: i.code, label: i.is_active ? i.name : `${i.name} (ngừng)` }));
+}
+
+/**
  * Các mục con dùng được của một mục cha. R-V2-43 (Q-116): mục cha đã Ngừng thì mục con tự ẩn khỏi ô chọn (trạng thái từng mục con giữ nguyên,
  * Dùng lại mục cha thì mục con đang dùng hiện lại). `keep`: mã con đang lưu trên bản ghi cũ vẫn hiện để không mất giá trị.
  */
@@ -91,6 +101,8 @@ export type LeadCatalogs = {
   name: (catalog: string, code: string | null | undefined) => string | undefined;
   /** Các mục đang dùng của danh mục, đúng thứ tự sắp xếp. */
   options: (catalog: string, keep?: string | null) => { value: string; label: string }[];
+  /** Như `options` nhưng liệt kê cả mục đã Ngừng kèm nhãn "(ngừng)": chỉ cho bộ lọc danh sách (Q-127). */
+  filterOptions: (catalog: string) => { value: string; label: string }[];
   /** Như `options`, nhưng chỉ mục áp dụng cho một đối tượng (cột applies_to; để trống là áp dụng mọi nơi), ví dụ lý do từ chối của báo giá. */
   optionsFor: (catalog: string, appliesTo: string) => { value: string; label: string }[];
   /** Các mục đang dùng của danh mục con thuộc một mục cha (nguồn của loại nguồn, kênh của nguồn, phường của tỉnh). */
@@ -153,6 +165,7 @@ export function useLeadCatalogs(): LeadCatalogs {
     return {
       name: (catalog, code) => (code ? byKey.get(`${catalog}|${code}`)?.name : undefined),
       options: (catalog, keep) => activeOptions(all, catalog, keep),
+      filterOptions: (catalog) => filterOptions(all, catalog),
       optionsFor: (catalog, appliesTo) =>
         all
           .filter(

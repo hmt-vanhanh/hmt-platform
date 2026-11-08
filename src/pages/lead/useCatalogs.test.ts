@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { activeOptions, childOptions, type CatalogItem } from './useCatalogs';
+import { activeOptions, childOptions, filterOptions, type CatalogItem } from './useCatalogs';
 
 const item = (
   id: string,
@@ -69,6 +69,18 @@ describe('R-V2-43: ô chọn kênh con theo mục cha', () => {
   it('chưa chọn mục cha hoặc mã cha không có: không có kênh nào', () => {
     expect(childOptions(all, 'SOURCE_CHANNEL', 'SOURCE', null)).toEqual([]);
     expect(childOptions(all, 'SOURCE_CHANNEL', 'SOURCE', 'KHONG_CO')).toEqual([]);
+  });
+});
+
+describe('Q-127: bộ lọc danh sách liệt kê cả kênh Ngừng, kèm nhãn (ngừng)', () => {
+  it('kênh Ngừng riêng và kênh của nguồn Ngừng đều có trong bộ lọc; kênh đang dùng giữ tên', () => {
+    const opts = filterOptions(all, 'SOURCE_CHANNEL');
+    expect(opts.map((o) => o.value)).toEqual(['CHAT', 'COMMENT', 'CU', 'LIVE', 'SHOP']);
+    expect(opts.find((o) => o.value === 'CHAT')?.label).toBe('Tên CHAT');
+    expect(opts.find((o) => o.value === 'CU')?.label).toBe('Tên CU (ngừng)');
+  });
+  it('ô chọn khi tạo hoặc sửa không có kênh Ngừng (R-V2-43)', () => {
+    expect(values(activeOptions(all, 'SOURCE_CHANNEL'))).not.toContain('CU');
   });
 });
 
