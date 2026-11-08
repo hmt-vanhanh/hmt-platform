@@ -73,8 +73,11 @@ async function saveSession(page: Page, account: string) {
 
 export async function enterAs(page: Page, account: string) {
   if (await restoreSession(page, account)) return;
-  await loginStaff(page, account);
-  await expect(page).toHaveURL(/\/crm$/);
+  // Đăng nhập trên máy thử đôi khi chưa qua ở lần đầu (dịch vụ đăng nhập local vừa dựng lại): thử lại tới 3 lần như người dùng thật.
+  await expect(async () => {
+    await loginStaff(page, account);
+    await expect(page).toHaveURL(/\/crm$/, { timeout: 8000 });
+  }).toPass({ timeout: 40_000 });
   await saveSession(page, account);
 }
 
@@ -172,7 +175,10 @@ export async function pickChip(scope: Locator, name: string) {
 export async function pickOption(page: Page, combobox: Locator, option: string | RegExp) {
   await expect(async () => {
     if ((await combobox.getAttribute('aria-expanded')) !== 'true') await combobox.click();
-    await page.getByRole('option', { name: option }).click({ timeout: 2000 });
+    // Cuộn tới mục trước khi bấm: trên điện thoại danh sách dài, mục nằm ngoài khung nhìn thì lần bấm trượt (lead-ban-ghi.spec.ts:202 chập chờn).
+    const item = page.getByRole('option', { name: option });
+    await item.scrollIntoViewIfNeeded({ timeout: 2000 });
+    await item.click({ timeout: 2000 });
   }).toPass({ timeout: 10000 });
 }
 
