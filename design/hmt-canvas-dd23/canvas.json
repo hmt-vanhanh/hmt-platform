@@ -14,7 +14,7 @@
    "x": 0,
    "y": 0,
    "w": 1440,
-   "h": 1800,
+   "h": 2000,
    "title": "Mục lục · canvas bổ sung",
    "expand": "fill"
   },
@@ -444,6 +444,42 @@
    "title": "BH-05 · Đơn hàng · Nháp · Xem · Nhật ký ưu đãi linh hoạt (tạo từ báo giá)",
    "expand": "fill",
    "is_interactive": true
+  },
+  "BH02_sua.dc.html": {
+   "x": 0,
+   "y": 12660,
+   "w": 1440,
+   "h": 1600,
+   "title": "BH-02 · Báo giá · Sửa nháp (có lỗi thiếu số lượng, chip)",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BH02_sua_chip_linh_hoat.dc.html": {
+   "x": 1600,
+   "y": 12660,
+   "w": 1440,
+   "h": 1600,
+   "title": "BH-02 · Báo giá · Sửa nháp · Chip Ưu đãi linh hoạt",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BH02_sua_chip_vuot_han_muc.dc.html": {
+   "x": 3200,
+   "y": 12660,
+   "w": 1440,
+   "h": 1600,
+   "title": "BH-02 · Báo giá · Sửa nháp · Ưu đãi linh hoạt vượt hạn mức",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "BH02_sua_chip_vuot_tran.dc.html": {
+   "x": 4800,
+   "y": 12660,
+   "w": 1440,
+   "h": 1600,
+   "title": "BH-02 · Báo giá · Sửa nháp · Cộng dồn vượt trần 20% (chỉ cảnh báo)",
+   "expand": "fill",
+   "is_interactive": true
   }
  },
  "order": [
@@ -495,7 +531,11 @@
   "BH05_chip_vuot_han_muc.dc.html",
   "BH05_chip_vuot_tran.dc.html",
   "BH05_log_tao_truc_tiep.dc.html",
-  "BH05_log_tao_tu_bao_gia.dc.html"
+  "BH05_log_tao_tu_bao_gia.dc.html",
+  "BH02_sua.dc.html",
+  "BH02_sua_chip_linh_hoat.dc.html",
+  "BH02_sua_chip_vuot_han_muc.dc.html",
+  "BH02_sua_chip_vuot_tran.dc.html"
  ],
  "notes": {},
  "designSystems": [

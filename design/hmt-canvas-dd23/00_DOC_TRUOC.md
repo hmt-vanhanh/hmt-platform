@@ -16,6 +16,7 @@ Canvas này **bổ sung** cho canvas chính **HMT Platform** (v146, `1793854902-
 - **Từ 08/11/2026 (đợt 3, sau Chat kiểm)**: bỏ tên người trong nhật ký "Đã trình, chờ Trưởng cơ sở" (R-V2-41); chữ trần chiết khấu dưới bảng Dòng đơn của mọi khung BH05 đổi theo R-V2-11; khung `BH05_chua_ql_sua` đổi theo chữ mới; ô "Người duyệt: Trưởng cơ sở" ở `BH05_da_trinh_cho_tcs`; GHI_CHU mục 1 bỏ danh sách khung canvas chính.
 - **Từ 08/11/2026 (đợt 4)**: `BH05_chua_ql_sua` chỉ giữ trường hợp có Trưởng cơ sở, bỏ hộp "Chưa trình được" (Q-133); khung `BH05_trinh_lai_chua_sua` có thêm ô "Người duyệt".
 - **Từ 08/11/2026 (đợt 5)**: chip "Ưu đãi linh hoạt" (Q-144, R-V2-45): 8 khung mới (`BH02_chip_*` ×3, `BH05_chip_*` ×3, `BH05_log_tao_*` ×2), nhãn màn `Man_Chip_uu_dai`; cột Chiết khấu của 15 khung BH05 (gồm Tái tục sửa) và 3 khung Tạo (`BH05_tao_moi`, `BH05_tao_trang_moi`, `BH02_tao_moi`) đổi sang chip và cột Tổng %. Xem GHI_CHU_CHO_CODE.md mục 2.
+- **Từ 08/11/2026 (đợt 6)**: Báo giá Sửa nháp theo chip (Q-161): `BH02_sua` đổi sang chip và thêm 3 khung `BH02_sua_chip_linh_hoat`, `BH02_sua_chip_vuot_han_muc`, `BH02_sua_chip_vuot_tran`. Ghi chú câu chờ PR Tái tục ở khung `BH05_vao_tai_tuc_sua` (Q-159). Xem GHI_CHU_CHO_CODE.md mục 8, 9.
 - **K06c (thẻ hai tầng) bỏ**; bỏ nút "+ Thêm cả nhà" và "Nhân bản dòng" ở mọi khung (khung ở canvas chính: xem GHI_CHU_CHO_CODE.md).
 - Mục lục: khung `Muc_luc_bs`. Design system và logo: bản sao từ canvas HMT Platform (`ds/hmt/`, `assets/hmt-logo.svg`).
 

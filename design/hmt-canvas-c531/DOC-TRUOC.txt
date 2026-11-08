@@ -1,3 +1,0 @@
-Gói Design: "HMT Bán hàng & Thu chi · bổ sung", Version 9, id 1794124718-c531 (zip HMT_Ban_hang_Thu_chi_bo_sung_v9_1794124718-c531.zip, nhận 08/11/2026). Chép nguyên từ thư mục project/ của zip, KHÔNG sửa nội dung.
-THAY: design/ban-hang-thu-chi-bo-sung/ (bản v6, 1794026008-252a, đã xoá). Gói mới gồm mọi khung của gói cũ (đã cập nhật) cộng các khung mới (chip Ưu đãi linh hoạt, dòng chặn trình, Trưởng cơ sở duyệt, Tạo theo khuôn chung). Đọc 00_DOC_TRUOC.md và GHI_CHU_CHO_CODE.md trong thư mục này.
-Quy tắc: khung có ở cả canvas chính (design/hmt-canvas-9933) và canvas này thì canvas này thắng; chỗ vênh luật thì làm theo luật.

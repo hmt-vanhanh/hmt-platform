@@ -76,6 +76,11 @@ test('Sửa đơn bị từ chối: đổi số giờ, chọn điều khoản, l
   test.setTimeout(90_000);
   const setup = editSetupOf(testInfo.project.name);
   await openOrder(page, setup.sale, seeded.records.rejected);
+  // Q-163 (khung BH05_nhap_xem): Đơn Xem cũng có câu trần dưới bảng (đơn chưa vượt trần: chữ thường, không hộp vàng).
+  const capText =
+    /^Chiết khấu cộng dồn; giờ tặng quy ra % tính vào trần \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/;
+  await expect(page.getByText(capText)).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: capText })).toHaveCount(0);
   await page.getByRole('button', { name: 'Sửa đơn' }).first().click();
   // Q-49: đang sửa thì thanh tiêu đề có Lưu (nút chính), Huỷ, Hành động; nút trình khoá kèm "Lưu hoặc Huỷ rồi mới trình duyệt".
   await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeVisible();

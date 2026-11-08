@@ -432,6 +432,13 @@ function OrderView({ record }: { record: OrderRecord }) {
   ];
 
   const modeOptions = catalogs.options('STUDY_MODE');
+  // Khung BH05_chip_vuot_tran, BH05_nhap_xem (Q-163): câu trần luôn hiện dưới bảng dòng ở cả Xem và Sửa; hộp vàng chỉ khi bản ĐÃ LƯU vượt trần
+  // (Tổng % chỉ cập nhật khi Lưu, Q-157). N đọc từ tham số discount_total_cap_percent.
+  const capNote = record.lines.some((l) => l.over_cap) ? (
+    <Alert tone="warning">{orderCapText(cap)}</Alert>
+  ) : (
+    <p className="text-caption text-fg-muted">{orderCapText(cap)}</p>
+  );
   const lines = (
     <div className="flex flex-col gap-3">
       {editing && draft && (
@@ -462,12 +469,7 @@ function OrderView({ record }: { record: OrderRecord }) {
             onChangeAdded={patchAdded}
             onRemoveAdded={removeAdded}
           />
-          {/* Khung BH05_chip_vuot_tran: câu luôn hiện dưới bảng; hộp vàng chỉ khi bản ĐÃ LƯU vượt trần (Tổng % chỉ cập nhật khi Lưu, Q-157). */}
-          {record.lines.some((l) => l.over_cap) ? (
-            <Alert tone="warning">{orderCapText(cap)}</Alert>
-          ) : (
-            <p className="text-caption text-fg-muted">{orderCapText(cap)}</p>
-          )}
+          {capNote}
         </>
       )}
       {!(editing && draft) && (
@@ -480,6 +482,7 @@ function OrderView({ record }: { record: OrderRecord }) {
           empty={<p className="px-4 py-6 text-center text-fg-muted">Đơn chưa có dòng nào.</p>}
         />
       )}
+      {!(editing && draft) && capNote}
       <dl
         className={`ml-auto flex w-full max-w-sm flex-col gap-1 text-body ${editing && dirty ? 'opacity-50' : ''}`}
       >

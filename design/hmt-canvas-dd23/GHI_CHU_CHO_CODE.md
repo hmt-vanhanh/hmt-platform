@@ -42,7 +42,7 @@ Code làm theo quyết định (thread 9233dbe0), không làm theo canvas:
 - Bố cục v68 lệch cột (số, chữ không thẳng hàng); in theo cột cố định: số căn phải, chữ căn trái.
 
 ## 6. Đơn hàng (BH05) và Phiếu thu (TC02): nút, dòng thời gian khi sửa (anh Trường chốt 07/11/2026, Q-49 đến Q-53; bổ sung 08/11/2026, Q-90 đến Q-95)
-Chỉ áp dụng họ BH05 và TC02. **Không đụng Báo giá (BH02)** và các họ khác, **trừ** khung Tạo báo giá (`BH02_tao_moi`, Q-94) và việc bỏ hai nút ở điểm 12. Khung mới ở canvas này **thay** khung cũ cùng loại (khung cũ ở canvas HMT Platform giữ nguyên, không sửa); khi Code dựng màn, dùng khung mới:
+Chỉ áp dụng họ BH05 và TC02. **Không đụng Báo giá (BH02)** và các họ khác, **trừ** khung Tạo báo giá (`BH02_tao_moi`, Q-94), 4 khung Sửa báo giá `BH02_sua*` (Q-161, mục 8) và việc bỏ hai nút ở điểm 12. Khung mới ở canvas này **thay** khung cũ cùng loại (khung cũ ở canvas HMT Platform giữ nguyên, không sửa); khi Code dựng màn, dùng khung mới:
 
 | Khung mới | Quan hệ với khung cũ |
 |---|---|
@@ -139,3 +139,19 @@ Không đổi: hộp thoại "Duyệt đơn hàng" (bh07) và `BH05_co_don_nhap`
 - Câu lỗi "Ưu đãi linh hoạt tối đa 5%" (số 5% lấy từ tham số).
 - Tên chip và số trong ví dụ (Giảm anh chị em 10%, Ưu đãi đóng sớm 5%, Khuyến mãi tháng 10 10%, giờ tặng quy ra %) là số mẫu.
 - Ở khung Tái tục, chip "Giảm anh chị em 10%" là ví dụ; chính sách thật lấy từ phiếu tái tục.
+
+## 8. Báo giá Sửa nháp (`BH02_sua*`, Q-161, anh OK 08/11/2026)
+- 4 khung Sửa báo giá, vẽ theo kiểu chip như `BH02_tao_moi`: cột "Chiết khấu" (chip tên chính sách có ✕, cuối ô "+ Thêm") và cột "Tổng %", thay cho cột "Loại chiết khấu", "%", "Giảm". Cột Thành tiền giữ. Mỗi dòng một hàng, không xuống dòng, bảng cuộn ngang. Tổng chiết khấu vẫn ở khối tổng cuối trang.
+- `BH02_sua`: **thay** khung cùng tên ở canvas chính (trạng thái lỗi thiếu số lượng, dòng 1), đã đổi sang chip. Nút Lưu giữ như khung cũ (bấm ra câu "Chưa lưu: dòng 1 thiếu số giờ").
+- `BH02_sua_chip_linh_hoat`: dòng 2 có chip "Ưu đãi linh hoạt 3%" (ô gõ %), Tổng % 13%.
+- `BH02_sua_chip_vuot_han_muc`: chip "Ưu đãi linh hoạt" gõ 8%, vượt hạn mức 5%: chữ đỏ ngay dưới chip "Ưu đãi linh hoạt tối đa 5%", **nút Lưu mờ, không bấm được** (Code kiểm hạn mức ở màn trước khi lưu, Q-151). Thành tiền dòng và tổng hiện "—".
+- `BH02_sua_chip_vuot_tran`: cộng dồn 25% vượt trần 20%: hộp vàng "Trần chiết khấu mỗi dòng 20%. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được." (R-V2-11), nút Lưu bấm được.
+- Cả 4 khung đã bỏ "+ Thêm cả nhà" và nút "Nhân bản" (Q-93), và chữ trần chiết khấu cũ ("Vượt trần cần Trưởng cơ sở duyệt", R-TIEN-29) đã đổi theo R-V2-11.
+- Số liệu mẫu: 3 dòng, chip Giảm anh chị em 10%, Ưu đãi đóng sớm 5%, Khuyến mãi tháng 10 10%; tổng và thành tiền là số mẫu, hệ thống tính thật. Câu "% giảm" ở dòng chú thích dưới bảng là câu Design đặt.
+
+- **Bản này thay Version 9 (`1794124718-c531`)**; Version 9 là mốc quay lại. Anh Trường đã "OK ĐĂNG" (Q-161).
+- Code đã làm màn Báo giá Sửa **giữ kiểu cũ** ở PR chip: **PR sau làm đồng bộ theo 4 khung này** (cột Chiết khấu chip, Tổng %, hạn mức, trần).
+- Câu chữ do Design đặt, Code đối chiếu: "% giảm" ở dòng chú thích dưới bảng ("Số lượng do nhân viên điền; đơn giá, % giảm, thành tiền do hệ thống tính."); số mẫu (3 dòng, chip, tổng, thành tiền); câu lỗi "Ưu đãi linh hoạt tối đa 5%" (5% theo tham số); câu trần theo R-V2-11.
+
+## 9. Khung Tái tục sửa (`BH05_vao_tai_tuc_sua`): câu chờ PR Tái tục (Q-159)
+- Câu "Học sinh và lớp lấy từ phiếu tái tục TT…" (dưới tiêu đề Gói học) và các ô, liên kết nhắc phiếu tái tục TT… **chờ PR Tái tục**: DB chưa có bảng phiếu tái tục. **Code bỏ qua câu này ở PR hiện tại** (không làm, không báo thiếu).
