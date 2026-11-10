@@ -15,6 +15,7 @@ const HomeworkGradingPage = lazyScreen(
   () => import('../pages/gv/HomeworkGradingPage'),
   'HomeworkGradingPage',
 );
+const ExamGradingPage = lazyScreen(() => import('../pages/gv/ExamGradingPage'), 'ExamGradingPage');
 const ReviewGradingPage = lazyScreen(
   () => import('../pages/gv/ReviewGradingPage'),
   'ReviewGradingPage',
@@ -384,6 +385,7 @@ export const routes: RouteObject[] = [
           { path: 'buoi/:sessionId/noi-dung', element: <SessionContentPage /> },
           { path: 'buoi/:sessionId/cham-btvn', element: <HomeworkGradingPage /> },
           { path: 'buoi/:sessionId/cham-nhan-xet', element: <ReviewGradingPage /> },
+          { path: 'buoi/:sessionId/cham-kiem-tra', element: <ExamGradingPage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
         ],
