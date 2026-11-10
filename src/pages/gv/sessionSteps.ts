@@ -121,7 +121,7 @@ export function progressOf(steps: SessionStep[]): { done: number; total: number 
 
 /** Giờ còn lại tới hạn (làm tròn xuống, nhỏ hơn 0 là quá hạn). */
 export function hoursLeft(deadlineIso: string, now: Date): number {
-  return Math.floor((new Date(deadlineIso).getTime() - now.getTime()) / 3_600_000);
+  return Math.floor((new Date(deadlineIso).getTime() - now.getTime()) / 3_600_000); // allow-number: số mili giây một giờ
 }
 
 export function deadlineText(deadlineIso: string, now: Date): string {
