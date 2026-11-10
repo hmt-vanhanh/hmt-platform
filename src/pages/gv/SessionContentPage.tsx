@@ -145,6 +145,12 @@ function ContentForm({ overview, reload }: { overview: SessionOverview; reload: 
         </div>
       </header>
 
+      {editable && overview.review_scored > 0 && (
+        <Alert tone="info" title="Sửa nội dung sau khi đã chấm.">
+          Trước khi Done vẫn thêm, sửa, xoá dòng nội dung được. Điểm 9 tiêu chí của các em không
+          đổi.
+        </Alert>
+      )}
       {!editable && (
         <Alert tone="info">
           Buổi này đã Done hoặc đã đóng nên chỉ xem. Cần sửa thì tạo ticket cho vận hành.
@@ -169,6 +175,7 @@ function ContentForm({ overview, reload }: { overview: SessionOverview; reload: 
         <h2 id="gv06-lines" className="text-h4">
           Nội dung buổi
         </h2>
+        <p className="text-caption text-fg-muted">Cần ít nhất một dòng nội dung.</p>
         <ul className="flex flex-col gap-2">
           {lines.map((line, index) => (
             <li key={index} className="flex items-center gap-2">

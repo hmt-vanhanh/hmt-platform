@@ -122,6 +122,7 @@ select is(app.session_overview(pg_temp.s('p', 1)) ->> 'class_code', (select code
 select is(app.session_overview(pg_temp.s('p', 1)) ->> 'subject_name', 'Toán', 'Chi tiết buổi có tên môn');
 select is(app.session_overview(pg_temp.s('p', 1)) ->> 'type_name', (select name from app.catalog_item where catalog_code = 'SESSION_TYPE' and code = 'CHINH'), 'Chi tiết buổi có tên loại buổi từ danh mục');
 select is((app.session_overview(pg_temp.s('p', 1)) ->> 'session_no')::int, 1, 'Chi tiết buổi có số buổi');
+select is((app.session_overview(pg_temp.s('p', 1)) ->> 'review_scored')::int, 0, 'Chưa chấm nhận xét thì review_scored = 0');
 select is(app.session_overview(pg_temp.s('p', 1)) -> 'lines', '[]'::jsonb, 'Chưa nhập thì danh sách dòng nội dung rỗng');
 select is((app.session_overview(pg_temp.s('p', 1)) ->> 'attendance_marked')::int, 3, 'Tiến độ điểm danh: 3/3 em đã có trạng thái');
 select is(app.save_session_content(pg_temp.s('p', 1), array['Dòng A', 'Dòng B'], 'Bài 1'), 2, 'Giáo viên lưu 2 dòng nội dung');

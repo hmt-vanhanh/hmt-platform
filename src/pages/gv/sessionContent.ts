@@ -16,6 +16,8 @@ export type SessionOverview = {
   homework_text: string | null;
   /** Số phiên bản nội dung (Q-243): gửi lại khi lưu để máy chủ từ chối nếu đã có người khác sửa; 0 = chưa có nội dung. */
   content_version: number;
+  /** Số ô nhận xét đã chấm; lớn hơn 0 thì màn báo "sửa nội dung sau khi đã chấm" (điểm không đổi). */
+  review_scored: number;
   has_content: boolean;
   attendance_total: number;
   attendance_marked: number;

@@ -24,6 +24,7 @@ declare
   v_marked integer;
   v_homework text;
   v_lines jsonb;
+  v_scored integer;
 begin
   s := app.assert_session_access(p_session_id, 'ATTENDANCE', 'XEM');
   select * into c from app.class where id = s.class_id;
@@ -32,6 +33,8 @@ begin
   select coalesce(jsonb_agg(l.line_text order by l.sort_order), '[]'::jsonb) into v_lines
     from app.session_content_line l where l.session_id = s.id and l.is_active;
   select homework_text into v_homework from app.session_content where session_id = s.id;
+  -- Số ô nhận xét đã chấm: màn GV-06 báo "sửa nội dung sau khi đã chấm" (điểm 9 tiêu chí không đổi khi sửa dòng nội dung, Q-245).
+  select count(*) into v_scored from app.session_review_score where session_id = s.id and state <> 'CHUA_DANH_GIA';
   return jsonb_build_object(
     'session_id', s.id, 'status_code', s.status_code, 'type_code', s.type_code,
     'type_name', (select ci.name from app.catalog_item ci where ci.catalog_code = 'SESSION_TYPE' and ci.code = s.type_code),
@@ -40,7 +43,7 @@ begin
     'session_no', s.session_no, 'session_date', s.session_date, 'start_time', s.start_time, 'end_time', s.end_time,
     'attendance_total', v_total, 'attendance_marked', v_marked,
     'content_lines', jsonb_array_length(v_lines), 'has_content', jsonb_array_length(v_lines) > 0,
-    'lines', v_lines, 'homework_text', v_homework,
+    'lines', v_lines, 'homework_text', v_homework, 'review_scored', v_scored,
     -- Số phiên bản để chặn ghi đè (Q-243): giao diện gửi lại giá trị này khi lưu; 0 = chưa có nội dung nào.
     'content_version', coalesce((select sc.version from app.session_content sc where sc.session_id = s.id), 0),
     'deadline_at', app.session_ends_at(s.id) + make_interval(hours => app.get_setting_int('teacher_session_complete_hours', s.branch_id)::integer),
