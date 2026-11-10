@@ -7,6 +7,14 @@ import { lazyScreen } from './lazyScreen';
 // Tách gói tải theo cổng và theo màn: vào cổng nào chỉ tải khung của cổng đó, mở màn nào chỉ tải màn đó.
 const CrmShell = lazyScreen(() => import('../layout/CrmShell'), 'CrmShell');
 const TeacherShell = lazyScreen(() => import('../layout/TabShell'), 'TeacherShell');
+const SessionStepsPage = lazyScreen(
+  () => import('../pages/gv/SessionStepsPage'),
+  'SessionStepsPage',
+);
+const SessionContentPage = lazyScreen(
+  () => import('../pages/gv/SessionContentPage'),
+  'SessionContentPage',
+);
 const StudentShell = lazyScreen(() => import('../layout/TabShell'), 'StudentShell');
 const LoginPage = lazyScreen(() => import('../pages/auth/LoginPages'), 'LoginPage');
 const StudentLoginPage = lazyScreen(() => import('../pages/auth/LoginPages'), 'StudentLoginPage');
@@ -44,6 +52,14 @@ const EnrollmentRecordPage = lazyScreen(
 const EnrollmentLedgerPage = lazyScreen(
   () => import('../pages/ghi-danh/EnrollmentLedgerPage'),
   'EnrollmentLedgerPage',
+);
+const TeacherAttendancePage = lazyScreen(
+  () => import('../pages/gv/TeacherAttendancePage'),
+  'TeacherAttendancePage',
+);
+const TeacherTodayPage = lazyScreen(
+  () => import('../pages/gv/TeacherTodayPage'),
+  'TeacherTodayPage',
 );
 const CrmHome = lazyScreen(() => import('../pages/home/CrmHome'), 'CrmHome');
 const CrmSectionPage = lazyScreen(() => import('../pages/common/PortalPages'), 'CrmSectionPage');
@@ -408,10 +424,13 @@ export const routes: RouteObject[] = [
           </RequirePortal>
         ),
         children: [
-          { index: true, element: <PortalTabPage title="Hôm nay" stage={GD3} /> },
+          { index: true, element: <TeacherTodayPage /> },
           { path: 'lich-day', element: <PortalTabPage title="Lịch dạy" stage={GD3} /> },
           { path: 'lop', element: <PortalTabPage title="Lớp" stage={GD3} /> },
-          { path: 'viec-can-lam', element: <PortalTabPage title="Việc cần làm" stage={GD3} /> },
+          { path: 'viec-can-lam', element: <PortalTabPage title="Cần làm" stage={GD3} /> },
+          { path: 'buoi/:sessionId', element: <SessionStepsPage /> },
+          { path: 'buoi/:sessionId/noi-dung', element: <SessionContentPage /> },
+          { path: 'buoi/:id/diem-danh', element: <TeacherAttendancePage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
         ],
