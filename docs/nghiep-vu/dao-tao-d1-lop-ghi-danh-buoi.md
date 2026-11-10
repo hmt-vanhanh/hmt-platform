@@ -115,3 +115,14 @@ Luật: R-GV-10, R-GV-11, R-GV-12, R-GV-08, R-GV-13, R-GIO-06, R-V2-35. Điều 
 Bảng `homework_result` (một dòng mỗi em mỗi bài BTVN, có `version`). Em vắng buổi giao bài: không có dòng, màn đặt sẵn Không áp dụng và tính là đã có trạng thái. **Bài Nộp sau suy từ điểm danh:** em có mặt ở buổi giao bài, vắng buổi kế tiếp và chưa có dòng nào thì màn GV-08 liệt kê trong «Bài Nộp sau chờ cập nhật» mà không ghi dòng sẵn. Ví dụ: BTVN giao ở buổi 4, em Dũng có mặt buổi 4, vắng có phép buổi 5; ở buổi 5 em Dũng nằm ở mục «Em vắng buổi này», và từ buổi 6 trở đi nằm trong Bài Nộp sau cho tới khi giáo viên cập nhật.
 
 Điều kiện Done: tham số `session_done_requires_review` Bật và buổi trước có giao BTVN thì mọi em có mặt phải có trạng thái BTVN; Tắt thì bước này không chặn.
+
+## GV-07 · Chấm nhận xét từng em (migration 121, bố cục «Theo em»)
+
+Luật: R-V2-19, R-GV-02, R-GV-03, R-GV-04, R-GV-08, R-GV-13. Các hàm ghi (`open_session_review`, `set_review_criteria`, `set_review_scores`, `set_student_review_note`) có từ migration 103; migration 121 thêm hai hàm cho màn.
+
+| Hàm                                                        | Ai                                        | Việc                                                                                                                                              |
+| ---------------------------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `review_grading_sheet(buổi)`                               | Điểm danh · Xem, buổi của mình            | Một lần gọi cho cả màn: buổi, tiêu chí đã mở (kèm bật/tắt, gợi ý, mô tả 5 mức), mọi em kèm điểm từng tiêu chí, nhận xét, định hướng, điểm trung bình do DB tính |
+| `save_review_grading(buổi, công tắc tiêu chí, điểm, nhận xét)` | Điểm danh · Sửa, buổi Đã chốt             | Một giao dịch: mở nhận xét nếu chưa mở, rồi tắt/bật tiêu chí, ghi điểm, ghi nhận xét. Hoặc lưu hết hoặc không lưu gì                                |
+
+Chưa làm (ghi trong báo cáo): «Theo tiêu chí» (chấm theo cột), «Cả lớp», xuất nhận xét (GV07X), màn nhập điểm Kiểm tra (GV-07K), chống ghi đè nhận xét (sau 17/11).

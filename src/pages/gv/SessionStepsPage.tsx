@@ -20,6 +20,7 @@ import { useSessionOverview } from './useSessionContent';
 function stepPath(sessionId: string, key: SessionStep['key']): string | null {
   if (key === 'attendance') return `/gv/buoi/${sessionId}/diem-danh`;
   if (key === 'content') return `/gv/buoi/${sessionId}/noi-dung`;
+  if (key === 'grading') return `/gv/buoi/${sessionId}/cham-nhan-xet`;
   if (key === 'homework') return `/gv/buoi/${sessionId}/cham-btvn`;
   return null;
 }

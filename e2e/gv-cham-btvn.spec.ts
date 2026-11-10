@@ -1,4 +1,4 @@
-// GV-08: màn Chấm BTVN buổi trước (cổng Giáo viên). Dữ liệu giả dựng bằng SQL trực tiếp rồi dọn sau bài: lớp có hai buổi,
+// GV-08 và GV-07: màn Chấm BTVN buổi trước và màn Chấm nhận xét (cổng Giáo viên). Dữ liệu giả dựng bằng SQL trực tiếp rồi dọn sau bài: lớp có hai buổi,
 // buổi 1 có giao BTVN (bốn em giả), buổi 2 (hôm nay, Đã chốt) là buổi chấm. Luật R-GV-11: 5 trạng thái, điểm 1–5, vắng buổi giao bài = Không áp dụng,
 // vắng buổi chấm = Nộp sau (suy từ điểm danh); Q-243: hai người cùng sửa thì từ chối lưu.
 import { expect, test } from '@playwright/test';
@@ -30,7 +30,14 @@ async function clear(db: pg.Client, project: string) {
   await db.query('begin');
   await db.query("set local session_replication_role = 'replica'");
   const sessions = `(select id from app.class_session where class_id in (select id from app.class where code = $1))`;
-  await db.query(`delete from app.homework_result where session_id in ${sessions}`, [code]);
+  for (const table of [
+    'homework_result',
+    'session_review_score',
+    'session_student_review',
+    'session_review_criterion',
+  ]) {
+    await db.query(`delete from app.${table} where session_id in ${sessions}`, [code]);
+  }
   await db.query(`delete from app.session_attendance where session_id in ${sessions}`, [code]);
   await db.query(`delete from app.session_content_line where session_id in ${sessions}`, [code]);
   await db.query(`delete from app.session_content where session_id in ${sessions}`, [code]);
@@ -220,4 +227,50 @@ test('GV-08: người khác vừa sửa thì từ chối lưu, «Giữ của tô
   await expect(
     row(page, 'Em giả E2E An').getByRole('button', { name: '5', exact: true }),
   ).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('GV-07: mở nhận xét, chấm ô 4 trạng thái, tắt tiêu chí, lưu một lần; em vắng không chấm', async ({
+  page,
+}) => {
+  await loginStaffUntil(page, 'gv.cs5', /\/gv$/);
+  await page.goto(`/gv/buoi/${gradingSession}/cham-nhan-xet`);
+  await expect(page.getByRole('heading', { level: 1, name: /Chấm nhận xét/ })).toBeVisible();
+  await expect(page.getByText('Chưa mở nhận xét của buổi')).toBeVisible();
+  await page.getByRole('button', { name: 'Mở nhận xét của buổi' }).click();
+  await expect(page.getByText('Đủ 0/3 em có mặt')).toBeVisible();
+  await expectAccessible(page);
+
+  const card = page.getByRole('region', { name: /Thẻ chấm Em giả E2E An/ });
+  await expect(card).toBeVisible();
+  await card
+    .getByRole('group', { name: 'Tập trung của Em giả E2E An' })
+    .getByRole('button', { name: 'Mức 4' })
+    .click();
+  await card
+    .getByRole('group', { name: 'Chủ động của Em giả E2E An' })
+    .getByRole('button', { name: 'Chưa đủ căn cứ' })
+    .click();
+  await expect(card.getByText('Đã đánh giá · Mức 4')).toBeVisible();
+  await expect(card.getByText('Chưa đủ căn cứ (không tính điểm)')).toBeVisible();
+  await expect(card.getByText(/Đã chấm 2\/9/)).toBeVisible();
+  await card.getByLabel('Nhận xét chung').fill('Tập trung tốt');
+  // Tắt một tiêu chí: cả buổi Không áp dụng.
+  await page.getByRole('button', { name: 'Tắt tiêu chí Ghi nhớ' }).click();
+  await expect(page.getByText('Đang áp dụng 8/9')).toBeVisible();
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã lưu nhận xét').first()).toBeVisible();
+
+  await page.reload();
+  const again = page.getByRole('region', { name: /Thẻ chấm Em giả E2E An/ });
+  await expect(
+    again
+      .getByRole('group', { name: 'Tập trung của Em giả E2E An' })
+      .getByRole('button', { name: 'Mức 4' }),
+  ).toHaveAttribute('aria-pressed', 'true');
+  await expect(again.getByLabel('Nhận xét chung')).toHaveValue('Tập trung tốt');
+  await expect(again.getByText('Không áp dụng cả buổi (tắt ở Tiêu chí của buổi)')).toBeVisible();
+
+  // Em vắng: không chấm.
+  await page.getByRole('button', { name: /Em giả E2E Dũng/ }).click();
+  await expect(page.getByText('Em vắng: không chấm nhận xét (R-GV-04).')).toBeVisible();
 });
