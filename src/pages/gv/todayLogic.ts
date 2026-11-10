@@ -24,6 +24,7 @@ export type TeacherToday = {
   next_session: { date: string; start_time: string } | null;
 };
 
+const MS_PER_HOUR = 3_600_000; // allow-number: mili giây trong một giờ (đổi đơn vị, không phải số nghiệp vụ)
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
 
 /** "2026-10-24" → "Thứ Bảy 24/10". */
@@ -66,7 +67,7 @@ export function formatDeadline(deadlineIso: string, todayKey: string): string {
 export function hoursLeftText(deadlineIso: string, now: Date): string {
   const hours = Math.max(
     1,
-    Math.ceil((new Date(deadlineIso).getTime() - now.getTime()) / 3_600_000),
+    Math.ceil((new Date(deadlineIso).getTime() - now.getTime()) / MS_PER_HOUR),
   );
   return `Còn ${hours} giờ`;
 }
