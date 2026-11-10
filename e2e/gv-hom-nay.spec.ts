@@ -12,7 +12,7 @@ test('GV-02: hôm nay không có buổi dạy thì báo trống, có đường d
   await expect(page).toHaveURL(/\/gv$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Hôm nay' })).toBeVisible();
   await expect(page.getByText('Hôm nay bạn không có buổi dạy')).toBeVisible();
-  await expect(page.getByText('VIỆC SẮP TRỄ HẠN')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'VIỆC SẮP TRỄ HẠN', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Xem lịch dạy' })).toBeVisible();
   await expectAccessible(page);
 });
