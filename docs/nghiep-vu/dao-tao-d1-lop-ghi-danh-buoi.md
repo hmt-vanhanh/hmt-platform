@@ -85,3 +85,17 @@ Chưa có: bài tập về nhà, màn cấu hình đánh giá (CH-07, sau 17/11)
 ## D1e: nạp dữ liệu đào tạo (migration 105)
 
 `app.import_training_records(loại, hàng, nạp thật, tên file)` (Admin, cùng hợp đồng với `app.import_records`): loại LOP, GHI_DANH, BUOI_HOC, DIEM_DANH. Xem trước hoàn tác; nạp thật ghi nhật ký. Báo cáo có `summary.errors_by_type` (mã lỗi → số dòng) và `summary.classes_without_teacher`. Lớp nạp chỉ sinh buổi từ `opening_balance_date` (Q-199). Mỗi ghi danh một dòng Số dư đầu kỳ mang ngày chốt (`hour_ledger.entry_date`, Q-177). Buổi, điểm danh cũ vào `legacy_session_record`, `legacy_attendance_record` (chỉ đọc); `app.legacy_hours_reconciliation(mã lớp cũ, chỉ dòng lệch)` so giờ đã học ghi trong file với điểm danh cũ. Luật R-V2-30, R-V2-32, R-V2-33, Q-186..188, Q-199, Q-200.
+
+## Cụm Buổi A: các hàm đọc cho BUOI-01, 02, 03, 11 (migration 120)
+
+Không đổi luật ghi; chỉ thêm hàm đọc (security definer, kiểm quyền bên trong, phân trang ở máy chủ). Ghi dùng lại hàm D1c: `close_session`, `set_attendance_ops`.
+
+| Hàm | Ai gọi | Việc |
+|---|---|---|
+| `session_list(bộ lọc, sắp xếp, số dòng, bỏ qua)` | Buổi học · Xem (toàn hệ thống hoặc cơ sở) | BUOI-01: lọc ngày, lớp, giáo viên, cơ sở, tình trạng, mã lớp; cột Ghi chú = lý do chưa Done của buổi Đã chốt |
+| `session_record(buổi)` | như trên (không phải giáo viên "được phân công") | BUOI-02: thông tin buổi, danh sách hai cột điểm danh (thẻ Lệch), em không vào danh sách kèm lý do, nhận xét, hạn giáo viên hoàn tất (R-GV-05) |
+| `session_ops_sheet(buổi)` | Điểm danh · Sửa (vận hành) | BUOI-03: bảng điểm danh vận hành, danh mục trạng thái và lý do liên hệ |
+| `absent_today_list(bộ lọc, số dòng, bỏ qua)` | Điểm danh · Sửa (vận hành) | BUOI-11: em vắng hoặc chưa đến của buổi Đã chốt hôm nay. Quy tắc hiển thị TẠM (Chat 10/11, chưa vào luật): ô giáo viên quyết định; giáo viên đã chọn Có mặt thì không hiện dù vận hành ghi gì; ô vận hành chỉ dùng khi ô giáo viên trống; Chưa đến = buổi đã bắt đầu mà cả hai ô trống |
+| `teacher_attendance_sheet(buổi)` (thay bản 111) | giáo viên, trợ giảng được phân công | thêm `contact_reason_name` (lý do liên hệ của vận hành, chỉ xem; không ghi chú tự do, không số điện thoại, phụ huynh) |
+
+Chưa có: lý do huỷ buổi (cụm Buổi B, BUOI-04), "Báo nghỉ trước", dòng thời gian của buổi, ghi lý do hàng loạt, lọc theo giáo viên ở BUOI-01.
