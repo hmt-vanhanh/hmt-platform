@@ -23,6 +23,13 @@ select ok(not app.feature_enabled('VAN_HANH_LOP', (select id from app.branch whe
 select ok(not app.feature_enabled('VAN_HANH_LOP', (select id from app.branch where code = 'CS3')), 'CS3 không đổi (vẫn tắt)');
 select ok(not app.feature_enabled('VAN_HANH_LOP', (select id from app.branch where code = 'CS4')), 'CS4 không đổi (vẫn tắt)');
 
+-- Q-198: tham số chung session_done_requires_review là Tắt sau migration 110 (Tắt là giá trị chung; Bật lại cần migration mới).
+select is(app.get_setting_bool('session_done_requires_review', (select id from app.branch where code = 'CS5')), false, 'Sau migration 110: Done buổi không cần nhận xét hoặc điểm (Tắt) ở CS5');
+select is(app.get_setting_bool('session_done_requires_review', (select id from app.branch where code = 'CS1')), false, 'Giá trị chung Tắt áp cho mọi cơ sở (không đặt ghi đè theo cơ sở)');
+select is((select value from app.setting_def where key = 'session_done_requires_review'), 'false', 'Giá trị lưu trong cài đặt là false');
+select is((select count(*)::int from app.setting_branch where setting_key = 'session_done_requires_review'), 0, 'Không có ghi đè theo cơ sở cho tham số này');
+select lives_ok($$update app.setting_def set value = 'false' where key = 'session_done_requires_review'$$, 'Chạy lại câu lệnh đặt Tắt không lỗi');
+
 -- Chạy lại đúng câu lệnh của migration: không lỗi, không nhân đôi dòng.
 select lives_ok($$
   insert into app.feature_flag (module_code, branch_id, enabled)
