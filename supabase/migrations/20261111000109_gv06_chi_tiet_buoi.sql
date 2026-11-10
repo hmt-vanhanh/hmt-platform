@@ -26,6 +26,12 @@ declare
   v_lines jsonb;
   v_scored integer;
   v_exam jsonb;
+  v_present integer;
+  v_graded integer;
+  v_missing jsonb;
+  v_prev app.class_session;
+  v_prev_homework text;
+  v_prev_state text;
 begin
   s := app.assert_session_access(p_session_id, 'ATTENDANCE', 'XEM');
   select * into c from app.class where id = s.class_id;
@@ -40,6 +46,33 @@ begin
     into v_exam from app.session_exam e where e.session_id = s.id;
   -- Số ô nhận xét đã chấm: màn GV-06 báo "sửa nội dung sau khi đã chấm" (điểm 9 tiêu chí không đổi khi sửa dòng nội dung, Q-245).
   select count(*) into v_scored from app.session_review_score where session_id = s.id and state <> 'CHUA_DANH_GIA';
+  -- Bước chấm của GV-04 (R-GV-04, R-V2-20): em có mặt (Có mặt, Đi muộn) đã chấm đủ. Buổi thường: mọi tiêu chí đang bật đều có điểm hoặc trạng thái khác "Chưa đánh giá".
+  -- Buổi Kiểm tra: đã chấm điểm. Kèm tên tối đa 10 em còn thiếu (giáo viên được thấy tên em trong lớp mình, R-GV-13).
+  with present as (
+    select sa.id, st.full_name,
+           case when s.type_code = 'KIEM_TRA' then exists (select from app.exam_score es where es.attendance_id = sa.id and es.graded)
+                else exists (select from app.session_review_criterion rc where rc.session_id = sa.session_id and rc.enabled)
+                     and not exists (select from app.session_review_criterion rc
+                                      where rc.session_id = sa.session_id and rc.enabled
+                                        and not exists (select from app.session_review_score sc
+                                                         where sc.attendance_id = sa.id and sc.session_criterion_id = rc.id and sc.state <> 'CHUA_DANH_GIA')) end as complete
+      from app.session_attendance sa join app.student st on st.id = sa.student_id
+     where sa.session_id = s.id and sa.is_active and sa.teacher_status_code in ('CO_MAT', 'DI_MUON')
+  )
+  select count(*), count(*) filter (where complete),
+         coalesce((select jsonb_agg(m.full_name) from (select full_name from present where not complete order by full_name limit 10) m), '[]'::jsonb) -- allow-number: tối đa 10 tên em còn thiếu hiện trên màn
+    into v_present, v_graded, v_missing from present;
+  -- Bước chấm BTVN buổi trước (GV-04, R-V2-35, R-GV-11): 'DAU_LOP' = buổi đầu của lớp, 'KHONG_GIAO' = buổi trước không giao BTVN (cả hai: bỏ qua, không chặn),
+  -- 'CAN_CHAM' = buổi trước có giao BTVN. Chức năng chấm BTVN (GV-08) chưa có nên chưa có dữ liệu "đã chấm".
+  select * into v_prev from app.class_session ps
+   where ps.class_id = s.class_id and ps.status_code in ('NHAP', 'DA_CHOT', 'DONE') and (ps.session_date, ps.start_time, ps.id) < (s.session_date, s.start_time, s.id)
+   order by ps.session_date desc, ps.start_time desc, ps.id desc limit 1;
+  if v_prev.id is null then
+    v_prev_state := 'DAU_LOP';
+  else
+    select homework_text into v_prev_homework from app.session_content where session_id = v_prev.id;
+    v_prev_state := case when v_prev_homework is null then 'KHONG_GIAO' else 'CAN_CHAM' end;
+  end if;
   return jsonb_build_object(
     'session_id', s.id, 'status_code', s.status_code, 'type_code', s.type_code,
     'type_name', (select ci.name from app.catalog_item ci where ci.catalog_code = 'SESSION_TYPE' and ci.code = s.type_code),
@@ -49,6 +82,7 @@ begin
     'attendance_total', v_total, 'attendance_marked', v_marked,
     'content_lines', jsonb_array_length(v_lines), 'has_content', jsonb_array_length(v_lines) > 0,
     'lines', v_lines, 'homework_text', v_homework, 'review_scored', v_scored, 'exam', v_exam,
+    'grading_present', v_present, 'grading_done', v_graded, 'grading_missing', v_missing, 'prev_homework_state', v_prev_state,
     -- Số phiên bản để chặn ghi đè (Q-243): giao diện gửi lại giá trị này khi lưu; 0 = chưa có nội dung nào.
     'content_version', coalesce((select sc.version from app.session_content sc where sc.session_id = s.id), 0),
     'deadline_at', app.session_ends_at(s.id) + make_interval(hours => app.get_setting_int('teacher_session_complete_hours', s.branch_id)::integer),

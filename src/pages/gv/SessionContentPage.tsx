@@ -110,7 +110,11 @@ function ContentForm({ overview, reload }: { overview: SessionOverview; reload: 
         <Link to="/gv" className="underline">
           Hôm nay
         </Link>
-        {' › Buổi dạy › Nội dung buổi và BTVN'}
+        {' › '}
+        <Link to={`/gv/buoi/${overview.session_id}`} className="underline">
+          Buổi dạy
+        </Link>
+        {' › Nội dung buổi và BTVN'}
       </nav>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">

@@ -28,6 +28,13 @@ export type SessionOverview = {
   /** Số ô nhận xét đã chấm; lớn hơn 0 thì màn báo "sửa nội dung sau khi đã chấm" (điểm không đổi). */
   review_scored: number;
   has_content: boolean;
+  content_lines: number;
+  /** GV-04: số em có mặt cần chấm, số em đã chấm đủ, tên tối đa 10 em còn thiếu. */
+  grading_present: number;
+  grading_done: number;
+  grading_missing: string[];
+  /** GV-04: bước chấm BTVN buổi trước. DAU_LOP và KHONG_GIAO: bỏ qua; CAN_CHAM: buổi trước có giao BTVN. */
+  prev_homework_state: 'DAU_LOP' | 'KHONG_GIAO' | 'CAN_CHAM';
   attendance_total: number;
   attendance_marked: number;
   deadline_at: string;

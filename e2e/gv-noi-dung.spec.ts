@@ -102,6 +102,22 @@ test('GV-06: nhập nội dung, BTVN để trống vẫn lưu được; mở l�
   await expect(page.getByLabel('Bài tập về nhà giao mới')).toHaveValue('');
 });
 
+test('GV-04: màn Buổi dạy hiện các bước và tiến độ; mở bước Nội dung', async ({ page }) => {
+  await loginStaffUntil(page, 'gv.cs5', /\/gv$/);
+  await page.goto(`/gv/buoi/${sessionId}`);
+  await expect(page.getByRole('heading', { level: 1, name: /Buổi dạy/ })).toBeVisible();
+  const steps = page.getByRole('list', { name: 'Các bước của buổi' }).getByRole('listitem');
+  await expect(steps).toHaveCount(4);
+  // Bước 2 đã xong ở bài trước (đã lưu hai dòng nội dung).
+  await expect(steps.nth(1)).toContainText('Xong');
+  await expect(steps.nth(1)).toContainText('2 dòng nội dung');
+  // Buổi đầu của lớp: bước 4 bỏ qua.
+  await expect(steps.nth(3)).toContainText('Bỏ qua');
+  await expectAccessible(page);
+  await steps.nth(1).getByRole('link', { name: 'Mở' }).click();
+  await expect(page).toHaveURL(new RegExp(`/gv/buoi/${sessionId}/noi-dung$`));
+});
+
 test('GV-06: người khác vừa sửa thì từ chối lưu, báo tải lại, không ghi đè (Q-243)', async ({
   page,
 }) => {

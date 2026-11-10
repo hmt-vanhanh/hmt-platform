@@ -148,6 +148,26 @@ select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 select is(app.session_overview(pg_temp.s('p', 3)) -> 'exam' ->> 'scope_text', 'Phương trình bậc nhất', 'Buổi Kiểm tra đã cấu hình thì chi tiết buổi có phạm vi kiến thức');
 select is((app.session_overview(pg_temp.s('p', 3)) -> 'exam' ->> 'max_score')::numeric, 10::numeric, 'Chi tiết buổi có điểm tối đa');
 
+-- ================= Bước chấm và bước BTVN buổi trước cho GV-04 =================
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is((app.session_overview(pg_temp.s('p', 1)) ->> 'grading_present')::int, 2, 'GV-04: 2 em có mặt (Có mặt, Đi muộn) cần chấm; em vắng không tính');
+select is((app.session_overview(pg_temp.s('p', 1)) ->> 'grading_done')::int, 0, 'GV-04: chưa mở nhận xét thì chưa em nào chấm đủ');
+select is(jsonb_array_length(app.session_overview(pg_temp.s('p', 1)) -> 'grading_missing'), 2, 'GV-04: liệt kê tên 2 em còn thiếu');
+select pg_temp.sudo($$insert into app.session_review_criterion (session_id, branch_id, criterion_id, group_code, name, sort_order)
+  select s.id, s.branch_id, rc.id, rc.group_code, rc.name, rc.sort_order
+    from app.class_session s join app.class c on c.id = s.class_id join lateral app.review_criteria_for_subject(c.subject_code) rc on true
+   where s.id = pg_temp.s('p', 1) on conflict do nothing$$);
+select pg_temp.sudo($$insert into app.session_review_score (session_id, branch_id, session_criterion_id, attendance_id, state, score)
+  select sa.session_id, sa.branch_id, rc.id, sa.id, 'DA_DANH_GIA', 3
+    from app.session_attendance sa join app.session_review_criterion rc on rc.session_id = sa.session_id
+   where sa.session_id = pg_temp.s('p', 1) and sa.is_active and sa.teacher_status_code in ('CO_MAT', 'DI_MUON') on conflict do nothing$$);
+select is((app.session_overview(pg_temp.s('p', 1)) ->> 'grading_done')::int, 2, 'GV-04: chấm đủ 9 tiêu chí thì 2/2 em xong');
+select is(jsonb_array_length(app.session_overview(pg_temp.s('p', 1)) -> 'grading_missing'), 0, 'GV-04: không còn em thiếu');
+select is(app.session_overview(pg_temp.s('p', 1)) ->> 'prev_homework_state', 'DAU_LOP', 'GV-04: buổi đầu của lớp thì bước BTVN buổi trước bỏ qua');
+select is(app.session_overview(pg_temp.s('p', 2)) ->> 'prev_homework_state', 'KHONG_GIAO', 'GV-04: buổi trước không giao BTVN thì bỏ qua');
+select app.save_session_content(pg_temp.s('p', 1), array['x'], 'Bài về nhà');
+select is(app.session_overview(pg_temp.s('p', 2)) ->> 'prev_homework_state', 'CAN_CHAM', 'GV-04: buổi trước có giao BTVN thì cần chấm');
+
 -- ================= Cột bổ sung cho GV-02 trong teacher_my_sessions =================
 select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'room_name', null, 'Buổi chưa có phòng thì room_name để trống, không bịa');
