@@ -103,7 +103,7 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-TIEN-36 | **(19/10)** **Giờ mua và giờ tặng trên dòng do nhân viên điền** (gói không cố định số giờ). Thành tiền = giờ mua × đơn giá; máy chủ tính lại (R-TIEN-13). Giờ tặng tính vào trần chiết khấu 20% (R-TIEN-29). Mức tối đa của chính sách đã chọn vẫn được kiểm. | [CHỐT] |
 | R-TIEN-37 | **(26/10)** Thành tiền dòng báo giá và đơn làm tròn đến đồng (nửa đồng làm tròn lên). Tiền chiết khấu làm tròn xuống đồng. Thành tiền sau chiết khấu = thành tiền − tiền chiết khấu. | [CHỐT] |
 | R-TIEN-38 | **(26/10)** Huỷ đơn: người lập huỷ được khi đơn Nháp; khi đơn Đã trình hoặc Đã duyệt thì người duyệt đã chốt lúc trình huỷ được (Admin huỷ thay khi vắng, như R-HT-06). Chỉ huỷ được khi đơn chưa có phiếu thu. Bắt buộc chọn lý do huỷ từ danh mục lý do huỷ đơn (lý do "Khác" bắt buộc ghi chú). Đơn huỷ trả các dòng về báo giá (R-TIEN-02). | [CHỐT] |
-| R-TIEN-39 | (28/10) Tạo đơn hàng thẳng từ cơ hội (không qua báo giá) mà cơ hội đã có đơn Nháp thì cảnh báo kèm mã đơn Nháp cũ; người dùng chọn Mở đơn cũ, hoặc Vẫn tạo (xác nhận lần hai). Không áp cho đơn tạo từ báo giá (R-TIEN-02 đã chặn một dòng nằm trong hai đơn sống). Đơn Nháp không dùng nữa thì Huỷ (R-CRM-19). | [CHỐT] |
+| R-TIEN-39 | (28/10) Tạo đơn hàng thẳng từ cơ hội (không qua báo giá) mà cơ hội đã có đơn Nháp thì cảnh báo kèm mã đơn Nháp cũ; người dùng chọn Mở đơn cũ, hoặc Vẫn tạo (xác nhận lần hai). Không áp cho đơn tạo từ báo giá (R-TIEN-02 đã chặn một dòng nằm trong hai đơn sống). Đơn Nháp không dùng nữa thì Huỷ (R-CRM-19). | [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-181] |
 | R-TIEN-40 | **Mã giao dịch của phiếu thu không bắt buộc** với mọi hình thức (tiền mặt, chuyển khoản, quẹt thẻ): ô vẫn có để điền; Kế toán thấy khi duyệt và có thể từ chối nếu thiếu. (Anh Trường chốt 06/11/2026, Q-B1; canvas TC02_nhap_loi vẽ bắt buộc, làm theo anh.) | [CHỐT 06/11] |
 
 ## 3. Ghi danh, xếp lớp, quỹ giờ
@@ -347,6 +347,8 @@ Lộ trình: ticket **đề nghị** làm ở giai đoạn 2 (cùng chuyển l�
 Luật mới phát sinh thì thêm vào đúng mục, đánh dấu [CẦN CHỐT] cho tới khi anh Trường quyết. Các mục đang chờ anh quyết nằm ngay dưới.
 
 **Việc làm sau, chưa làm (anh OK 09/11, Q-171):** theo R-HT-07, ranh giới 00:00 của các mốc ngày (`datePresetRange` và nơi dùng nó) hiện vẫn là nửa đêm theo múi giờ máy, mới đúng ngày lịch Việt Nam; máy ở múi giờ khác có thể lệch trong 7 giờ đầu ngày. Cần đổi sang 00:00 giờ Việt Nam (dùng `vnDayBounds`) và đổi cách hiển thị ngày (`formatDmy`...) cho khớp; làm thành PR riêng, có kiểm thử ở nhiều múi giờ.
+
+**Đã làm (10/11, Q-172, theo R-HT-07):** "hôm nay" ở trang bản ghi Đơn hàng (`todayKey`) và ở Calendar (ô "Hôm nay", ô tô sáng ngày hiện tại) lấy theo ngày Việt Nam, không theo UTC hay múi giờ máy. Chưa làm: lưới Calendar và các sự kiện vẫn nhóm theo ngày lịch của máy (chung phần Q-171).
 
 **Chờ anh quyết, chưa đưa vào luật (17/10):**
 - R-GD-07 (thời hạn gói): một ghi danh một lớp nên mỗi lớp có ngày hết hạn riêng; chưa đổi chữ.
