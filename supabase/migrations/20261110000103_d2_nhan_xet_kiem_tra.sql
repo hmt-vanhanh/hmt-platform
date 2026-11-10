@@ -59,26 +59,74 @@ values
 -- ---------------------------------------------------------------------------
 -- 3. Bảng tiêu chí và mẫu câu (cấu hình; sửa qua màn cấu hình ở bước sau, chưa có hàm ghi)
 -- ---------------------------------------------------------------------------
--- Tiêu chí nhận xét (R-V2-19): nhóm Thái độ / Tiếp thu / Vận dụng; môn trống = chung mọi môn. Đã dùng thì chỉ Ngừng, không xoá.
-create table app.review_criterion (
-  id uuid primary key default gen_random_uuid(),
-  code text not null unique check (code ~ '^[A-Z0-9_]+$'),
-  group_code text not null check (group_code in ('THAI_DO', 'TIEP_THU', 'VAN_DUNG')),
+-- Nhóm môn dùng chung bộ tiêu chí (Q-189): Toán, Đại số, Hình học dùng bộ Toán; mọi môn khác dùng bộ môn phụ. Là dữ liệu, sửa được ở bước cấu hình sau.
+create table app.review_subject_set (
   subject_catalog text not null default 'SUBJECT' check (subject_catalog = 'SUBJECT'),
-  subject_code text,
-  name text not null check (btrim(name) <> ''),
-  sort_order integer not null default 0,
-  is_active boolean not null default true,
+  subject_code text primary key,
+  subject_set text not null check (subject_set in ('TOAN', 'MON_PHU')),
+  id uuid not null unique default gen_random_uuid(),
   created_at timestamptz not null default now(),
   created_by uuid,
   updated_at timestamptz not null default now(),
   updated_by uuid,
   foreign key (subject_catalog, subject_code) references app.catalog_item (catalog_code, code)
 );
-comment on table app.review_criterion is 'Tiêu chí nhận xét buổi học (R-V2-19). Môn trống = chung mọi môn. Buổi chụp lại tên tiêu chí lúc mở nhận xét.';
--- Chỉ mục (lý do): tìm tiêu chí đang dùng theo môn khi mở nhận xét của buổi.
-create index review_criterion_subject_idx on app.review_criterion (subject_code, group_code, sort_order) where is_active;
+comment on table app.review_subject_set is 'Môn thuộc bộ tiêu chí nào: TOAN (Toán, Đại số, Hình học) hay MON_PHU (các môn còn lại), Q-189.';
+select app.apply_standard('app.review_subject_set');
+
+-- Tiêu chí nhận xét (R-V2-19, Q-189): nhóm Thái độ / Tiếp thu / Vận dụng; bộ MOI_MON = chung mọi môn, TOAN, MON_PHU.
+-- Đã dùng thì chỉ Ngừng, không xoá.
+create table app.review_criterion (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique check (code ~ '^[A-Z0-9_]+$'),
+  group_code text not null check (group_code in ('THAI_DO', 'TIEP_THU', 'VAN_DUNG')),
+  subject_set text not null check (subject_set in ('MOI_MON', 'TOAN', 'MON_PHU')),
+  name text not null check (btrim(name) <> ''),
+  sort_order integer not null default 0,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  updated_at timestamptz not null default now(),
+  updated_by uuid
+);
+comment on table app.review_criterion is 'Tiêu chí nhận xét buổi học (R-V2-19, Q-189). Buổi chụp lại tên tiêu chí lúc mở nhận xét.';
+-- Chỉ mục (lý do): tìm tiêu chí đang dùng theo bộ khi mở nhận xét của buổi.
+create index review_criterion_set_idx on app.review_criterion (subject_set, group_code, sort_order) where is_active;
 select app.apply_standard('app.review_criterion');
+
+-- Mô tả 5 mức của từng tiêu chí (Q-190), hiện khi giáo viên giữ ngón trên nút điểm.
+create table app.review_level_desc (
+  id uuid primary key default gen_random_uuid(),
+  criterion_id uuid not null references app.review_criterion (id),
+  level smallint not null check (level between 1 and 5),
+  description text not null check (btrim(description) <> ''),
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  updated_at timestamptz not null default now(),
+  updated_by uuid,
+  unique (criterion_id, level)
+);
+comment on table app.review_level_desc is 'Mô tả biểu hiện của mức 1 đến 5 cho từng tiêu chí (Q-190). Sửa được ở bước cấu hình sau.';
+select app.apply_standard('app.review_level_desc');
+
+-- "Biểu hiện gợi ý" theo môn cho tiêu chí Tiếp thu và Vận dụng của bộ môn phụ (Q-189): chữ hiện dưới tiêu chí khi chấm, không phải tiêu chí riêng.
+create table app.review_hint (
+  id uuid primary key default gen_random_uuid(),
+  criterion_id uuid not null references app.review_criterion (id),
+  subject_catalog text not null default 'SUBJECT' check (subject_catalog = 'SUBJECT'),
+  subject_code text not null,
+  hint text not null check (btrim(hint) <> ''),
+  created_at timestamptz not null default now(),
+  created_by uuid,
+  updated_at timestamptz not null default now(),
+  updated_by uuid,
+  unique (criterion_id, subject_code),
+  foreign key (subject_catalog, subject_code) references app.catalog_item (catalog_code, code)
+);
+comment on table app.review_hint is 'Biểu hiện gợi ý theo môn của một tiêu chí (Q-189). Dữ liệu, không phải tiêu chí.';
+-- Chỉ mục (lý do): khoá ngoại môn để tra gợi ý của một môn.
+create index review_hint_subject_idx on app.review_hint (subject_code);
+select app.apply_standard('app.review_hint');
 
 -- Mẫu câu lời nhắn phụ huynh (R-V2-39): 2 loại buổi × 4 mức × 3 câu. Admin sửa được (màn cấu hình ở bước sau).
 create table app.parent_phrase (
@@ -237,6 +285,9 @@ as $$
 $$;
 
 alter table app.review_criterion enable row level security;
+alter table app.review_subject_set enable row level security;
+alter table app.review_level_desc enable row level security;
+alter table app.review_hint enable row level security;
 alter table app.parent_phrase enable row level security;
 alter table app.session_review_criterion enable row level security;
 alter table app.session_review_score enable row level security;
@@ -244,11 +295,17 @@ alter table app.session_student_review enable row level security;
 alter table app.session_exam enable row level security;
 alter table app.exam_score enable row level security;
 
-grant select on app.review_criterion, app.parent_phrase, app.session_review_criterion, app.session_review_score,
+grant select on app.review_criterion, app.review_subject_set, app.review_level_desc, app.review_hint, app.parent_phrase, app.session_review_criterion, app.session_review_score,
   app.session_student_review, app.session_exam, app.exam_score to authenticated;
 
 -- Cấu hình: ai có quyền xem điểm danh (hoặc lớp) thì đọc được.
 create policy review_criterion_read on app.review_criterion for select to authenticated
+  using ((select app.permission_scope('ATTENDANCE', 'XEM')) is not null);
+create policy review_subject_set_read on app.review_subject_set for select to authenticated
+  using ((select app.permission_scope('ATTENDANCE', 'XEM')) is not null);
+create policy review_level_desc_read on app.review_level_desc for select to authenticated
+  using ((select app.permission_scope('ATTENDANCE', 'XEM')) is not null);
+create policy review_hint_read on app.review_hint for select to authenticated
   using ((select app.permission_scope('ATTENDANCE', 'XEM')) is not null);
 create policy parent_phrase_read on app.parent_phrase for select to authenticated
   using ((select app.permission_scope('ATTENDANCE', 'XEM')) is not null);
@@ -266,42 +323,185 @@ create policy exam_score_read on app.exam_score for select to authenticated
 -- ---------------------------------------------------------------------------
 -- 6. Dữ liệu nạp sẵn: 9 tiêu chí (R-V2-19) và 24 mẫu câu (R-V2-39)
 -- ---------------------------------------------------------------------------
--- Thái độ: chung mọi môn. Tiếp thu, Vận dụng: ví dụ Toán trong v2-danh-gia-hoc-sinh.md; các môn khác chờ nội dung (câu hỏi cho Chat).
-insert into app.review_criterion (code, group_code, subject_code, name, sort_order) values
-  ('TD_TAP_TRUNG', 'THAI_DO', null, 'Tập trung', 1),
-  ('TD_CHU_DONG', 'THAI_DO', null, 'Chủ động', 2),
-  ('TD_TU_GIAC', 'THAI_DO', null, 'Tự giác', 3);
-insert into app.review_criterion (code, group_code, subject_code, name, sort_order)
-select v.prefix || s.code, v.grp, s.code, v.name, v.ord
-  from (values ('TT1_', 'TIEP_THU', 'Ghi nhớ công thức', 4), ('TT2_', 'TIEP_THU', 'Hiểu bản chất', 5), ('TT3_', 'TIEP_THU', 'Nhận biết dạng toán', 6),
-               ('VD1_', 'VAN_DUNG', 'Giải bài tập', 7), ('VD2_', 'VAN_DUNG', 'Tư duy lập luận', 8), ('VD3_', 'VAN_DUNG', 'Tính toán, trình bày', 9)) v (prefix, grp, name, ord)
- cross join (values ('TOAN'), ('DAI'), ('HINH')) s (code);
+-- Thái độ: chung mọi môn. Tiếp thu, Vận dụng: bộ Toán (Toán, Đại số, Hình học) và bộ môn phụ (mọi môn còn lại) theo Q-189.
+-- Mô tả 5 mức (Q-190) viết một lần theo tên tiêu chí gốc; tiêu chí Toán dùng mô tả của tiêu chí gốc tương ứng.
+insert into app.review_subject_set (subject_code, subject_set) values
+  ('TOAN', 'TOAN'), ('DAI', 'TOAN'), ('HINH', 'TOAN'), ('LY', 'MON_PHU'), ('HOA', 'MON_PHU'), ('KHTN', 'MON_PHU'),
+  ('ANH', 'MON_PHU'), ('VAN', 'MON_PHU'), ('TRUNG', 'MON_PHU'), ('SAT', 'MON_PHU');
 
+insert into app.review_criterion (code, group_code, subject_set, name, sort_order) values
+  ('TD_TAP_TRUNG', 'THAI_DO', 'MOI_MON', 'Tập trung', 1),
+  ('TD_CHU_DONG', 'THAI_DO', 'MOI_MON', 'Chủ động', 2),
+  ('TD_TU_GIAC', 'THAI_DO', 'MOI_MON', 'Tự giác', 3),
+  ('TT_GHI_NHO', 'TIEP_THU', 'MON_PHU', 'Ghi nhớ kiến thức', 4),
+  ('TT_HIEU', 'TIEP_THU', 'MON_PHU', 'Hiểu bản chất', 5),
+  ('TT_NHAN_BIET', 'TIEP_THU', 'MON_PHU', 'Nhận biết dạng bài', 6),
+  ('VD_LAM_BAI', 'VAN_DUNG', 'MON_PHU', 'Làm bài vận dụng', 7),
+  ('VD_LAP_LUAN', 'VAN_DUNG', 'MON_PHU', 'Tư duy lập luận', 8),
+  ('VD_TRINH_BAY', 'VAN_DUNG', 'MON_PHU', 'Trình bày chính xác', 9),
+  ('TOAN_GHI_NHO', 'TIEP_THU', 'TOAN', 'Ghi nhớ công thức', 4),
+  ('TOAN_HIEU', 'TIEP_THU', 'TOAN', 'Hiểu bản chất', 5),
+  ('TOAN_NHAN_BIET', 'TIEP_THU', 'TOAN', 'Nhận biết dạng toán', 6),
+  ('TOAN_LAM_BAI', 'VAN_DUNG', 'TOAN', 'Giải bài tập', 7),
+  ('TOAN_LAP_LUAN', 'VAN_DUNG', 'TOAN', 'Tư duy lập luận', 8),
+  ('TOAN_TRINH_BAY', 'VAN_DUNG', 'TOAN', 'Tính toán, trình bày', 9);
+
+insert into app.review_level_desc (criterion_id, level, description)
+select rc.id, v.level, v.description
+  from (values
+  ('TD_TAP_TRUNG', 1, 'Thường làm việc riêng, bỏ lỡ hướng dẫn'),
+  ('TD_TAP_TRUNG', 2, 'Dễ mất tập trung, cần nhắc nhiều lần'),
+  ('TD_TAP_TRUNG', 3, 'Theo dõi bài, đôi lúc cần nhắc'),
+  ('TD_TAP_TRUNG', 4, 'Tập trung suốt buổi, ít cần nhắc'),
+  ('TD_TAP_TRUNG', 5, 'Tập trung cao, tự ghi chép ý quan trọng'),
+  ('TD_CHU_DONG', 1, 'Không phát biểu, không hỏi khi chưa hiểu'),
+  ('TD_CHU_DONG', 2, 'Chỉ trả lời khi được gọi'),
+  ('TD_CHU_DONG', 3, 'Thỉnh thoảng phát biểu, hỏi khi được gợi ý'),
+  ('TD_CHU_DONG', 4, 'Thường phát biểu, tự hỏi chỗ chưa hiểu'),
+  ('TD_CHU_DONG', 5, 'Dẫn dắt trao đổi, hỗ trợ bạn'),
+  ('TD_TU_GIAC', 1, 'Ít bắt tay làm bài, dễ bỏ cuộc'),
+  ('TD_TU_GIAC', 2, 'Làm khi được thúc, dừng sớm khi gặp khó'),
+  ('TD_TU_GIAC', 3, 'Hoàn thành nhiệm vụ cơ bản'),
+  ('TD_TU_GIAC', 4, 'Tự làm bài, kiên trì với bài khó'),
+  ('TD_TU_GIAC', 5, 'Tự kiểm tra, sửa lỗi, luyện thêm'),
+  ('TT_GHI_NHO', 1, 'Chưa nhớ kiến thức cơ bản của bài'),
+  ('TT_GHI_NHO', 2, 'Nhớ một phần, cần xem lại'),
+  ('TT_GHI_NHO', 3, 'Nhớ kiến thức cơ bản'),
+  ('TT_GHI_NHO', 4, 'Nhớ chắc, dùng đúng khi làm bài'),
+  ('TT_GHI_NHO', 5, 'Nhớ chắc, liên hệ được bài cũ'),
+  ('TT_HIEU', 1, 'Chưa hiểu dù được hướng dẫn'),
+  ('TT_HIEU', 2, 'Hiểu từng phần, cần giải thích nhiều lần'),
+  ('TT_HIEU', 3, 'Hiểu ý chính sau hướng dẫn'),
+  ('TT_HIEU', 4, 'Giải thích lại được bằng lời của mình'),
+  ('TT_HIEU', 5, 'Hiểu sâu, giải thích được vì sao'),
+  ('TT_NHAN_BIET', 1, 'Chưa nhận ra dạng bài'),
+  ('TT_NHAN_BIET', 2, 'Nhận ra khi có gợi ý'),
+  ('TT_NHAN_BIET', 3, 'Nhận ra dạng bài quen thuộc'),
+  ('TT_NHAN_BIET', 4, 'Nhận ra cả dạng biến đổi'),
+  ('TT_NHAN_BIET', 5, 'Nhận ra nhanh, chọn cách làm phù hợp nhất'),
+  ('VD_LAM_BAI', 1, 'Chưa làm được bài cơ bản'),
+  ('VD_LAM_BAI', 2, 'Làm được khi có mẫu hoặc gợi ý từng bước'),
+  ('VD_LAM_BAI', 3, 'Tự làm được bài cơ bản'),
+  ('VD_LAM_BAI', 4, 'Tự làm được bài vận dụng'),
+  ('VD_LAM_BAI', 5, 'Làm được bài khó, ít quen thuộc'),
+  ('VD_LAP_LUAN', 1, 'Chưa có hướng làm'),
+  ('VD_LAP_LUAN', 2, 'Có hướng nhưng lập luận rời rạc'),
+  ('VD_LAP_LUAN', 3, 'Lập luận đúng ở bài cơ bản'),
+  ('VD_LAP_LUAN', 4, 'Lập luận chặt chẽ, có căn cứ'),
+  ('VD_LAP_LUAN', 5, 'Lập luận sắc, tìm được nhiều cách'),
+  ('VD_TRINH_BAY', 1, 'Rời rạc, nhiều lỗi'),
+  ('VD_TRINH_BAY', 2, 'Còn lỗi, thiếu bước'),
+  ('VD_TRINH_BAY', 3, 'Đủ bước chính, ít lỗi'),
+  ('VD_TRINH_BAY', 4, 'Rõ ràng, chính xác'),
+  ('VD_TRINH_BAY', 5, 'Chính xác, gọn, đầy đủ'),
+  ('TOAN_GHI_NHO', 1, 'Chưa nhớ kiến thức cơ bản của bài'),
+  ('TOAN_GHI_NHO', 2, 'Nhớ một phần, cần xem lại'),
+  ('TOAN_GHI_NHO', 3, 'Nhớ kiến thức cơ bản'),
+  ('TOAN_GHI_NHO', 4, 'Nhớ chắc, dùng đúng khi làm bài'),
+  ('TOAN_GHI_NHO', 5, 'Nhớ chắc, liên hệ được bài cũ'),
+  ('TOAN_HIEU', 1, 'Chưa hiểu dù được hướng dẫn'),
+  ('TOAN_HIEU', 2, 'Hiểu từng phần, cần giải thích nhiều lần'),
+  ('TOAN_HIEU', 3, 'Hiểu ý chính sau hướng dẫn'),
+  ('TOAN_HIEU', 4, 'Giải thích lại được bằng lời của mình'),
+  ('TOAN_HIEU', 5, 'Hiểu sâu, giải thích được vì sao'),
+  ('TOAN_NHAN_BIET', 1, 'Chưa nhận ra dạng bài'),
+  ('TOAN_NHAN_BIET', 2, 'Nhận ra khi có gợi ý'),
+  ('TOAN_NHAN_BIET', 3, 'Nhận ra dạng bài quen thuộc'),
+  ('TOAN_NHAN_BIET', 4, 'Nhận ra cả dạng biến đổi'),
+  ('TOAN_NHAN_BIET', 5, 'Nhận ra nhanh, chọn cách làm phù hợp nhất'),
+  ('TOAN_LAM_BAI', 1, 'Chưa làm được bài cơ bản'),
+  ('TOAN_LAM_BAI', 2, 'Làm được khi có mẫu hoặc gợi ý từng bước'),
+  ('TOAN_LAM_BAI', 3, 'Tự làm được bài cơ bản'),
+  ('TOAN_LAM_BAI', 4, 'Tự làm được bài vận dụng'),
+  ('TOAN_LAM_BAI', 5, 'Làm được bài khó, ít quen thuộc'),
+  ('TOAN_LAP_LUAN', 1, 'Chưa có hướng làm'),
+  ('TOAN_LAP_LUAN', 2, 'Có hướng nhưng lập luận rời rạc'),
+  ('TOAN_LAP_LUAN', 3, 'Lập luận đúng ở bài cơ bản'),
+  ('TOAN_LAP_LUAN', 4, 'Lập luận chặt chẽ, có căn cứ'),
+  ('TOAN_LAP_LUAN', 5, 'Lập luận sắc, tìm được nhiều cách'),
+  ('TOAN_TRINH_BAY', 1, 'Rời rạc, nhiều lỗi'),
+  ('TOAN_TRINH_BAY', 2, 'Còn lỗi, thiếu bước'),
+  ('TOAN_TRINH_BAY', 3, 'Đủ bước chính, ít lỗi'),
+  ('TOAN_TRINH_BAY', 4, 'Rõ ràng, chính xác'),
+  ('TOAN_TRINH_BAY', 5, 'Chính xác, gọn, đầy đủ')
+  ) v (code, level, description)
+  join app.review_criterion rc on rc.code = v.code;
+
+-- Biểu hiện gợi ý theo môn (Q-189), chỉ cho bộ môn phụ.
+insert into app.review_hint (criterion_id, subject_code, hint)
+select rc.id, v.subject_code, v.hint
+  from (values
+  ('LY', 'TT_GHI_NHO', 'Công thức, đơn vị, định luật'),
+  ('LY', 'TT_HIEU', 'Hiểu hiện tượng, ý nghĩa đại lượng'),
+  ('LY', 'TT_NHAN_BIET', 'Nhận ra dạng bài, chọn đúng định luật'),
+  ('LY', 'VD_LAM_BAI', 'Giải bài định lượng'),
+  ('LY', 'VD_LAP_LUAN', 'Lập luận từ hiện tượng đến kết quả'),
+  ('LY', 'VD_TRINH_BAY', 'Đơn vị, lời giải đủ bước'),
+  ('HOA', 'TT_GHI_NHO', 'Công thức, tính chất, phương trình'),
+  ('HOA', 'TT_HIEU', 'Hiểu cơ chế phản ứng'),
+  ('HOA', 'TT_NHAN_BIET', 'Nhận ra dạng bài tập hoá'),
+  ('HOA', 'VD_LAM_BAI', 'Giải bài tập, cân bằng, tính toán'),
+  ('HOA', 'VD_LAP_LUAN', 'Suy luận từ dữ kiện thí nghiệm'),
+  ('HOA', 'VD_TRINH_BAY', 'Viết phương trình, kí hiệu đúng'),
+  ('KHTN', 'TT_GHI_NHO', 'Khái niệm, kiến thức nền'),
+  ('KHTN', 'TT_HIEU', 'Hiểu hiện tượng, quy luật'),
+  ('KHTN', 'TT_NHAN_BIET', 'Nhận ra phần Lý, Hoá hay Sinh'),
+  ('KHTN', 'VD_LAM_BAI', 'Vận dụng kiến thức vào tình huống'),
+  ('KHTN', 'VD_LAP_LUAN', 'Giải thích, dự đoán'),
+  ('KHTN', 'VD_TRINH_BAY', 'Dùng đúng thuật ngữ'),
+  ('ANH', 'TT_GHI_NHO', 'Từ vựng, cấu trúc, ngữ pháp'),
+  ('ANH', 'TT_HIEU', 'Hiểu quy tắc, ngữ cảnh'),
+  ('ANH', 'TT_NHAN_BIET', 'Nhận ra dạng bài, dạng câu hỏi'),
+  ('ANH', 'VD_LAM_BAI', 'Làm bài, dùng ngôn ngữ đúng ngữ cảnh'),
+  ('ANH', 'VD_LAP_LUAN', 'Suy luận từ ngữ cảnh, phân tích văn bản'),
+  ('ANH', 'VD_TRINH_BAY', 'Chính tả, ngữ pháp, diễn đạt đúng'),
+  ('VAN', 'TT_GHI_NHO', 'Kiến thức tác phẩm, tác giả, thể loại'),
+  ('VAN', 'TT_HIEU', 'Hiểu nội dung, ý nghĩa'),
+  ('VAN', 'TT_NHAN_BIET', 'Nhận ra dạng đề, kiểu bài'),
+  ('VAN', 'VD_LAM_BAI', 'Làm bài đọc hiểu, viết đoạn'),
+  ('VAN', 'VD_LAP_LUAN', 'Lập luận, dẫn chứng, phân tích'),
+  ('VAN', 'VD_TRINH_BAY', 'Bố cục, diễn đạt, dùng từ'),
+  ('TRUNG', 'TT_GHI_NHO', 'Từ vựng, chữ, ngữ pháp'),
+  ('TRUNG', 'TT_HIEU', 'Hiểu quy tắc, ngữ cảnh'),
+  ('TRUNG', 'TT_NHAN_BIET', 'Nhận ra dạng bài, mẫu câu'),
+  ('TRUNG', 'VD_LAM_BAI', 'Làm bài, đặt câu, giao tiếp'),
+  ('TRUNG', 'VD_LAP_LUAN', 'Suy luận từ ngữ cảnh'),
+  ('TRUNG', 'VD_TRINH_BAY', 'Phát âm, viết chữ, ngữ pháp đúng'),
+  ('SAT', 'TT_GHI_NHO', 'Kiến thức, quy tắc cần nhớ'),
+  ('SAT', 'TT_HIEU', 'Hiểu bản chất câu hỏi'),
+  ('SAT', 'TT_NHAN_BIET', 'Nhận ra dạng câu SAT'),
+  ('SAT', 'VD_LAM_BAI', 'Làm đề, quản lý thời gian'),
+  ('SAT', 'VD_LAP_LUAN', 'Chọn đáp án có căn cứ'),
+  ('SAT', 'VD_TRINH_BAY', 'Chính xác, tránh lỗi cẩu thả')
+  ) v (subject_code, code, hint)
+  join app.review_criterion rc on rc.code = v.code;
+
+-- 24 mẫu câu chính thức (Q-190): loại buổi × mức (4 Xuất sắc, 3 Tốt, 2 Đạt, 1 Cần cố gắng) × 3 câu.
 insert into app.parent_phrase (kind, level, seq, phrase) values
-  ('THUONG', 4, 1, 'Con thể hiện rất tốt trong buổi học hôm nay, tiếp thu nhanh và chủ động.'),
-  ('THUONG', 4, 2, 'Con nắm vững nội dung buổi học và vận dụng linh hoạt vào bài tập.'),
-  ('THUONG', 4, 3, 'Con học rất tích cực, đây là điểm mạnh cần tiếp tục phát huy.'),
-  ('THUONG', 3, 1, 'Con học tốt trong buổi hôm nay và hoàn thành phần lớn yêu cầu của buổi học.'),
-  ('THUONG', 3, 2, 'Con nắm được kiến thức chính, cần luyện thêm để vận dụng chắc hơn.'),
-  ('THUONG', 3, 3, 'Con có thái độ học tập tốt, mong con tiếp tục duy trì.'),
-  ('THUONG', 2, 1, 'Con đạt yêu cầu cơ bản của buổi học nhưng còn một số phần cần củng cố.'),
-  ('THUONG', 2, 2, 'Con cần luyện tập thêm ở nhà để nắm chắc nội dung đã học.'),
-  ('THUONG', 2, 3, 'Con cần chủ động hơn khi làm bài và hỏi giáo viên khi chưa hiểu.'),
-  ('THUONG', 1, 1, 'Con chưa theo kịp nội dung buổi học hôm nay.'),
-  ('THUONG', 1, 2, 'Gia đình vui lòng nhắc con ôn lại bài và hoàn thành bài tập trước buổi sau.'),
-  ('THUONG', 1, 3, 'Giáo viên sẽ hỗ trợ thêm để con theo kịp, mong phụ huynh phối hợp cùng trung tâm.'),
-  ('KIEM_TRA', 4, 1, 'Con làm bài kiểm tra rất tốt, kết quả xuất sắc.'),
-  ('KIEM_TRA', 4, 2, 'Con nắm vững kiến thức đã được kiểm tra và trình bày bài chính xác.'),
-  ('KIEM_TRA', 4, 3, 'Kết quả này cho thấy con học chắc, mong con tiếp tục giữ phong độ.'),
-  ('KIEM_TRA', 3, 1, 'Con làm bài kiểm tra tốt, đạt kết quả khá.'),
-  ('KIEM_TRA', 3, 2, 'Con nắm được phần lớn kiến thức, còn một vài câu cần cẩn thận hơn.'),
-  ('KIEM_TRA', 3, 3, 'Con nên xem lại các câu làm sai để đạt kết quả cao hơn lần sau.'),
-  ('KIEM_TRA', 2, 1, 'Con đạt kết quả trung bình trong bài kiểm tra lần này.'),
-  ('KIEM_TRA', 2, 2, 'Con còn hổng một số phần kiến thức, cần ôn lại các dạng bài đã sai.'),
-  ('KIEM_TRA', 2, 3, 'Gia đình vui lòng đồng hành cùng con ôn tập thêm trước bài kiểm tra tiếp theo.'),
-  ('KIEM_TRA', 1, 1, 'Kết quả bài kiểm tra lần này của con chưa đạt yêu cầu.'),
-  ('KIEM_TRA', 1, 2, 'Con cần ôn lại kiến thức nền tảng của phần đã kiểm tra.'),
-  ('KIEM_TRA', 1, 3, 'Giáo viên sẽ hướng dẫn con ôn lại, mong phụ huynh phối hợp cùng trung tâm.');
+  ('THUONG', 4, 1, 'Hôm nay con học rất tập trung, tiếp thu nhanh và làm tốt các bài vận dụng.'),
+  ('THUONG', 4, 2, 'Con chủ động phát biểu, hiểu bài sâu và trình bày lời giải rõ ràng.'),
+  ('THUONG', 4, 3, 'Con hoàn thành xuất sắc buổi học, gia đình động viên để con giữ phong độ nhé.'),
+  ('THUONG', 3, 1, 'Hôm nay con học tốt, nắm chắc kiến thức và tự làm được phần lớn bài tập.'),
+  ('THUONG', 3, 2, 'Con tập trung và tích cực, chỉ cần cẩn thận hơn khi trình bày.'),
+  ('THUONG', 3, 3, 'Con tiến bộ tốt, gia đình nhắc con ôn lại bài để nhớ lâu.'),
+  ('THUONG', 2, 1, 'Hôm nay con nắm được kiến thức cơ bản, cần luyện thêm bài vận dụng.'),
+  ('THUONG', 2, 2, 'Con theo kịp bài, đôi lúc còn mất tập trung, cần chú ý hơn.'),
+  ('THUONG', 2, 3, 'Con hoàn thành yêu cầu cơ bản, gia đình nhắc con làm bài tập về nhà đầy đủ.'),
+  ('THUONG', 1, 1, 'Hôm nay con còn khó khăn với nội dung bài, thầy cô sẽ hỗ trợ thêm ở buổi sau.'),
+  ('THUONG', 1, 2, 'Con cần tập trung hơn trong giờ học, gia đình nhắc con xem lại bài hôm nay.'),
+  ('THUONG', 1, 3, 'Con chưa nắm vững bài, gia đình trao đổi với thầy cô để cùng giúp con.'),
+  ('KIEM_TRA', 4, 1, 'Con làm bài kiểm tra rất tốt, nắm chắc kiến thức phần đã học.'),
+  ('KIEM_TRA', 4, 2, 'Kết quả kiểm tra của con rất cao, thể hiện sự chăm chỉ thời gian qua.'),
+  ('KIEM_TRA', 4, 3, 'Con làm bài cẩn thận, trình bày chính xác, gia đình khen con nhé.'),
+  ('KIEM_TRA', 3, 1, 'Con làm bài kiểm tra tốt, còn vài lỗi nhỏ cần rút kinh nghiệm.'),
+  ('KIEM_TRA', 3, 2, 'Kết quả của con khá tốt, con cần cẩn thận hơn ở phần vận dụng.'),
+  ('KIEM_TRA', 3, 3, 'Con nắm kiến thức tốt, ôn thêm bài khó để đạt điểm cao hơn.'),
+  ('KIEM_TRA', 2, 1, 'Con đạt yêu cầu bài kiểm tra, cần ôn lại phần còn sai.'),
+  ('KIEM_TRA', 2, 2, 'Con nắm được phần cơ bản, phần vận dụng còn chưa chắc.'),
+  ('KIEM_TRA', 2, 3, 'Gia đình cùng con xem lại bài kiểm tra để con hiểu lỗi sai.'),
+  ('KIEM_TRA', 1, 1, 'Kết quả kiểm tra của con chưa như mong đợi, thầy cô sẽ giúp con ôn lại.'),
+  ('KIEM_TRA', 1, 2, 'Con còn hổng kiến thức ở phần này, cần ôn thêm ở nhà.'),
+  ('KIEM_TRA', 1, 3, 'Gia đình trao đổi với thầy cô để có kế hoạch ôn tập cho con.');
 
 -- ---------------------------------------------------------------------------
 -- 7. Hàm đọc: điểm trung bình (R-GV-03), mức gợi ý và câu gợi ý (R-V2-39)
@@ -373,6 +573,31 @@ begin
 end;
 $$;
 
+-- app.session_review_sheet(buổi): dữ liệu màn chấm: mỗi tiêu chí của buổi kèm bật/tắt, biểu hiện gợi ý theo môn và mô tả 5 mức. Một lần gọi cho cả màn.
+-- Ai gọi: người xem được điểm danh của buổi. Luật R-V2-19, Q-189, Q-190.
+create or replace function app.session_review_sheet(p_session_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  s app.class_session;
+  v_subject text;
+begin
+  s := app.assert_session_access(p_session_id, 'ATTENDANCE', 'XEM');
+  select subject_code into v_subject from app.class where id = s.class_id;
+  return coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'criterion_id', src.criterion_id, 'name', src.name, 'group_code', src.group_code, 'enabled', src.enabled,
+             'hint', (select h.hint from app.review_hint h where h.criterion_id = src.criterion_id and h.subject_code = v_subject),
+             'levels', (select jsonb_agg(d.description order by d.level) from app.review_level_desc d where d.criterion_id = src.criterion_id))
+           order by src.sort_order)
+      from app.session_review_criterion src where src.session_id = p_session_id), '[]'::jsonb);
+end;
+$$;
+
 -- ---------------------------------------------------------------------------
 -- 8. Nhận xét 9 tiêu chí: mở, công tắc tiêu chí, chấm, nút "Cả lớp", nhận xét chung
 -- ---------------------------------------------------------------------------
@@ -401,6 +626,21 @@ begin
 end;
 $$;
 
+-- app.review_criteria_for_subject(môn): tiêu chí đang dùng của môn: nhóm chung mọi môn + bộ của môn (Toán hoặc môn phụ), Q-189.
+create or replace function app.review_criteria_for_subject(p_subject_code text)
+returns setof app.review_criterion
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select rc.* from app.review_criterion rc
+   where rc.is_active
+     and (rc.subject_set = 'MOI_MON'
+          or rc.subject_set = (select ss.subject_set from app.review_subject_set ss where ss.subject_code = p_subject_code))
+   order by rc.sort_order;
+$$;
+
 -- app.open_session_review(buổi): chụp tiêu chí đang dùng của môn (3 chung + tiêu chí riêng của môn) cho buổi, bật hết. Gọi lại không đổi gì.
 -- Ai gọi: giáo viên, trợ giảng của buổi, hoặc vận hành có quyền Điểm danh · Sửa. Kết quả: số tiêu chí của buổi. Luật R-V2-19.
 create or replace function app.open_session_review(p_session_id uuid)
@@ -417,8 +657,7 @@ begin
   select subject_code into v_subject from app.class where id = s.class_id;
   insert into app.session_review_criterion (session_id, branch_id, criterion_id, group_code, name, sort_order)
   select s.id, s.branch_id, rc.id, rc.group_code, rc.name, rc.sort_order
-    from app.review_criterion rc
-   where rc.is_active and (rc.subject_code is null or rc.subject_code = v_subject)
+    from app.review_criteria_for_subject(v_subject) rc
   on conflict (session_id, criterion_id) do nothing;
   return (select count(*) from app.session_review_criterion where session_id = p_session_id);
 end;
@@ -807,14 +1046,14 @@ $$;
 -- ---------------------------------------------------------------------------
 revoke execute on function
   app.session_visible(uuid), app.review_average(uuid), app.assert_review_writable(uuid, boolean), app.exam_resolve_scores(app.session_exam, jsonb),
-  app.parent_message_hint(uuid, uuid), app.open_session_review(uuid), app.set_review_criteria(uuid, jsonb), app.set_review_scores(uuid, jsonb),
+  app.parent_message_hint(uuid, uuid), app.review_criteria_for_subject(text), app.session_review_sheet(uuid), app.open_session_review(uuid), app.set_review_criteria(uuid, jsonb), app.set_review_scores(uuid, jsonb),
   app.set_review_all_class(uuid, uuid, integer), app.set_student_review_note(uuid, uuid, text, text), app.set_review_exported(uuid, uuid, boolean),
   app.set_exam_config(uuid, text, numeric, text, numeric, numeric, numeric), app.set_exam_scores(uuid, jsonb),
   app.correct_exam_score_after_done(uuid, uuid, jsonb, text, text), app.session_pending_reason(uuid)
   from public, anon, authenticated;
 -- Giao diện gọi (kiểm quyền bên trong): mở nhận xét, công tắc, chấm, Cả lớp, nhận xét chung, Đã xuất, cấu hình và điểm kiểm tra, gợi ý, lý do chưa Done.
 grant execute on function
-  app.session_visible(uuid), app.review_average(uuid), app.parent_message_hint(uuid, uuid), app.open_session_review(uuid),
+  app.session_visible(uuid), app.review_average(uuid), app.parent_message_hint(uuid, uuid), app.review_criteria_for_subject(text), app.session_review_sheet(uuid), app.open_session_review(uuid),
   app.set_review_criteria(uuid, jsonb), app.set_review_scores(uuid, jsonb), app.set_review_all_class(uuid, uuid, integer),
   app.set_student_review_note(uuid, uuid, text, text), app.set_review_exported(uuid, uuid, boolean),
   app.set_exam_config(uuid, text, numeric, text, numeric, numeric, numeric), app.set_exam_scores(uuid, jsonb),

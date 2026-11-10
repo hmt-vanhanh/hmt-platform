@@ -88,7 +88,7 @@ begin
   insert into app.session_review_criterion (session_id, branch_id, criterion_id, group_code, name, sort_order)
   select s.id, s.branch_id, rc.id, rc.group_code, rc.name, rc.sort_order
     from app.class_session s join app.class c on c.id = s.class_id
-    join app.review_criterion rc on rc.is_active and (rc.subject_code is null or rc.subject_code = c.subject_code)
+    join lateral app.review_criteria_for_subject(c.subject_code) rc on true
    where s.id = p_session
   on conflict do nothing;
   insert into app.session_review_score (session_id, branch_id, session_criterion_id, attendance_id, state, score)

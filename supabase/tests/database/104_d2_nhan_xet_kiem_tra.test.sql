@@ -114,10 +114,22 @@ select app.set_attendance_teacher(pg_temp.s('p', 3), jsonb_build_array(jsonb_bui
   jsonb_build_object('student_id', pg_temp.st(2), 'status_code', 'CO_MAT'), jsonb_build_object('student_id', pg_temp.st(3), 'status_code', 'VANG_CO_PHEP')));
 
 -- ================= Dữ liệu nạp sẵn (R-V2-19, R-V2-39) =================
-select is((select count(*)::int from app.review_criterion where is_active and (subject_code is null or subject_code = 'TOAN')), 9, 'Toán có đúng 9 tiêu chí: 3 Thái độ chung + 3 Tiếp thu + 3 Vận dụng (R-V2-19)');
-select is((select count(*)::int from app.review_criterion where is_active and subject_code is null and group_code = 'THAI_DO'), 3, 'Nhóm Thái độ có 3 tiêu chí chung mọi môn (R-V2-19)');
-select is((select count(*)::int from app.parent_phrase), 24, 'Có 24 mẫu câu: 2 loại buổi × 4 mức × 3 câu (R-V2-39)');
+select is((select count(*)::int from app.review_criteria_for_subject('TOAN')), 9, 'Toán có đúng 9 tiêu chí: 3 Thái độ chung + 3 Tiếp thu + 3 Vận dụng (R-V2-19)');
+select is((select count(*)::int from app.review_criteria_for_subject('DAI')), 9, 'Đại số dùng bộ Toán (Q-186)');
+select is((select count(*)::int from app.review_criteria_for_subject('LY')), 9, 'Môn phụ (Vật lý) có đúng 9 tiêu chí chung (Q-189)');
+select is((select count(*)::int from app.review_criteria_for_subject('SAT')), 9, 'Môn phụ (SAT) có đúng 9 tiêu chí chung (Q-189)');
+select is((select count(*)::int from app.review_criteria_for_subject('LY') where code like 'TOAN\_%'), 0, 'Môn phụ không nhận tiêu chí riêng của Toán');
+select is((select count(*)::int from app.review_criteria_for_subject('TOAN') where code like 'TT\_%' or code like 'VD\_%'), 0, 'Toán không nhận tiêu chí của bộ môn phụ');
+select is((select count(*)::int from app.review_criterion where is_active and subject_set = 'MOI_MON' and group_code = 'THAI_DO'), 3, 'Nhóm Thái độ có 3 tiêu chí chung mọi môn (R-V2-19)');
+select is((select string_agg(name, ' | ' order by sort_order) from app.review_criterion where subject_set = 'MON_PHU'),
+          'Ghi nhớ kiến thức | Hiểu bản chất | Nhận biết dạng bài | Làm bài vận dụng | Tư duy lập luận | Trình bày chính xác', 'Tên 6 tiêu chí môn phụ đúng thứ tự (Q-189)');
+select is((select count(*)::int from app.review_level_desc), 75, 'Mỗi tiêu chí (15) có mô tả đủ 5 mức (Q-190)');
+select is((select d.description from app.review_level_desc d join app.review_criterion rc on rc.id = d.criterion_id where rc.code = 'TOAN_GHI_NHO' and d.level = 3), 'Nhớ kiến thức cơ bản', 'Tiêu chí Toán "Ghi nhớ công thức" dùng mô tả của "Ghi nhớ kiến thức" (Q-190)');
+select is((select count(*)::int from app.review_hint), 42, 'Biểu hiện gợi ý: 7 môn phụ × 6 tiêu chí (Q-189)');
+select is((select h.hint from app.review_hint h join app.review_criterion rc on rc.id = h.criterion_id where rc.code = 'VD_LAM_BAI' and h.subject_code = 'HOA'), 'Giải bài tập, cân bằng, tính toán', 'Gợi ý theo môn hiện dưới tiêu chí (Q-189)');
+select is((select count(*)::int from app.parent_phrase), 24, 'Có 24 mẫu câu: 2 loại buổi × 4 mức × 3 câu (R-V2-39, Q-190)');
 select is((select count(distinct (kind, level))::int from app.parent_phrase), 8, 'Mẫu câu phủ đủ 2 loại × 4 mức (R-V2-39)');
+select is((select phrase from app.parent_phrase where kind = 'KIEM_TRA' and level = 1 and seq = 2), 'Con còn hổng kiến thức ở phần này, cần ôn thêm ở nhà.', 'Mẫu câu chính thức Kiểm tra · Cần cố gắng (Q-190)');
 select is(app.session_type_deducts_hours('KIEM_TRA'), true, 'Buổi Kiểm tra trừ giờ như buổi Chính (R-V2-20, Q-176)');
 select is(app.session_type_deducts_hours('HOC_BU'), false, 'Học bù vẫn không trừ giờ (R-BUOI-01)');
 
@@ -127,6 +139,8 @@ select pg_temp.claims(pg_temp.uid('gv2'), 'aal1');
 select is(pg_temp.err($$select app.open_session_review(pg_temp.s('p', 1))$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên không được phân công không mở nhận xét (R-GV-08)');
 select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 select is(app.open_session_review(pg_temp.s('p', 1)), 9, 'Đúng: mở nhận xét chụp 9 tiêu chí của môn (R-V2-19)');
+select is(jsonb_array_length(app.session_review_sheet(pg_temp.s('p', 1))), 9, 'Màn chấm lấy đủ 9 tiêu chí trong một lần gọi');
+select is(app.session_review_sheet(pg_temp.s('p', 1)) -> 0 -> 'levels' ->> 4, 'Tập trung cao, tự ghi chép ý quan trọng', 'Màn chấm có mô tả mức 5 của tiêu chí (Q-190)');
 select is(app.open_session_review(pg_temp.s('p', 1)), 9, 'Mở lại không nhân đôi tiêu chí');
 select is(pg_temp.err($$select app.open_session_review(pg_temp.s('p', 2))$$), 'HMT_SAI_LOAI_BUOI', 'Chặn: buổi kiểm tra không dùng 9 tiêu chí (R-V2-20)');
 select is(pg_temp.err($$select app.set_review_scores(pg_temp.s('p', 1), jsonb_build_array(jsonb_build_object('student_id', pg_temp.st(1), 'criterion_id', (select id from app.review_criterion where code = 'TD_TAP_TRUNG'), 'state', 'DA_DANH_GIA', 'score', 6)))$$),

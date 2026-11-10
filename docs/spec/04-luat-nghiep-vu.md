@@ -210,7 +210,16 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-GV-13 | **(12/10)** Giáo viên, trợ giảng chỉ dùng **cổng Giáo viên** (không vào CRM), chỉ thấy lớp, buổi, học sinh được phân công. Cổng có hai bố cục: điện thoại (từng bước, từng em) và laptop (bảng chấm nhanh cả lớp). **(24/10)** Hồ sơ học sinh cho giáo viên chỉ gồm điểm danh, điểm tiêu chí, BTVN trong lớp mình; **không hiện** số điện thoại, học phí, thông tin phụ huynh. | [CHỐT] |
 | R-GV-14 | **(12/10)** **Giờ dạy tính lương**: buổi Done, mọi loại buổi thực dạy (Chính, Củng cố, Học bù, Học bổ trợ), theo thời lượng buổi, tính cho người dạy thật, cả giáo viên và trợ giảng. Buổi huỷ (kể cả huỷ có tính phí) không tính. Kế toán hoặc Admin **chốt tháng**; tháng đã chốt giữ nguyên, sửa buổi sau đó thì chênh lệch đưa vào tháng sau. **(24/10)** Tháng tính theo **ngày buổi diễn ra**. | [CHỐT] |
 
-> Đã làm (DB): migration 103 (loại buổi Kiểm tra, 9 tiêu chí nạp sẵn cho Toán, Đại số, Hình học và 3 tiêu chí Thái độ chung, nhận xét 9 tiêu chí, buổi kiểm tra và bảng điểm, dấu Đã xuất, mức gợi ý và 24 mẫu câu, điều kiện Done thêm nhận xét/điểm). Chưa làm: bài tập về nhà (R-GV-10..12), mô tả 5 mức từng tiêu chí, tiêu chí các môn ngoài Toán, màn cấu hình đánh giá, ticket sửa nhận xét sau Done.
+> Đã làm (DB): migration 103 (loại buổi Kiểm tra, 9 tiêu chí nạp sẵn: bộ Toán cho Toán, Đại số, Hình học và bộ môn phụ cho mọi môn còn lại, kèm mô tả 5 mức và biểu hiện gợi ý theo môn, nhận xét 9 tiêu chí, buổi kiểm tra và bảng điểm, dấu Đã xuất, mức gợi ý và 24 mẫu câu, điều kiện Done thêm nhận xét/điểm). Chưa làm: bài tập về nhà (R-GV-10..12), màn cấu hình đánh giá (CH-07, sau 17/11), ticket sửa nhận xét sau Done.
+
+**Quyết định 10/11 cho phần Đào tạo (anh OK ĐƯA VÀO LUẬT):**
+
+- **Q-185** [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-185]: 24 mẫu câu và mô tả 5 mức dùng bản nháp tới khi có bản anh duyệt; Q-190 là bản chính thức thay bản nháp.
+- **Q-186** [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-186]: Đại số, Hình học dùng bộ tiêu chí Toán; dòng Số dư đầu kỳ ngày 17/11/2026 (cột `ngay_chot` của tab 04_GHIDANH chỉ để đối chiếu); buổi nghỉ lễ nạp thành "Huỷ không tính phí", không điểm danh, giờ trừ 0, không tạo buổi bù.
+- **Q-187** [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-187]: tab 03_LOP thêm 4 cột `phan_loai`, `trinh_do`, `so_buoi`, `nam_hoc` (thiếu thì báo lỗi dòng, không đoán); ghép giáo viên "GV" + `ma_gv`, không thấy thì cảnh báo, lớp vẫn nạp, báo cáo nạp liệt kê riêng các lớp chưa có giáo viên; tách `lich_hoc` dạng "Thứ 5 (19h00-21h00); Thứ 7 (18h30-20h30)", sai dạng thì báo lỗi dòng; tab 07_BUOIHOC, 08_DIEMDANH nạp vào bảng riêng chỉ đọc, không tạo buổi Done, không trừ giờ, có báo cáo so giờ đã học với 04_GHIDANH.
+- **Q-188** [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-188]: hàm nạp riêng `app.import_training_records` cùng hợp đồng với `app.import_records`.
+- **Q-189** [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-189]: bộ 9 tiêu chí chung cho mọi môn phụ (Vật lý, Hoá, KHTN, Tiếng Anh, Ngữ văn, Tiếng Trung, SAT): Thái độ (Tập trung, Chủ động, Tự giác); Tiếp thu (Ghi nhớ kiến thức, Hiểu bản chất, Nhận biết dạng bài); Vận dụng (Làm bài vận dụng, Tư duy lập luận, Trình bày chính xác). Mỗi tiêu chí Tiếp thu và Vận dụng có "biểu hiện gợi ý" theo môn (dữ liệu, hiện dưới tiêu chí). Toán, Đại số, Hình học giữ bộ Toán.
+- **Q-190** [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-190]: mô tả 5 mức của từng tiêu chí và 24 mẫu câu lời nhắn phụ huynh chính thức (nạp thành dữ liệu).
 
 ## 8. Tham số Cài đặt dùng trong file này
 
