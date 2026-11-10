@@ -126,7 +126,7 @@ set local role authenticated;
 select is((select string_agg(r ->> 'code', ',') from jsonb_array_elements(app.enrollment_queue('{"q": "GD113"}') -> 'rows') r), 'GD113A',
   'R-GD-05: hàng chờ CHỈ gồm Chờ xếp lớp của cơ sở mình (không có Đang học, Đã xếp lớp, Hoàn phí, ghi danh CS5)');
 select is((app.enrollment_queue('{"q": "GD113"}') ->> 'total')::int, 1, 'Tổng hàng chờ');
-select is((app.enrollment_queue('{"q": "GD113"}') -> 'rows' -> 0 ->> 'waiting_since'), (current_date)::text, 'Chờ từ = ngày tạo ghi danh (giờ Việt Nam)');
+select is((app.enrollment_queue('{"q": "GD113"}') -> 'rows' -> 0 ->> 'waiting_since'), ((now() at time zone 'Asia/Ho_Chi_Minh')::date)::text, 'Chờ từ = ngày tạo ghi danh (giờ Việt Nam)');
 reset role;
 select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
 set local role authenticated;
