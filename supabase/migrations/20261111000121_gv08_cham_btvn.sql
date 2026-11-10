@@ -1,4 +1,4 @@
--- GV-08 (Code 2, 11/11/2026): chấm BTVN của buổi trước. Bảng kết quả BTVN từng em, màn chấm, cập nhật bài Nộp sau, bước chấm BTVN trong tiến độ buổi.
+-- GV-08, GV-07 (Code 2, 11/11/2026): hàm đọc, lưu cho màn Chấm nhận xét (mục 6) và chấm BTVN của buổi trước. Bảng kết quả BTVN từng em, màn chấm, cập nhật bài Nộp sau, bước chấm BTVN trong tiến độ buổi.
 -- Luật: R-GV-10 (BTVN buổi N chấm ở buổi N+1), R-GV-11 (5 trạng thái, điểm 1–5, vắng buổi giao bài = Không áp dụng, vắng buổi chấm = Nộp sau), R-GV-12 (không gộp Không làm thành 0),
 -- R-GIO-06 + Q-272 (bước chặn Done chỉ khi tham số session_done_requires_review Bật), R-V2-35 (buổi trước không giao BTVN thì bỏ qua), R-GV-08, R-GV-13 (quyền như điểm danh, không thông tin phụ huynh).
 -- Chạy sau migration 109 (thay app.session_overview của 109) và 107 (thay app.session_pending_reason của 107). Danh mục HOMEWORK_STATUS có từ migration 20261010000008.
@@ -464,8 +464,76 @@ begin
     'pending_reason', case when s.status_code = 'DONE' then null else app.session_pending_reason(s.id) end);
 end;
 $$;
+-- ---------------------------------------------------------------------------
+-- 6. GV-07: màn Chấm nhận xét từng em (đọc một lần, lưu một lần)
+-- ---------------------------------------------------------------------------
+-- app.review_grading_sheet(buổi): dữ liệu màn GV-07 một lần gọi. Ai gọi: người xem được điểm danh của buổi (R-GV-08). Không trả thông tin phụ huynh, học phí (R-GV-13).
+-- Kết quả: buổi (số buổi, ngày, giờ, mã lớp, tình trạng, loại), criteria (tiêu chí đã mở của buổi kèm bật/tắt, biểu hiện gợi ý, mô tả 5 mức; rỗng nếu chưa mở),
+-- students (mọi em đang trong danh sách buổi: trạng thái điểm danh, điểm từng tiêu chí {state, score} theo criterion_id, nhận xét chung, định hướng, điểm trung bình do DB tính, R-GV-03).
+create or replace function app.review_grading_sheet(p_session_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  s app.class_session;
+  c app.class;
+begin
+  s := app.assert_session_access(p_session_id, 'ATTENDANCE', 'XEM');
+  select * into c from app.class where id = s.class_id;
+  return jsonb_build_object(
+    'session', jsonb_build_object('session_id', s.id, 'status_code', s.status_code, 'type_code', s.type_code, 'session_no', s.session_no,
+                                  'session_date', s.session_date, 'start_time', s.start_time, 'end_time', s.end_time, 'class_code', c.code,
+                                  'subject_name', (select ci.name from app.catalog_item ci where ci.catalog_code = 'SUBJECT' and ci.code = c.subject_code)),
+    'criteria', app.session_review_sheet(s.id),
+    'students', coalesce((
+      select jsonb_agg(jsonb_build_object(
+               'student_id', sa.student_id, 'full_name', st.full_name, 'attendance_code', sa.teacher_status_code,
+               'attendance_name', (select ci.name from app.catalog_item ci where ci.catalog_code = 'ATTENDANCE_STATUS' and ci.code = sa.teacher_status_code),
+               'scores', coalesce((select jsonb_object_agg(rc.criterion_id::text, jsonb_build_object('state', sc.state, 'score', sc.score))
+                                     from app.session_review_score sc join app.session_review_criterion rc on rc.id = sc.session_criterion_id
+                                    where sc.attendance_id = sa.id), '{}'::jsonb),
+               'comment', sr.teacher_comment, 'improvement', sr.improvement_note,
+               'average', app.review_average(sa.id))
+             order by st.full_name)
+        from app.session_attendance sa join app.student st on st.id = sa.student_id
+        left join app.session_student_review sr on sr.attendance_id = sa.id
+       where sa.session_id = s.id and sa.is_active), '[]'::jsonb));
+end;
+$$;
+
+-- app.save_review_grading(buổi, công tắc tiêu chí, điểm, nhận xét): lưu một lần cho cả màn GV-07, một giao dịch (hoặc lưu hết hoặc không lưu gì).
+-- p_criteria: [{criterion_id, enabled}]; p_scores: [{student_id, criterion_id, state, score}]; p_notes: [{student_id, comment, improvement}].
+-- Mở nhận xét của buổi nếu chưa mở. Luật R-V2-19, R-GV-02, R-GV-04: các hàm con kiểm quyền, buổi Đã chốt, em có mặt, điểm 1–5. Công tắc tắt trước khi chấm.
+create or replace function app.save_review_grading(p_session_id uuid, p_criteria jsonb, p_scores jsonb, p_notes jsonb)
+returns integer
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  n jsonb;
+  v_count integer := 0;
+begin
+  perform app.open_session_review(p_session_id);
+  if jsonb_array_length(coalesce(p_criteria, '[]'::jsonb)) > 0 then
+    v_count := v_count + app.set_review_criteria(p_session_id, p_criteria);
+  end if;
+  if jsonb_array_length(coalesce(p_scores, '[]'::jsonb)) > 0 then
+    v_count := v_count + app.set_review_scores(p_session_id, p_scores);
+  end if;
+  for n in select * from jsonb_array_elements(coalesce(p_notes, '[]'::jsonb)) loop
+    perform app.set_student_review_note(p_session_id, (n ->> 'student_id')::uuid, n ->> 'comment', n ->> 'improvement');
+    v_count := v_count + 1;
+  end loop;
+  return v_count;
+end;
+$$;
+
 revoke execute on function app.previous_session(uuid), app.homework_progress(uuid), app.assert_homework_entry(text, integer) from public, anon, authenticated;
-revoke execute on function app.homework_grading_sheet(uuid), app.save_homework_grading(uuid, jsonb),
+revoke execute on function app.homework_grading_sheet(uuid), app.save_homework_grading(uuid, jsonb), app.review_grading_sheet(uuid), app.save_review_grading(uuid, jsonb, jsonb, jsonb),
   app.update_late_homework(uuid, uuid, text, integer, text, integer) from public, anon, authenticated;
-grant execute on function app.homework_grading_sheet(uuid), app.save_homework_grading(uuid, jsonb),
+grant execute on function app.homework_grading_sheet(uuid), app.save_homework_grading(uuid, jsonb), app.review_grading_sheet(uuid), app.save_review_grading(uuid, jsonb, jsonb, jsonb),
   app.update_late_homework(uuid, uuid, text, integer, text, integer) to authenticated;

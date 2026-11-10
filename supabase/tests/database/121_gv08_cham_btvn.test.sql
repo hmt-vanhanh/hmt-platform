@@ -195,5 +195,32 @@ select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 select pg_temp.sudo($$update app.class_session set status_code = 'DONE' where id = pg_temp.s('p', 2)$$);
 select is(pg_temp.err($$select app.save_homework_grading(pg_temp.s('p', 2), jsonb_build_array(jsonb_build_object('student_id', pg_temp.st(1), 'status_code', 'KHONG_LAM')))$$), 'HMT_BUOI_DA_DONE', 'Chặn: buổi đã Done thì giáo viên không chấm nữa');
 
+-- ================= GV-07: màn Chấm nhận xét từng em (đọc một lần, lưu một lần) =================
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is(jsonb_array_length(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'criteria'), 0, 'Chưa mở nhận xét: chưa có tiêu chí của buổi');
+select is(jsonb_array_length(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'students'), 3, 'Màn nhận xét liệt kê mọi em trong danh sách buổi (kể cả em vắng)');
+select is(app.save_review_grading(pg_temp.s('p', 1), '[]', jsonb_build_array(jsonb_build_object('student_id', pg_temp.st(1),
+  'criterion_id', (select id from app.review_criterion where name = 'Tập trung' limit 1), 'state', 'DA_DANH_GIA', 'score', 4)),
+  jsonb_build_array(jsonb_build_object('student_id', pg_temp.st(1), 'comment', 'Tập trung tốt', 'improvement', 'Làm thêm bài')))
+  >= 2, true, 'Lưu một lần: mở nhận xét, ghi điểm và nhận xét chung');
+select is(jsonb_array_length(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'criteria'), 9, 'Sau khi lưu, buổi có 9 tiêu chí (R-V2-19)');
+select is((select e -> 'scores' -> (select id::text from app.review_criterion where name = 'Tập trung' limit 1) ->> 'score'
+             from jsonb_array_elements(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'students') e where e ->> 'student_id' = pg_temp.st(1)::text), '4', 'Điểm đã lưu hiện đúng trên màn');
+select is((select e ->> 'comment' from jsonb_array_elements(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'students') e where e ->> 'student_id' = pg_temp.st(1)::text), 'Tập trung tốt', 'Nhận xét chung đã lưu');
+select is((select (e ->> 'average')::numeric from jsonb_array_elements(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'students') e where e ->> 'student_id' = pg_temp.st(1)::text), 4::numeric, 'Điểm trung bình do DB tính trên ô Đã đánh giá (R-GV-03)');
+select is(pg_temp.err($$select app.save_review_grading(pg_temp.s('p', 1), '[]', jsonb_build_array(jsonb_build_object('student_id', pg_temp.st(2),
+  'criterion_id', (select id from app.review_criterion where name = 'Tập trung' limit 1), 'state', 'DA_DANH_GIA', 'score', 3)), '[]')$$), 'HMT_EM_KHONG_CO_MAT', 'Chặn: không chấm em vắng (R-GV-04)');
+select is(pg_temp.err($$select app.save_review_grading(pg_temp.s('p', 1), '[]', jsonb_build_array(jsonb_build_object('student_id', pg_temp.st(1),
+  'criterion_id', (select id from app.review_criterion where name = 'Tập trung' limit 1), 'state', 'DA_DANH_GIA', 'score', 9)), '[]')$$), 'HMT_DIEM_KHONG_HOP_LE', 'Chặn: điểm ngoài 1 đến 5');
+select is(app.save_review_grading(pg_temp.s('p', 1), jsonb_build_array(jsonb_build_object('criterion_id', (select id from app.review_criterion where name = 'Tập trung' limit 1), 'enabled', false)), '[]', '[]') >= 1, true, 'Tắt một tiêu chí cho cả buổi');
+select is((select (c ->> 'enabled')::boolean from jsonb_array_elements(app.review_grading_sheet(pg_temp.s('p', 1)) -> 'criteria') c
+            where c ->> 'criterion_id' = (select id::text from app.review_criterion where name = 'Tập trung' limit 1)), false, 'Tiêu chí đã tắt hiện Không áp dụng cả buổi');
+select pg_temp.claims(pg_temp.uid('gv2'), 'aal1');
+select is(pg_temp.err($$select app.review_grading_sheet(pg_temp.s('p', 1))$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên không được phân công không xem màn nhận xét');
+select is(pg_temp.err($$select app.save_review_grading(pg_temp.s('p', 1), '[]', '[]', '[]')$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên không được phân công không lưu nhận xét');
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select pg_temp.sudo($$update app.class_session set status_code = 'DONE' where id = pg_temp.s('p', 1)$$);
+select is(pg_temp.err($$select app.save_review_grading(pg_temp.s('p', 1), '[]', '[]', '[]')$$), 'HMT_BUOI_DA_DONE', 'Chặn: buổi đã Done thì giáo viên không sửa nhận xét');
+
 select * from finish();
 rollback;
