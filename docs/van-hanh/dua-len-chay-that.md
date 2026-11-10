@@ -14,6 +14,8 @@ Viết 10/11/2026. Đã đọc `deploy/.github/workflows/deploy-production.yml`,
 
 ## Các bước trước ngày deploy
 
+0. **Kiểm production bằng SQL chỉ đọc:** dán `docs/van-hanh/sql-kiem-hmt-prod-chi-doc.sql` vào Supabase `hmt-prod` > SQL Editor > Run; gửi Chat ảnh kết quả (số migration cuối, số dòng các bảng chính, số phiếu làm 043 dừng). File chỉ có SELECT.
+
 1. Chat và anh OK ngày giờ deploy. Không deploy khi đang có người dùng thật thao tác.
 2. Trên bản thử nghiệm: `https://hmt-staging.pages.dev` đã thử xong các luồng cần cho bản này.
 3. Lấy tag: `hmt-platform` > Actions > lượt **Deploy staging** xanh mới nhất > dòng `Tag: staging-YYYYMMDD-HHMM-xxxxxxx`. Tag phải là commit trên `main` và đã có lượt Deploy staging thành công (workflow tự kiểm, sai thì dừng).
