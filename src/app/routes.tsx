@@ -78,6 +78,14 @@ const AbsentTodayPage = lazyScreen(
   () => import('../pages/buoi/AbsentTodayPage'),
   'AbsentTodayPage',
 );
+const HomeworkGradingPage = lazyScreen(
+  () => import('../pages/gv/HomeworkGradingPage'),
+  'HomeworkGradingPage',
+);
+const ReviewGradingPage = lazyScreen(
+  () => import('../pages/gv/ReviewGradingPage'),
+  'ReviewGradingPage',
+);
 const CrmHome = lazyScreen(() => import('../pages/home/CrmHome'), 'CrmHome');
 const CrmSectionPage = lazyScreen(() => import('../pages/common/PortalPages'), 'CrmSectionPage');
 const GatedCrmEntry = lazyScreen(() => import('../pages/common/PortalPages'), 'GatedCrmEntry');
@@ -97,6 +105,14 @@ const ReceiptRecordPage = lazyScreen(
 const ReceiptPrintPage = lazyScreen(
   () => import('../pages/phieu-thu/ReceiptPrintPage'),
   'ReceiptPrintPage',
+);
+const MoneyInListPage = lazyScreen(
+  () => import('../pages/thu-tien/TreasuryListPages'),
+  'MoneyInListPage',
+);
+const ReceivableListPage = lazyScreen(
+  () => import('../pages/thu-tien/TreasuryListPages'),
+  'ReceivableListPage',
 );
 const ReceiptListPage = lazyScreen(
   () => import('../pages/phieu-thu/ReceiptListPage'),
@@ -298,6 +314,22 @@ export const routes: RouteObject[] = [
             element: (
               <GatedCrmEntry slug="phieu-thu">
                 <ReceiptRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'khoan-tien-vao',
+            element: (
+              <GatedCrmEntry slug="khoan-tien-vao">
+                <MoneyInListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'cong-no',
+            element: (
+              <GatedCrmEntry slug="cong-no">
+                <ReceivableListPage />
               </GatedCrmEntry>
             ),
           },
@@ -582,6 +614,8 @@ export const routes: RouteObject[] = [
           { path: 'viec-can-lam', element: <PortalTabPage title="Cần làm" stage={GD3} /> },
           { path: 'buoi/:sessionId', element: <SessionStepsPage /> },
           { path: 'buoi/:sessionId/noi-dung', element: <SessionContentPage /> },
+          { path: 'buoi/:sessionId/cham-btvn', element: <HomeworkGradingPage /> },
+          { path: 'buoi/:sessionId/cham-nhan-xet', element: <ReviewGradingPage /> },
           { path: 'buoi/:id/diem-danh', element: <TeacherAttendancePage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
