@@ -125,6 +125,21 @@ test('GV-06: người khác vừa sửa thì từ chối lưu, báo tải lại,
   await expect(page.getByLabel('Dòng nội dung 1')).toHaveValue('Bản của người khác');
 });
 
+test('GV-06: buổi Kiểm tra lưu được khi không có dòng nội dung (Q-252)', async ({ page }) => {
+  await withDb((db) =>
+    db.query("update app.class_session set type_code = 'KIEM_TRA' where id = $1", [sessionId]),
+  );
+  await loginStaffUntil(page, 'gv.cs5', /\/gv$/);
+  await page.goto(`/gv/buoi/${sessionId}/noi-dung`);
+  await expect(page.getByText('Buổi kiểm tra: dòng nội dung tuỳ giáo viên.')).toBeVisible();
+  await page.getByLabel('Dòng nội dung 1').fill('');
+  await page.getByLabel('Bài tập về nhà giao mới').fill('Làm lại bài 3');
+  await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+  await expect(page.getByText('Đã lưu nội dung buổi').first()).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel('Bài tập về nhà giao mới')).toHaveValue('Làm lại bài 3');
+});
+
 test('GV-06: buổi đã Done chỉ xem', async ({ page }) => {
   await withDb((db) =>
     db.query("update app.class_session set status_code = 'DONE' where id = $1", [sessionId]),

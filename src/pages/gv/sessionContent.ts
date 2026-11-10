@@ -6,6 +6,15 @@ export type SessionOverview = {
   status_code: string;
   type_code: string;
   type_name: string | null;
+  /** Buổi Kiểm tra: cấu hình do vận hành đặt, giáo viên chỉ xem; null nếu chưa đặt. */
+  exam: {
+    scope_text: string | null;
+    max_score: number;
+    entry_mode: 'TONG' | 'NHOM';
+    max_memory: number;
+    max_understand: number;
+    max_apply: number;
+  } | null;
   class_code: string;
   subject_name: string | null;
   session_no: number | null;
@@ -25,6 +34,7 @@ export type SessionOverview = {
   pending_reason: string | null;
 };
 
+export const EXAM_TYPE = 'KIEM_TRA';
 export const NO_LINES_MESSAGE = 'Cần ít nhất một dòng nội dung.';
 
 /** Bỏ dòng trống, cắt khoảng trắng đầu cuối (khớp app.save_session_content). */
@@ -50,7 +60,9 @@ export function isDirty(
 }
 
 /** Lỗi chặn nút Lưu; null là lưu được. */
-export function saveBlocker(lines: string[]): string | null {
+/** Buổi Kiểm tra không đòi dòng nội dung (Q-252). */
+export function saveBlocker(lines: string[], typeCode = 'CHINH'): string | null {
+  if (typeCode === EXAM_TYPE) return null;
   return cleanLines(lines).length === 0 ? NO_LINES_MESSAGE : null;
 }
 

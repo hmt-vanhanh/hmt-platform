@@ -10,6 +10,7 @@ import { formatDate } from '../../lib/format';
 import {
   cleanLines,
   CONFLICT_CODE,
+  EXAM_TYPE,
   initialLines,
   isContentEditable,
   isDirty,
@@ -75,7 +76,8 @@ function ContentForm({ overview, reload }: { overview: SessionOverview; reload: 
     { lines: overview.lines, homework: overview.homework_text },
     { lines, homework },
   );
-  const blocker = saveBlocker(lines);
+  const isExam = overview.type_code === EXAM_TYPE;
+  const blocker = saveBlocker(lines, overview.type_code);
   const conflict = saveError?.code === CONFLICT_CODE;
 
   function setLine(index: number, value: string) {
@@ -171,11 +173,31 @@ function ContentForm({ overview, reload }: { overview: SessionOverview; reload: 
         </Alert>
       )}
 
+      {isExam && overview.exam && (
+        <section aria-labelledby="gv06-exam" className="flex flex-col gap-1">
+          <h2 id="gv06-exam" className="text-h4">
+            Phạm vi kiểm tra
+          </h2>
+          <p>{overview.exam.scope_text ?? 'Chưa nhập phạm vi kiến thức.'}</p>
+          <p className="text-caption text-fg-muted">
+            Điểm tối đa {overview.exam.max_score}
+            {overview.exam.entry_mode === 'NHOM'
+              ? ` · Theo 3 nhóm: Ghi nhớ ${overview.exam.max_memory} · Hiểu ${overview.exam.max_understand} · Vận dụng ${overview.exam.max_apply}`
+              : ' · Nhập tổng điểm'}
+            . Do người xếp lịch đặt, giáo viên chỉ xem.
+          </p>
+        </section>
+      )}
+
       <section aria-labelledby="gv06-lines" className="flex flex-col gap-2">
         <h2 id="gv06-lines" className="text-h4">
           Nội dung buổi
         </h2>
-        <p className="text-caption text-fg-muted">Cần ít nhất một dòng nội dung.</p>
+        <p className="text-caption text-fg-muted">
+          {isExam
+            ? 'Buổi kiểm tra: dòng nội dung tuỳ giáo viên.'
+            : 'Cần ít nhất một dòng nội dung.'}
+        </p>
         <ul className="flex flex-col gap-2">
           {lines.map((line, index) => (
             <li key={index} className="flex items-center gap-2">
@@ -232,7 +254,9 @@ function ContentForm({ overview, reload }: { overview: SessionOverview; reload: 
       </section>
 
       <p className="text-caption text-fg-muted">
-        Cần ít nhất một dòng nội dung. BTVN tuỳ giáo viên. Không tự lưu.
+        {isExam
+          ? 'Dòng nội dung và BTVN đều tuỳ giáo viên. Không tự lưu.'
+          : 'Cần ít nhất một dòng nội dung. BTVN tuỳ giáo viên. Không tự lưu.'}
       </p>
     </div>
   );

@@ -25,6 +25,7 @@ declare
   v_homework text;
   v_lines jsonb;
   v_scored integer;
+  v_exam jsonb;
 begin
   s := app.assert_session_access(p_session_id, 'ATTENDANCE', 'XEM');
   select * into c from app.class where id = s.class_id;
@@ -33,6 +34,10 @@ begin
   select coalesce(jsonb_agg(l.line_text order by l.sort_order), '[]'::jsonb) into v_lines
     from app.session_content_line l where l.session_id = s.id and l.is_active;
   select homework_text into v_homework from app.session_content where session_id = s.id;
+  -- Buổi Kiểm tra: phạm vi kiến thức, điểm tối đa, cách nhập điểm do vận hành đặt (set_exam_config); giáo viên chỉ xem. Chưa đặt thì null.
+  select jsonb_build_object('scope_text', e.scope_text, 'max_score', e.max_score, 'entry_mode', e.entry_mode,
+                            'max_memory', e.max_memory, 'max_understand', e.max_understand, 'max_apply', e.max_apply)
+    into v_exam from app.session_exam e where e.session_id = s.id;
   -- Số ô nhận xét đã chấm: màn GV-06 báo "sửa nội dung sau khi đã chấm" (điểm 9 tiêu chí không đổi khi sửa dòng nội dung, Q-245).
   select count(*) into v_scored from app.session_review_score where session_id = s.id and state <> 'CHUA_DANH_GIA';
   return jsonb_build_object(
@@ -43,7 +48,7 @@ begin
     'session_no', s.session_no, 'session_date', s.session_date, 'start_time', s.start_time, 'end_time', s.end_time,
     'attendance_total', v_total, 'attendance_marked', v_marked,
     'content_lines', jsonb_array_length(v_lines), 'has_content', jsonb_array_length(v_lines) > 0,
-    'lines', v_lines, 'homework_text', v_homework, 'review_scored', v_scored,
+    'lines', v_lines, 'homework_text', v_homework, 'review_scored', v_scored, 'exam', v_exam,
     -- Số phiên bản để chặn ghi đè (Q-243): giao diện gửi lại giá trị này khi lưu; 0 = chưa có nội dung nào.
     'content_version', coalesce((select sc.version from app.session_content sc where sc.session_id = s.id), 0),
     'deadline_at', app.session_ends_at(s.id) + make_interval(hours => app.get_setting_int('teacher_session_complete_hours', s.branch_id)::integer),
@@ -80,10 +85,11 @@ begin
   if s.status_code not in ('NHAP', 'DA_CHOT') then
     perform app.raise_error('HMT_BUOI_KHONG_SUA', 'Buổi đã huỷ hoặc đã được thay bằng lịch mới nên không lưu nội dung.');
   end if;
-  -- Luật R-V2-35: cần ít nhất một dòng nội dung (bỏ dòng trống).
+  -- Luật R-V2-35: buổi thường cần ít nhất một dòng nội dung (bỏ dòng trống).
+  -- Q-252: buổi Kiểm tra không đòi dòng nội dung (khung GV-06 kiểm tra: phạm vi kiến thức và BTVN tuỳ giáo viên); BTVN luôn tuỳ giáo viên.
   select coalesce(array_agg(btrim(t) order by o), '{}') into v_lines
     from unnest(coalesce(p_lines, '{}')) with ordinality as x (t, o) where btrim(coalesce(t, '')) <> '';
-  if cardinality(v_lines) = 0 then
+  if cardinality(v_lines) = 0 and s.type_code <> 'KIEM_TRA' then
     perform app.raise_error('HMT_THIEU_NOI_DUNG', 'Cần ít nhất một dòng nội dung buổi.');
   end if;
   -- Luật Q-243: khoá dòng nội dung của buổi rồi so phiên bản; hai người lưu cùng lúc thì người sau bị từ chối.

@@ -134,6 +134,20 @@ select is((select count(*)::int from jsonb_object_keys(app.session_overview(pg_t
 select pg_temp.claims(pg_temp.uid('gv2'), 'aal1');
 select is(pg_temp.err($$select app.session_overview(pg_temp.s('p', 1))$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên không được phân công không xem chi tiết buổi (R-GV-08)');
 
+-- ================= Buổi Kiểm tra không đòi dòng nội dung (Q-252, R-V2-35) =================
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is(pg_temp.err($$select app.save_session_content(pg_temp.s('p', 1), array[]::text[], null)$$), 'HMT_THIEU_NOI_DUNG', 'Buổi thường không có dòng nội dung vẫn bị chặn');
+select is(app.save_session_content(pg_temp.s('p', 3), array[]::text[], null), 0, 'Buổi Kiểm tra lưu được khi không có dòng nội dung');
+select is(app.save_session_content(pg_temp.s('p', 3), array['  '], 'Làm lại bài 3'), 0, 'Buổi Kiểm tra: dòng trống bị bỏ, chỉ có BTVN vẫn lưu được');
+select is(app.session_overview(pg_temp.s('p', 3)) ->> 'homework_text', 'Làm lại bài 3', 'BTVN của buổi Kiểm tra được lưu');
+select is((app.session_overview(pg_temp.s('p', 3)) ->> 'has_content')::boolean, false, 'Buổi Kiểm tra chưa có dòng nội dung thì has_content = false');
+select is(app.session_overview(pg_temp.s('p', 3)) -> 'exam', 'null'::jsonb, 'Buổi Kiểm tra chưa cấu hình thì exam = null (không bịa)');
+select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
+select app.set_exam_config(pg_temp.s('p', 3), 'Phương trình bậc nhất', 10, 'TONG', 0, 0, 0);
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is(app.session_overview(pg_temp.s('p', 3)) -> 'exam' ->> 'scope_text', 'Phương trình bậc nhất', 'Buổi Kiểm tra đã cấu hình thì chi tiết buổi có phạm vi kiến thức');
+select is((app.session_overview(pg_temp.s('p', 3)) -> 'exam' ->> 'max_score')::numeric, 10::numeric, 'Chi tiết buổi có điểm tối đa');
+
 -- ================= Cột bổ sung cho GV-02 trong teacher_my_sessions =================
 select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'room_name', null, 'Buổi chưa có phòng thì room_name để trống, không bịa');

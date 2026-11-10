@@ -23,6 +23,11 @@ describe('Nội dung buổi (GV-06, R-V2-35)', () => {
     expect(saveBlocker(['Bài 1'])).toBeNull();
   });
 
+  it('buổi Kiểm tra lưu được khi không có dòng nội dung (Q-252)', () => {
+    expect(saveBlocker([''], 'KIEM_TRA')).toBeNull();
+    expect(saveBlocker([''], 'CHINH')).toBe(NO_LINES_MESSAGE);
+  });
+
   it('chưa sửa gì thì không bẩn; dòng trống thêm vào không tính là sửa', () => {
     const saved = { lines: ['A', 'B'], homework: null };
     expect(isDirty(saved, { lines: ['A', 'B'], homework: '' })).toBe(false);
