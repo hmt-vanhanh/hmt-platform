@@ -5,6 +5,7 @@ export type SessionOverview = {
   session_id: string;
   status_code: string;
   type_code: string;
+  type_name: string | null;
   class_code: string;
   subject_name: string | null;
   session_no: number | null;
@@ -13,6 +14,8 @@ export type SessionOverview = {
   end_time: string;
   lines: string[];
   homework_text: string | null;
+  /** Số phiên bản nội dung (Q-243): gửi lại khi lưu để máy chủ từ chối nếu đã có người khác sửa; 0 = chưa có nội dung. */
+  content_version: number;
   has_content: boolean;
   attendance_total: number;
   attendance_marked: number;
@@ -53,3 +56,5 @@ export function saveBlocker(lines: string[]): string | null {
 export function isContentEditable(statusCode: string): boolean {
   return statusCode === 'NHAP' || statusCode === 'DA_CHOT';
 }
+
+export const CONFLICT_CODE = 'HMT_XUNG_DOT';

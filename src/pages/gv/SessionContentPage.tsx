@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { Button } from '../../ui/Button';
 import { UnsavedGuard } from '../../ui/Dialogs';
 import { INPUT_CLASS, TextAreaField } from '../../ui/Field';
@@ -9,6 +9,7 @@ import { errorOf, FORBIDDEN_CODE } from '../../lib/db';
 import { formatDate } from '../../lib/format';
 import {
   cleanLines,
+  CONFLICT_CODE,
   initialLines,
   isContentEditable,
   isDirty,
@@ -17,7 +18,10 @@ import {
 } from './sessionContent';
 import { useSaveSessionContent, useSessionOverview } from './useSessionContent';
 
-/** GV-06 · Nội dung buổi và BTVN. Lưu bằng nút Lưu (không tự lưu); BTVN để trống nghĩa là buổi này không giao (R-V2-35). */
+/**
+ * GV-06 · Nội dung buổi và BTVN. Lưu bằng nút Lưu (không tự lưu). Cần ít nhất một dòng nội dung; BTVN để trống nghĩa là buổi này
+ * không giao, không có ô "không giao BTVN" (R-V2-35). Hai người cùng sửa: máy chủ từ chối lưu và báo tải lại (Q-243, trước 17/11).
+ */
 export function SessionContentPage() {
   const { sessionId } = useParams();
   const query = useSessionOverview(sessionId);
@@ -49,15 +53,22 @@ export function SessionContentPage() {
       </StateView>
     );
   }
-  return <ContentForm key={query.data.session_id} overview={query.data} />;
+  // key theo phiên bản: tải lại sau xung đột hoặc sau khi lưu thì dựng lại ô nhập theo bản mới nhất của máy chủ.
+  return (
+    <ContentForm
+      key={`${query.data.session_id}:${query.data.content_version}`}
+      overview={query.data}
+      reload={() => void query.refetch()}
+    />
+  );
 }
 
-function ContentForm({ overview }: { overview: SessionOverview }) {
+function ContentForm({ overview, reload }: { overview: SessionOverview; reload: () => void }) {
   const toast = useToast();
   const save = useSaveSessionContent(overview.session_id);
   const [lines, setLines] = useState(() => initialLines(overview.lines));
   const [homework, setHomework] = useState(overview.homework_text ?? '');
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<{ code: string; message: string } | null>(null);
   const [tried, setTried] = useState(false);
   const editable = isContentEditable(overview.status_code);
   const dirty = isDirty(
@@ -65,6 +76,7 @@ function ContentForm({ overview }: { overview: SessionOverview }) {
     { lines, homework },
   );
   const blocker = saveBlocker(lines);
+  const conflict = saveError?.code === CONFLICT_CODE;
 
   function setLine(index: number, value: string) {
     setLines((current) => current.map((line, i) => (i === index ? value : line)));
@@ -75,14 +87,16 @@ function ContentForm({ overview }: { overview: SessionOverview }) {
     if (blocker) return;
     setSaveError(null);
     save.mutate(
-      { lines: cleanLines(lines), homework },
+      { lines: cleanLines(lines), homework, version: overview.content_version },
       {
         onSuccess: () => {
           setTried(false);
-          setLines(initialLines(cleanLines(lines)));
           toast({ tone: 'success', title: 'Đã lưu nội dung buổi' });
         },
-        onError: (error) => setSaveError(errorOf(error).message),
+        onError: (error) => {
+          const { code, message } = errorOf(error);
+          setSaveError({ code, message });
+        },
       },
     );
   }
@@ -90,6 +104,12 @@ function ContentForm({ overview }: { overview: SessionOverview }) {
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 p-4">
       <UnsavedGuard when={dirty} />
+      <nav aria-label="Đường dẫn" className="text-caption text-fg-muted">
+        <Link to="/gv" className="underline">
+          Hôm nay
+        </Link>
+        {' › Buổi dạy › Nội dung buổi và BTVN'}
+      </nav>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-caption text-fg-muted uppercase">
@@ -103,6 +123,14 @@ function ContentForm({ overview }: { overview: SessionOverview }) {
             {formatDate(overview.session_date)} · {overview.start_time.slice(0, 5)}–
             {overview.end_time.slice(0, 5)}
           </p>
+          {overview.type_name && (
+            <span
+              className="mt-1 inline-block rounded-full border border-border px-2 py-0.5 text-caption"
+              title="Loại buổi do người xếp lịch chọn, giáo viên chỉ xem"
+            >
+              Loại buổi: {overview.type_name}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-3">
           {dirty && <span className="text-caption text-fg-muted">Chưa lưu</span>}
@@ -123,11 +151,17 @@ function ContentForm({ overview }: { overview: SessionOverview }) {
         </Alert>
       )}
       {saveError && (
-        <Alert tone="danger">
-          {saveError}{' '}
-          <Button size="sm" onClick={submit}>
-            Thử lại
-          </Button>
+        <Alert tone={conflict ? 'warning' : 'danger'}>
+          {saveError.message}{' '}
+          {conflict ? (
+            <Button size="sm" variant="primary" onClick={reload}>
+              Tải lại
+            </Button>
+          ) : (
+            <Button size="sm" onClick={submit}>
+              Thử lại
+            </Button>
+          )}
         </Alert>
       )}
 
@@ -172,18 +206,27 @@ function ContentForm({ overview }: { overview: SessionOverview }) {
         )}
       </section>
 
-      <section aria-labelledby="gv06-homework">
-        <h2 id="gv06-homework" className="sr-only">
-          BTVN
-        </h2>
+      <section aria-labelledby="gv06-homework" className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <h2 id="gv06-homework" className="text-h4">
+            Giao BTVN cho buổi sau
+          </h2>
+          <span className="rounded-full border border-border px-2 py-0.5 text-caption">
+            Không bắt buộc
+          </span>
+        </div>
         <TextAreaField
           label="Bài tập về nhà giao mới"
-          help="Không bắt buộc. Để trống nghĩa là buổi này không giao BTVN."
+          help="Giao bài về nhà là tuỳ giáo viên. Để trống nếu buổi này không giao; không ảnh hưởng việc hoàn thành bước 2."
           value={homework}
           disabled={!editable}
           onChange={(event) => setHomework(event.target.value)}
         />
       </section>
+
+      <p className="text-caption text-fg-muted">
+        Cần ít nhất một dòng nội dung. BTVN tuỳ giáo viên. Không tự lưu.
+      </p>
     </div>
   );
 }

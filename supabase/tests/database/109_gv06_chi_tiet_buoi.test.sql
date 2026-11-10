@@ -120,6 +120,7 @@ select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 -- ================= Chi tiết buổi cho GV-04, GV-06 (R-GV-08, R-V2-35) =================
 select is(app.session_overview(pg_temp.s('p', 1)) ->> 'class_code', (select code from app.class where id = pg_temp.c('p')), 'Chi tiết buổi có mã lớp');
 select is(app.session_overview(pg_temp.s('p', 1)) ->> 'subject_name', 'Toán', 'Chi tiết buổi có tên môn');
+select is(app.session_overview(pg_temp.s('p', 1)) ->> 'type_name', (select name from app.catalog_item where catalog_code = 'SESSION_TYPE' and code = 'CHINH'), 'Chi tiết buổi có tên loại buổi từ danh mục');
 select is((app.session_overview(pg_temp.s('p', 1)) ->> 'session_no')::int, 1, 'Chi tiết buổi có số buổi');
 select is(app.session_overview(pg_temp.s('p', 1)) -> 'lines', '[]'::jsonb, 'Chưa nhập thì danh sách dòng nội dung rỗng');
 select is((app.session_overview(pg_temp.s('p', 1)) ->> 'attendance_marked')::int, 3, 'Tiến độ điểm danh: 3/3 em đã có trạng thái');
@@ -131,6 +132,41 @@ select is(app.session_overview(pg_temp.s('p', 1)) ->> 'homework_text', null, 'BT
 select is((select count(*)::int from jsonb_object_keys(app.session_overview(pg_temp.s('p', 1))) k where k in ('phone', 'parent', 'fee')), 0, 'Không có thông tin phụ huynh, học phí (R-GV-13)');
 select pg_temp.claims(pg_temp.uid('gv2'), 'aal1');
 select is(pg_temp.err($$select app.session_overview(pg_temp.s('p', 1))$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên không được phân công không xem chi tiết buổi (R-GV-08)');
+
+-- ================= Cột bổ sung cho GV-02 trong teacher_my_sessions =================
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'room_name', null, 'Buổi chưa có phòng thì room_name để trống, không bịa');
+select pg_temp.sudo($$insert into app.room (branch_id, code, name, capacity) values (pg_temp.cs('CS1'), 'PGV109', 'Phòng giả 109', 10)$$);
+select pg_temp.sudo($$update app.class_session set room_id = (select id from app.room where code = 'PGV109') where id = pg_temp.s('f', 1)$$);
+select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'room_name', 'Phòng giả 109', 'Buổi có phòng thì room_name là tên phòng');
+select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'level_code', 'A', 'Dòng buổi có mã trình độ của lớp');
+select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'level_name',
+          (select name from app.catalog_item where catalog_code = 'LEVEL' and code = 'A'), 'Tên trình độ lấy từ danh mục');
+select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'class_type_name',
+          (select name from app.catalog_item where catalog_code = 'CLASS_TYPE' and code = 'CB'), 'Tên phân loại lớp lấy từ danh mục');
+select is(app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0 ->> 'session_type_name',
+          (select name from app.catalog_item where catalog_code = 'SESSION_TYPE' and code = 'CHINH'), 'Tên loại buổi lấy từ danh mục');
+select is((app.teacher_my_sessions('NGAY', pg_temp.fut(), pg_temp.fut()) -> 'rows' -> 0) ? 'status_code', true, 'Các cột cũ giữ nguyên');
+
+-- ================= Chặn ghi đè khi hai người cùng sửa (Q-243) =================
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select pg_temp.sudo($$create temp table ver (k text primary key, v text)$$);
+select pg_temp.sudo($$grant all on ver to public$$);
+select pg_temp.sudo($$insert into ver values ('a', app.session_overview(pg_temp.s('p', 2)) ->> 'content_version')$$);
+select is((select v from ver where k = 'a'), '0', 'Chưa có nội dung thì phiên bản là 0');
+-- Người thứ nhất (giáo viên) và người thứ hai (vận hành) cùng mở lúc chưa có nội dung.
+select is(app.save_session_content(pg_temp.s('p', 2), array['Người thứ nhất'], null, 0), 1, 'Người thứ nhất lưu lần đầu với phiên bản 0: được');
+select pg_temp.claims(pg_temp.uid('cskh1'), 'aal1');
+select is(pg_temp.err($$select app.save_session_content(pg_temp.s('p', 2), array['Người thứ hai'], null, 0)$$), 'HMT_XUNG_DOT', 'Người thứ hai còn giữ bản cũ 0: bị từ chối (Q-243)');
+select is(app.session_overview(pg_temp.s('p', 2)) -> 'lines', '["Người thứ nhất"]'::jsonb, 'Bản của người thứ nhất không bị ghi đè lặng lẽ');
+select pg_temp.sudo($$update ver set v = app.session_overview(pg_temp.s('p', 2)) ->> 'content_version' where k = 'a'$$);
+select is((select v from ver where k = 'a'), '1', 'Sau lần lưu đầu thì phiên bản là 1');
+select is(app.save_session_content(pg_temp.s('p', 2), array['Người thứ hai, sau khi tải lại'], null, (select v from ver where k = 'a')::int), 1, 'Người thứ hai tải lại rồi lưu với phiên bản mới: được');
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is(pg_temp.err($$select app.save_session_content(pg_temp.s('p', 2), array['Bản cũ của người thứ nhất'], null, (select v from ver where k = 'a')::int)$$), 'HMT_XUNG_DOT', 'Người thứ nhất giữ phiên bản cũ sau khi người thứ hai đã lưu: bị từ chối');
+select is(app.session_overview(pg_temp.s('p', 2)) -> 'lines', '["Người thứ hai, sau khi tải lại"]'::jsonb, 'Bản của người thứ hai còn nguyên');
+select is((app.session_overview(pg_temp.s('p', 2)) ->> 'content_version')::int, 2, 'Sau lần lưu thứ hai thì phiên bản là 2');
+select is(app.save_session_content(pg_temp.s('p', 2), array['Gọi nội bộ không kiểm phiên bản'], null), 1, 'Không gửi phiên bản (null) thì không kiểm');
 
 select * from finish();
 rollback;
