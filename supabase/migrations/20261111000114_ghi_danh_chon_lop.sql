@@ -11,7 +11,7 @@ language sql
 immutable
 set search_path = ''
 as $$
-  select case p_isodow when 7 then 'Chủ nhật' else 'Thứ ' || (p_isodow + 1)::text end;
+  select case p_isodow when 7 then 'Chủ nhật' else 'Thứ ' || (p_isodow + 1)::text end; -- allow-number: 7 là Chủ nhật (isodow); cộng 1 đổi thứ ISO sang tên "Thứ N"
 $$;
 
 -- app.enrollment_matching_classes(gói, cơ sở, học sinh): lớp phù hợp với một dòng đơn (BH-08) hoặc một ghi danh (GD-03).
@@ -60,7 +60,7 @@ begin
                'weekdays', coalesce((select jsonb_agg(distinct s.weekday) from app.class_slot s where s.class_id = c.id and s.is_active), '[]'::jsonb),
                'upcoming', coalesce((select jsonb_agg(jsonb_build_object('date', u.session_date, 'session_no', u.session_no) order by u.session_date, u.start_time)
                                        from (select * from app.class_session x where x.class_id = c.id and x.status_code in ('NHAP', 'DA_CHOT')
-                                                and x.session_date >= v_today order by x.session_date, x.start_time limit 8) u), '[]'::jsonb),
+                                                and x.session_date >= v_today order by x.session_date, x.start_time limit 8) u), '[]'::jsonb), -- allow-number: số buổi sắp tới gợi ý trong hộp chọn ngày vào lớp
                'clash_sessions', case when p_student_id is null then 0 else (
                  select count(*) from app.enrollment e
                    join app.enrollment_class ec on ec.enrollment_id = e.id and ec.end_date is null and ec.class_id <> c.id
@@ -125,7 +125,7 @@ begin
              cross join lateral jsonb_array_elements(app.enrollment_matching_classes(x.package_id, x.branch_id, x.student_id)) c
             where x.student_id = e.student_id and x.branch_id = e.branch_id and x.status_code = 'CHO_XEP_LOP' and x.package_id is not null
               and c ->> 'group_id' is not null
-            order by 2, 1
+            order by group_name, group_id
   loop
     v_pairs := '[]'::jsonb;
     for s in select x.id, x.code, x.package_id, x.package_id is not null as has_pkg from app.enrollment x
