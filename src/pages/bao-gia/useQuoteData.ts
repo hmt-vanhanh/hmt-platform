@@ -179,6 +179,8 @@ export type DiscountPolicy = {
   fixed_value: boolean;
   requires_approval: boolean;
   package_type_codes: string[];
+  /** Chính sách hệ thống "Ưu đãi linh hoạt" (R-V2-45); max_value là hạn mức từ Cài đặt. */
+  is_flexible?: boolean | undefined;
 };
 
 export function useDiscountPolicies(opportunityId: string, enabled: boolean) {

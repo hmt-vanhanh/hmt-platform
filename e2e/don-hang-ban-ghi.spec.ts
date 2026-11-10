@@ -45,21 +45,26 @@ async function shot(page: Page, name: string) {
   await page.screenshot({ path: shotPath('bh05', `${name}.png`), fullPage: true });
 }
 
-test('Mở đơn từ BH-06; Nháp: thông tin chung, người duyệt chưa có (chưa có quản lý trực tiếp), nút Trình mờ', async ({
+test('Mở đơn từ BH-06; Nháp: thông tin chung, chưa có quản lý trực tiếp thì Trưởng cơ sở duyệt (R-V2-12), nút Trình không bị mờ', async ({
   page,
 }, testInfo) => {
   const setup = recordSetupOf(testInfo.project.name);
   await openOrder(page, setup.sale, setup.mark, seeded.orders.nhap);
   await expect(page.getByRole('heading', { level: 1, name: 'Đơn hàng' })).toBeVisible();
   await expect(
-    page.getByText('Người duyệt: chưa có · người lập chưa có quản lý trực tiếp'),
+    // R-V2-12 (Q-114): người lập chưa có quản lý trực tiếp, cơ sở có Trưởng cơ sở nên vẫn trình được, Trưởng cơ sở duyệt.
+    page.getByText('Người duyệt: Trưởng cơ sở · bạn chưa có quản lý trực tiếp'),
   ).toBeVisible();
-  await expect(page.getByText(/Chưa có quản lý trực tiếp để duyệt/)).toBeVisible();
-  // UI-O2b: nút Trình bật cho người có quyền Sửa trên máy tính; điện thoại chỉ đọc (Đ248) nên ẩn.
+  // Q-77: MỘT dòng cạnh nút Trình, không còn khối vàng "Cần xử lý trước khi trình". R-V2-12: không còn ca chặn nên nút không mờ.
+  await expect(page.getByText('Cần xử lý trước khi trình')).toHaveCount(0);
+  await expect(page.getByText(/Chưa có quản lý trực tiếp để duyệt/)).toHaveCount(0);
   if (isPhone(page)) {
     await expect(page.getByRole('button', { name: 'Trình duyệt' })).toHaveCount(0);
   } else {
-    await expect(page.getByRole('button', { name: 'Trình duyệt' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Trình duyệt' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   }
   await expect(page.getByText('Stage chỉ đọc, đổi bằng nút bên dưới.')).toBeVisible();
   // Khối thông tin: nhãn "Người duyệt" (không dùng "Quản lý cơ sở", "Trưởng cơ sở"), không có Hình thức thanh toán, Cơ sở thu tiền.
@@ -111,16 +116,23 @@ test('Đã trình: chờ người duyệt đã chốt; Đã duyệt · khoá: n�
   await shot(page, 'bh05-da-duyet');
 });
 
-test('Nháp bị từ chối: khối "Đơn bị từ chối" nêu người, ngày, lý do và ghi chú lấy từ lịch sử; hai dòng đơn; tab Thanh toán và Ghi danh', async ({
+test('Nháp bị từ chối: lý do và ghi chú nằm ở dòng thời gian (không còn khối đỏ); hai dòng đơn; tab Thanh toán và Ghi danh', async ({
   page,
 }, testInfo) => {
   const setup = recordSetupOf(testInfo.project.name);
   await openOrder(page, setup.sale, setup.mark, seeded.records.rejected);
-  const notice = page.getByRole('status').filter({ hasText: 'Đơn bị từ chối' });
-  await expect(notice).toBeVisible();
-  await expect(notice).toContainText('Không đúng chính sách');
-  await expect(notice).toContainText('Chiết khấu dòng 2 chưa có văn bản phê duyệt');
+  // Q-77: bỏ khối đỏ "Đơn bị từ chối"; lý do từ chối nằm ở dòng thời gian bên phải.
+  await expect(page.getByRole('status').filter({ hasText: 'Đơn bị từ chối' })).toHaveCount(0);
+  await expect(page.getByRole('complementary').getByText('Từ chối').first()).toBeVisible();
+  await expect(
+    page.getByRole('complementary').getByText(/Chiết khấu dòng 2 chưa có văn bản phê duyệt/),
+  ).toBeVisible();
   await expect(page.getByText('Nháp · bị từ chối').first()).toBeVisible();
+  // Q-89: hàng tab không có thanh cuộn dọc (overflow-y hidden), chỉ cuộn ngang khi tab không vừa.
+  const tabOverflowY: string = await page.evaluate(
+    "getComputedStyle(document.querySelector('[role=tablist]')).overflowY",
+  );
+  expect(tabOverflowY).toBe('hidden');
   await expect(page.getByRole('tab', { name: /Dòng đơn/ })).toContainText('2');
   await expect(page.getByText(/Toán/).first()).toBeVisible();
   await shot(page, 'bh05-tu-choi');
@@ -130,8 +142,10 @@ test('Nháp bị từ chối: khối "Đơn bị từ chối" nêu người, ng�
   await expect(
     page.getByText(/Làm ở phân hệ sau\. Ghi danh sinh khi tiền đã vào đủ cọc/),
   ).toBeVisible();
-  await expect(page.getByText('Lịch sử xử lý')).toBeVisible();
-  await expect(page.getByText('Từ chối').first()).toBeVisible();
+  // Không còn khối "Lịch sử xử lý" cuối trang (Q-48): sự kiện nằm ở dòng thời gian bên phải.
+  await expect(page.getByText('Lịch sử xử lý')).toHaveCount(0);
+  const timeline = page.getByRole('region', { name: 'Ghi chú & hoạt động' });
+  await expect(timeline.getByText('Từ chối', { exact: true })).toBeVisible();
 });
 
 test('Huỷ: nêu lý do huỷ, chỉ còn xem', async ({ page }, testInfo) => {
@@ -174,18 +188,21 @@ test('Trình: đơn thiếu năm sinh bị chặn và chỉ đúng em (R-TIEN-35
   const setup = recordSetupOf(testInfo.project.name);
   await openOrder(page, setup.sale, setup.mark, seeded.records.thieuEm);
   await expect(page.getByText(/Mỗi em cần họ tên và năm sinh trước khi trình/)).toBeVisible();
-  await page.getByRole('button', { name: 'Trình duyệt' }).click();
+  await page.getByRole('button', { name: 'Trình duyệt' }).click({ force: true }); // aria-disabled (Q-77): vẫn bấm được để máy chủ nêu lý do
   const notice = page.getByRole('status').filter({ hasText: 'Chưa trình được' });
   await expect(notice).toContainText('Dòng 1: thiếu năm sinh của em');
   // Chỉ đúng dòng: ô học sinh của dòng 1 nêu "cần sửa"; đơn vẫn Nháp.
   await expect(page.getByText('Dòng 1: cần sửa, xem thông báo phía trên')).toBeVisible();
   await expect(page.getByText('Nháp').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Trình duyệt' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: 'Trình duyệt' })).not.toHaveAttribute(
+    'disabled',
+    /.*/,
+  );
   await expectAccessible(page);
   await shot(page, 'bh05-trinh-thieu-em');
   // Đơn chưa chọn điều khoản: máy chủ chặn, câu tiếng Việt hiện thẳng.
   await openOrder(page, setup.sale, setup.mark, seeded.orders.nhap);
-  await page.getByRole('button', { name: 'Trình duyệt' }).click();
+  await page.getByRole('button', { name: 'Trình duyệt' }).click({ force: true }); // aria-disabled (Q-77): vẫn bấm được để máy chủ nêu lý do
   await expect(
     page.getByRole('status').filter({ hasText: 'Chọn điều khoản thanh toán trước khi trình đơn.' }),
   ).toBeVisible();
@@ -206,6 +223,33 @@ test('Trình thành công: CSKH có quản lý trực tiếp trình đơn, thàn
   await shot(page, 'bh05-sau-trinh');
   // Người lập (CSKH) không huỷ được đơn Đã trình (R-TIEN-38): không có mục Huỷ đơn.
   await expect(page.getByRole('button', { name: 'Hành động' })).toHaveCount(0);
+});
+
+// R-V2-12 (Q-114, Q-117): Sale chưa có quản lý trực tiếp vẫn trình được; đơn đi tới Trưởng cơ sở, người duyệt không chốt một người.
+test('R-V2-12: Sale chưa có quản lý trình đơn, đơn chờ Trưởng cơ sở', async ({
+  page,
+}, testInfo) => {
+  test.skip(isPhone(page), 'Điện thoại chỉ đọc: không có nút Trình (Đ248).');
+  test.setTimeout(90_000);
+  const setup = recordSetupOf(testInfo.project.name);
+  await openOrder(page, setup.sale, setup.mark, seeded.records.truongCs);
+  await expect(
+    page.getByText('Người duyệt: Trưởng cơ sở · bạn chưa có quản lý trực tiếp'),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Trình duyệt' }).click();
+  await expect(page.getByText('Đã trình đơn.').first()).toBeVisible();
+  await expect(page.getByText('Đơn đã trình, chờ Trưởng cơ sở duyệt.')).toBeVisible();
+});
+
+// Thẻ mới cho Trưởng cơ sở: cùng một thẻ thì phiên Sale còn trong bộ nhớ, đổi tài khoản không đè được.
+test('R-V2-12: Trưởng cơ sở cùng cơ sở thấy đơn chờ Trưởng cơ sở và có nút Duyệt', async ({
+  page,
+}, testInfo) => {
+  test.skip(isPhone(page), 'Điện thoại chỉ đọc (Đ248).');
+  const setup = recordSetupOf(testInfo.project.name);
+  await openOrder(page, setup.manager, setup.mark, seeded.records.truongCs);
+  await expect(page.getByText('Đơn đã trình, chờ Trưởng cơ sở duyệt.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Duyệt', exact: true })).toBeVisible();
 });
 
 test('Người duyệt đã chốt (Trưởng cơ sở) có mục Huỷ đơn trên đơn Đã trình (R-TIEN-38)', async ({

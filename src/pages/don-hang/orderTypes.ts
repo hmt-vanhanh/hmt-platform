@@ -66,8 +66,11 @@ export type OrderLine = {
   id: string;
   line_no: number;
   line_kind: 'ENROL' | 'GIFT';
+  quotation_line_id: string | null;
+  package_id: string;
   package_code: string;
   package_name: string;
+  package_type_code: string;
   delivery_mode_code: string;
   unit_code: 'GIO' | 'THANG' | 'BO';
   quantity: number;
@@ -97,7 +100,7 @@ export type OrderInstallment = {
 
 export type OrderEvent = {
   seq: number;
-  event_code: 'TAO' | 'TRINH' | 'DUYET' | 'TU_CHOI' | 'HUY';
+  event_code: 'TAO' | 'TRINH' | 'DUYET' | 'TU_CHOI' | 'HUY' | 'SUA';
   from_status: string | null;
   to_status: string | null;
   reason_code: string | null;
@@ -105,10 +108,13 @@ export type OrderEvent = {
   on_behalf: boolean;
   created_at: string;
   actor_name: string | null;
+  /** Ảnh chụp tổng tiền của đơn lúc ghi sự kiện (migration 080); sự kiện cũ thì null. */
+  total_amount?: number | null | undefined;
 };
 
-/** Đường duyệt dự kiến của đơn Nháp (get_order từ migration 062): THIEU = người lập chưa có quản lý trực tiếp. */
-export type ExpectedRoute = 'QUAN_LY' | 'TU_DUYET' | 'THIEU';
+/** Đường duyệt dự kiến của đơn Nháp (get_order): TRUONG_CS = chưa có quản lý trực tiếp, Trưởng cơ sở duyệt (R-V2-12, migration 083); THIEU = chưa có quản lý và cơ sở cũng chưa có Trưởng cơ sở. */
+export type ExpectedBlock = 'KHONG_CO_QUAN_LY' | 'NGUOI_DUYET_BI_KHOA' | 'NGUOI_DUYET_THIEU_QUYEN';
+export type ExpectedRoute = 'QUAN_LY' | 'TU_DUYET' | 'TRUONG_CS' | 'THIEU';
 
 /** Bản ghi đơn do get_order trả (BH-05). Mọi con số do máy chủ tính; giao diện không cộng, không trừ. */
 export type OrderRecord = {
@@ -132,7 +138,7 @@ export type OrderRecord = {
   total_amount: number;
   gross_total: number;
   discount_total: number;
-  approval_route: 'QUAN_LY' | 'TU_DUYET' | null;
+  approval_route: 'QUAN_LY' | 'TU_DUYET' | 'TRUONG_CS' | null;
   /** Người lập và người duyệt đã chốt lúc trình (id), để hiện đúng nút Huỷ theo R-TIEN-38. */
   created_by: string | null;
   assigned_approver_id: string | null;
@@ -154,6 +160,8 @@ export type OrderRecord = {
   expected_approver_id: string | null;
   expected_approver_name: string | null;
   expected_approver_can_approve: boolean | null;
+  /** Một lý do chặn phía người duyệt của đơn Nháp (migration 082, Q-63, Q-62): dải thông báo cạnh nút trình dùng lại. null: không chặn. */
+  expected_block?: ExpectedBlock | null | undefined;
   /** Việc người gọi làm được ở tình trạng hiện tại (get_order từ migration 063): giao diện chỉ hiện nút đúng, máy chủ kiểm lại. */
   can_submit: boolean;
   can_cancel: boolean;

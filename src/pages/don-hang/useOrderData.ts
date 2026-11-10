@@ -3,7 +3,10 @@ import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-quer
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback } from 'react';
 import { rpc, useDb } from '../../lib/db';
+import { readNumberSetting } from '../../lib/auth/api';
+import { withFlexibleMax } from './orderEdit';
 import type { OrderFilters } from './orderFilters';
+import type { AddEdit } from './orderEdit';
 import type { OrderExportResult, OrderPage, OrderRecord } from './orderTypes';
 
 export function useOrderPage(
@@ -105,4 +108,99 @@ export function rejectOrder(
   note: string | null,
 ): Promise<void> {
   return rpc<void>(supabase, 'reject_order', { p_id: id, p_reason_code: reasonCode, p_note: note });
+}
+
+/** Một phần tử sửa dòng gửi app.edit_order (xem orderEdit.ts). */
+export type OrderLineEdit =
+  | {
+      line_no: number;
+      quantity?: number;
+      delivery_mode_code?: string;
+      discounts?: { policy_id: string; value: number | null }[];
+      remove?: boolean;
+    }
+  | AddEdit;
+
+/**
+ * Sửa đơn Nháp tại chỗ (anh chốt 06/11, B1): số giờ, hình thức, chính sách chiết khấu, bỏ dòng, điều khoản; kể cả đơn chuyển từ báo giá (nhật ký ghi
+ * "Đơn đã sửa so với báo giá", Q-31). Máy chủ tính lại thành tiền, kiểm quyền, công tắc Bán hàng, trạng thái Nháp.
+ */
+export function editOrder(
+  supabase: SupabaseClient,
+  id: string,
+  edits: OrderLineEdit[],
+  paymentTermId: string | null,
+): Promise<{ id: string; total_amount: number; changed: boolean }> {
+  return rpc<{ id: string; total_amount: number; changed: boolean }>(supabase, 'edit_order', {
+    p_id: id,
+    p_edits: edits.length > 0 ? edits : null,
+    p_payment_term_id: paymentTermId,
+  });
+}
+
+export type PolicyOption = {
+  id: string;
+  code: string;
+  name: string;
+  kind: 'PERCENT' | 'GIFT_HOURS';
+  max_value: number;
+  fixed_value: boolean;
+  valid_from: string;
+  valid_to: string | null;
+  package_type_codes: string[];
+  branch_ids: string[];
+  /** Chính sách hệ thống "Ưu đãi linh hoạt" (R-V2-45). */
+  is_flexible?: boolean | undefined;
+};
+export type TermOption = { id: string; name: string };
+
+/** Chính sách chiết khấu đang dùng và điều khoản thanh toán đang dùng, cho chế độ sửa đơn (ít dòng, đọc một lần khi mở sửa). */
+export function useOrderEditOptions(enabled: boolean) {
+  const supabase = useDb();
+  return useQuery({
+    queryKey: ['order-edit-options'],
+    enabled,
+    staleTime: 60_000, // allow-number: chính sách, điều khoản đổi hiếm, giữ một phút
+    queryFn: async (): Promise<{ policies: PolicyOption[]; terms: TermOption[] }> => {
+      const [policies, terms, flexMax] = await Promise.all([
+        supabase
+          .schema('app')
+          .from('discount_policy')
+          .select(
+            'id, code, name, kind, max_value, fixed_value, valid_from, valid_to, package_type_codes, branch_ids, is_flexible',
+          )
+          .eq('is_active', true)
+          .order('name'),
+        supabase
+          .schema('app')
+          .from('payment_term')
+          .select('id, name')
+          .eq('is_active', true)
+          .order('name'),
+        // Hạn mức Ưu đãi linh hoạt mỗi dòng (R-V2-45): đọc từ Cài đặt, không viết cứng.
+        readNumberSetting(supabase, 'flexible_discount_max_percent'),
+      ]);
+      if (policies.error) throw new Error(policies.error.message);
+      if (terms.error) throw new Error(terms.error.message);
+      // Chính sách linh hoạt: hạn mức lấy từ Cài đặt (cột max_value của chính sách không phải nguồn hạn mức).
+      const policyRows: PolicyOption[] = withFlexibleMax(policies.data ?? [], flexMax);
+      const termRows: TermOption[] = terms.data ?? [];
+      return { policies: policyRows, terms: termRows };
+    },
+  });
+}
+
+/** Tên điều khoản theo mã (id), kể cả điều khoản đã ngừng: để dòng thời gian đơn hiện tên thay vì mã nội bộ. */
+export function usePaymentTermNames() {
+  const supabase = useDb();
+  return useQuery({
+    queryKey: ['payment-term-names'],
+    staleTime: 5 * 60_000, // allow-number: tên điều khoản đổi hiếm
+    queryFn: async (): Promise<Map<string, string>> => {
+      const { data, error } = await supabase.schema('app').from('payment_term').select('id, name');
+      if (error) throw new Error(error.message);
+      const rows: TermOption[] = data ?? [];
+      return new Map(rows.map((t) => [t.id, t.name]));
+    },
+  });
 }

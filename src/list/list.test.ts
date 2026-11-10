@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { layoutDay, monthGrid, sameDay, weekDays, type CalendarEvent } from './calendarLogic';
+import {
+  layoutDay,
+  monthGrid,
+  sameDay,
+  vnToday,
+  weekDays,
+  type CalendarEvent,
+} from './calendarLogic';
 import { forwardOnlyRule, freeMoveRule } from './kanbanLogic';
 import {
   applyFilters,
@@ -182,13 +189,23 @@ describe('Group By', () => {
 
 describe('khoảng ngày', () => {
   it('tuần bắt đầu từ thứ Hai, tháng trước đúng đầu và cuối', () => {
-    const sunday = new Date(2026, 9, 11, 15);
+    const sunday = new Date('2026-10-11T08:00:00Z'); // 15:00 chủ nhật 11/10 giờ Việt Nam
     const week = datePresetRange('week', sunday);
     expect(week?.from.getDate()).toBe(5);
     expect(week?.to.getDate()).toBe(11);
     const last = datePresetRange('last-month', sunday);
     expect([last?.from.getMonth(), last?.from.getDate(), last?.to.getDate()]).toEqual([8, 1, 30]);
     expect(datePresetRange('', sunday)).toBeNull();
+  });
+
+  // Lỗi lịch hẹn Q-168: 17:22 UTC chủ nhật 08/11 đã là 00:22 thứ Hai 09/11 giờ Việt Nam. Tuần phải là 09–15/11,
+  // không phải 02–08/11 theo ngày UTC, nếu không lịch vừa tạo cho "Hôm nay" biến mất khỏi danh sách.
+  it('"Hôm nay" và "Tuần này" theo ngày Việt Nam, không theo múi giờ máy', () => {
+    const lateSundayUtc = new Date('2026-11-08T17:22:00Z');
+    const week = datePresetRange('week', lateSundayUtc);
+    expect([week?.from.getMonth(), week?.from.getDate(), week?.to.getDate()]).toEqual([10, 9, 15]);
+    const today = datePresetRange('today', lateSundayUtc);
+    expect([today?.from.getMonth(), today?.from.getDate()]).toEqual([10, 9]);
   });
 });
 
@@ -239,5 +256,16 @@ describe('Calendar', () => {
     expect(a?.height).toBe(48);
     expect([a?.lanes, b?.lanes, a?.lane, b?.lane]).toEqual([2, 2, 0, 1]);
     expect([c?.lanes, c?.lane]).toEqual([1, 0]);
+  });
+});
+
+describe('Ngày hôm nay theo giờ Việt Nam, không theo múi giờ máy (R-HT-07, Q-172)', () => {
+  it('lúc 01:00 sáng 10/11 giờ Việt Nam (18:00 UTC 09/11) "hôm nay" là 10/11', () => {
+    const t = vnToday(new Date('2026-11-09T18:00:00Z'));
+    expect([t.getFullYear(), t.getMonth(), t.getDate()]).toEqual([2026, 10, 10]);
+  });
+  it('lúc 23:30 giờ Việt Nam (16:30 UTC) vẫn là ngày đó, chưa sang ngày sau', () => {
+    const t = vnToday(new Date('2026-11-10T16:30:00Z'));
+    expect([t.getFullYear(), t.getMonth(), t.getDate()]).toEqual([2026, 10, 10]);
   });
 });

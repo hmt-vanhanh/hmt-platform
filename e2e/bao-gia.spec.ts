@@ -134,12 +134,32 @@ test('BH-02 chỉ đọc: báo giá Nháp hai em, tổng tiền, không có nút
 }, testInfo) => {
   const setup = setupOf(testInfo.project.name);
   await openRecord(page, setup.sale, setup.mark, seeded.code.draft);
-  const grid = page.getByRole(isPhone(page) ? 'list' : 'table', { name: 'Gói học' });
+  const grid = page.getByRole('table', { name: 'Gói học' });
   await expect(grid.getByText('Em Nháp Một')).toBeVisible();
   await expect(grid.getByText('Em Nháp Hai')).toBeVisible();
   await expect(grid.getByText('Offline').first()).toBeVisible();
-  await expect(grid.getByText('10 giờ')).toBeVisible();
-  await expect(grid.getByText('5 giờ')).toBeVisible();
+  // Q-76 (BH02_gui): số lượng và đơn vị là hai cột.
+  await expect(
+    grid.getByRole('row', { name: /Em Nháp Một/ }).getByRole('cell', { name: '10', exact: true }),
+  ).toBeVisible();
+  await expect(
+    grid.getByRole('row', { name: /Em Nháp Hai/ }).getByRole('cell', { name: '5', exact: true }),
+  ).toBeVisible();
+  await expect(grid.getByRole('cell', { name: 'giờ', exact: true }).first()).toBeVisible();
+  await expect(grid.getByRole('columnheader')).toHaveText([
+    '#',
+    'Học sinh',
+    'Gói',
+    'Hình thức',
+    'Số lượng',
+    'Đơn vị',
+    'Giờ tặng',
+    'Đơn giá',
+    'Loại chiết khấu',
+    '%',
+    'Giảm',
+    'Thành tiền',
+  ]);
   await expect(page.getByText('Tổng thành tiền')).toBeVisible();
   await expect(page.locator('b', { hasText: '3.300.000 đ' })).toBeVisible();
   await expect(page.getByText('Chưa thấy em? Thêm em ở cơ hội.')).toHaveCount(0);
@@ -261,6 +281,79 @@ test('BH-03: in thật trên A4 (chỉ trình duyệt máy tính): chỉ còn t�
   await page.screenshot({ path: shotPath('bh03', 'bh03-che-do-in.png') });
 });
 
+// Q-72: Báo giá xem (bảng một hàng, cuộn ngang) không làm trang tràn ngang ở 1440 và 1280, mỗi dòng một hàng.
+for (const width of [1440, 1280]) {
+  test(`Báo giá xem ${width}px: trang không tràn ngang, mỗi dòng một hàng`, async ({
+    page,
+  }, testInfo) => {
+    test.skip(isPhone(page), 'Cỡ máy tính.');
+    const setup = setupOf(testInfo.project.name);
+    await page.setViewportSize({ width, height: 900 });
+    await openRecord(page, setup.sale, setup.mark, seeded.code.draft);
+    const view = page.getByRole('table', { name: 'Gói học' });
+    await expect(view).toBeVisible();
+    const overflow = await page.evaluate<number>(
+      'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    for (const row of await view
+      .getByRole('row')
+      .all()
+      .then((r) => r.slice(1))) {
+      expect((await row.boundingBox())?.height ?? 999).toBeLessThan(70);
+    }
+  });
+}
+
+// Q-82: bảng dòng (LineTable) luôn có thanh cuộn ngang kiểu cổ điển (không để macOS ẩn) và vệt mờ mép phải khi còn cột bị che, mất khi đã cuộn tới cuối.
+// Playwright chạy Chromium với --hide-scrollbars nên không đo bề dày thanh cuộn thật: kiểm lớp line-scroll và luật ::-webkit-scrollbar cao 12px đã nạp.
+async function expectScrollAffordance(page: Page, tableName: string) {
+  const scroller = page.getByRole('table', { name: tableName }).locator('xpath=..');
+  await expect(scroller).toHaveClass(/line-scroll/);
+  const hasRule: boolean = await page.evaluate(
+    "[...document.styleSheets].some((sheet) => [...sheet.cssRules].some((rule) => rule.cssText.includes('::-webkit-scrollbar') && rule.cssText.includes('height: 12px')))",
+  );
+  expect(hasRule).toBe(true);
+  const scrollTo = (end: boolean) =>
+    page.evaluate(
+      `(() => { const s = document.querySelector('table[aria-label="${tableName}"]').parentElement; s.scrollLeft = ${end ? 's.scrollWidth' : '0'}; })()`,
+    );
+  const fade = page.getByTestId('line-table-fade');
+  await expect(fade).toBeVisible();
+  await scrollTo(true);
+  await expect(fade).toHaveCount(0);
+  await scrollTo(false);
+  await expect(fade).toBeVisible();
+}
+
+// Q-72, Q-73, Q-74: lưới Gói học là bảng MỘT HÀNG MỘT DÒNG đúng cột của khung (Tạo: BH02_tao 11 cột; Sửa: BH02_sua 13 cột, cột cuối là nút xoá),
+// chữ không xuống hàng, cả thẻ trắng và trang không tràn ngang (cột không vừa thì cuộn trong khung bảng).
+async function expectLineGrid(page: Page, headers: string[]) {
+  const grid = page.getByRole('table', { name: 'Gói học (đang sửa)' });
+  await expect(grid.getByRole('columnheader')).toHaveCount(headers.length + 1);
+  for (const name of headers)
+    await expect(grid.getByRole('columnheader', { name, exact: true })).toBeVisible();
+  // Mở ra phải thấy từ cột # (không cuộn sẵn), kèm dòng hướng dẫn kéo ngang của khung BH02_sua.
+  await expect(grid.getByRole('columnheader', { name: '#', exact: true })).toBeInViewport();
+  await expect(page.getByText('Kéo thanh ngang để xem các cột bên phải.')).toBeVisible();
+  // Trần chiết khấu (tham số cài đặt, mặc định 20%) hiện dưới bảng ở cả Tạo và Sửa, như khung BH02_sua.
+  await expect(
+    page.getByText(
+      /^Trần chiết khấu mỗi dòng \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/,
+    ),
+  ).toBeVisible();
+  const overflow = await page.evaluate<number>(
+    'document.documentElement.scrollWidth - document.documentElement.clientWidth',
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+  for (const row of await grid
+    .getByRole('row')
+    .all()
+    .then((r) => r.slice(1))) {
+    expect((await row.boundingBox())?.height ?? 999).toBeLessThan(80);
+  }
+}
+
 test('BH-02 sửa Nháp: lưới K06c, thiếu số lượng báo lỗi theo khung, sửa số lượng rồi Lưu', async ({
   page,
 }, testInfo) => {
@@ -268,9 +361,24 @@ test('BH-02 sửa Nháp: lưới K06c, thiếu số lượng báo lỗi theo khu
   const setup = setupOf(testInfo.project.name);
   await openRecord(page, setup.sale, setup.mark, seeded.code.draft);
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
-  const grid = page.getByRole('list', { name: 'Gói học (đang sửa)' });
-  await expect(grid.getByRole('listitem', { name: 'Dòng 1' })).toBeVisible();
-  await expect(grid.getByRole('listitem', { name: 'Dòng 2' })).toBeVisible();
+  const grid = page.getByRole('table', { name: 'Gói học (đang sửa)' });
+  await expect(grid.getByRole('rowgroup', { name: 'Dòng 1' })).toBeVisible();
+  await expect(grid.getByRole('rowgroup', { name: 'Dòng 2' })).toBeVisible();
+  await expectLineGrid(page, [
+    '#',
+    'Học sinh',
+    'Gói',
+    'Hình thức',
+    'Số lượng',
+    'Đơn vị',
+    'Giờ tặng',
+    'Đơn giá',
+    'Loại chiết khấu',
+    '%',
+    'Giảm',
+    'Thành tiền',
+  ]);
+  await expectScrollAffordance(page, 'Gói học (đang sửa)');
   await expect(page.getByRole('link', { name: 'Thêm em ở cơ hội.' })).toBeVisible();
   await expectAccessible(page);
   // Xoá số lượng dòng 1: báo lỗi theo khung, chưa lưu.
@@ -286,7 +394,7 @@ test('BH-02 sửa Nháp: lưới K06c, thiếu số lượng báo lỗi theo khu
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByText('Đã lưu báo giá.').first()).toBeVisible();
   const view = page.getByRole('table', { name: 'Gói học' });
-  await expect(view.getByText('20 giờ')).toBeVisible();
+  await expect(view.getByRole('cell', { name: '20', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible();
 });
 
@@ -298,7 +406,7 @@ test('BH-02 sửa Nháp: hộp Chọn gói, thêm dòng mới (chọn em, gói, 
   await openRecord(page, setup.sale, setup.mark, seeded.code.draft);
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await page.getByRole('button', { name: 'Thêm dòng' }).click();
-  await expect(page.getByRole('listitem', { name: 'Dòng 3' })).toBeVisible();
+  await expect(page.getByRole('rowgroup', { name: 'Dòng 3' })).toBeVisible();
   await page.getByRole('combobox', { name: 'Học sinh dòng 3' }).click();
   await page.getByRole('option', { name: /Em Nháp Một/ }).click();
   await page.getByRole('button', { name: 'Gói dòng 3' }).click();
@@ -317,7 +425,7 @@ test('BH-02 sửa Nháp: hộp Chọn gói, thêm dòng mới (chọn em, gói, 
   await expect(page.getByRole('button', { name: 'Sửa', exact: true })).toBeVisible();
   const view = page.getByRole('table', { name: 'Gói học' });
   await expect(view.getByText('Em Nháp Hai')).toBeVisible();
-  await expect(view.getByText('3 giờ')).toHaveCount(0);
+  await expect(view.getByRole('cell', { name: '3', exact: true })).toHaveCount(0);
 });
 
 test('BH-02: cột Đơn nêu mã và trạng thái đơn; báo giá chưa lên đơn hiện dấu gạch', async ({
@@ -325,7 +433,7 @@ test('BH-02: cột Đơn nêu mã và trạng thái đơn; báo giá chưa lên 
 }, testInfo) => {
   const setup = setupOf(testInfo.project.name);
   await openRecord(page, setup.sale, setup.mark, seeded.code.converted);
-  const grid = page.getByRole(isPhone(page) ? 'list' : 'table', { name: 'Gói học' });
+  const grid = page.getByRole('table', { name: 'Gói học' });
   await expect(grid.getByText(seeded.orderCode)).toBeVisible();
   await expect(grid.getByText('Nháp', { exact: true })).toBeVisible();
   // Báo giá đã lên đơn: không còn nút Từ chối (đã có đơn đang sống).
@@ -370,7 +478,7 @@ test('BH-02 sửa Nháp: chính sách chiết khấu, Tổng chiết khấu, T�
   const setup = setupOf(testInfo.project.name);
   await openRecord(page, setup.sale, setup.mark, seeded.code.draft);
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
-  const row1 = page.getByRole('listitem', { name: 'Dòng 1' });
+  const row1 = page.getByRole('rowgroup', { name: 'Dòng 1' });
   // Tổng cộng báo giá do xem thử trả (không chiết khấu): 20 giờ + 5 giờ, mỗi giờ 220.000.
   await expect(page.getByText('5.500.000 đ')).toBeVisible();
   // Hộp Chọn chính sách chiết khấu: chọn "áp đúng mức" 5%.
@@ -381,8 +489,8 @@ test('BH-02 sửa Nháp: chính sách chiết khấu, Tổng chiết khấu, T�
   await dialog.getByLabel(/Giảm khi đóng 6 tháng/).check();
   await dialog.getByRole('button', { name: 'Áp dụng' }).click();
   await expect(row1.getByText(/5% \(áp đúng mức\)/)).toBeVisible();
-  await expect(row1.getByText('Tổng chiết khấu')).toBeVisible();
-  await expect(row1.getByText(/5% \/ trần/)).toBeVisible();
+  // Cột % của bảng Sửa (BH02_sua) là Tổng chiết khấu máy chủ trả.
+  await expect(row1.getByText('5%', { exact: true })).toBeVisible();
   await expect(page.getByText('5.280.000 đ')).toBeVisible();
   // Chính sách tặng giờ: tối đa một; chưa nhập giờ thì máy chủ báo lỗi ở dòng.
   await row1.getByRole('button', { name: 'Chính sách' }).click();
@@ -391,8 +499,13 @@ test('BH-02 sửa Nháp: chính sách chiết khấu, Tổng chiết khấu, T�
   await expect(row1.getByText(/phải lớn hơn 0/)).toBeVisible();
   // Nhập 4 giờ tặng trên 20 giờ mua: 5% + 20% = 25%, vượt trần, vẫn lưu được.
   await page.getByLabel('Giờ tặng dòng 1').fill('4');
-  await expect(row1.getByText('Vượt trần: cần Trưởng cơ sở duyệt. Vẫn lưu được.')).toBeVisible();
-  await expect(row1.getByText(/25% \/ trần/)).toBeVisible();
+  // Khung BH02_chip_vuot_tran: câu trần hiện trong hộp cảnh báo vàng (role status), vẫn Lưu được (R-V2-11).
+  const capBox = page.getByRole('status').filter({
+    hasText: /^Trần chiết khấu mỗi dòng \d+%\. Vượt trần chỉ cảnh báo, vẫn lưu và gửi được\.$/,
+  });
+  await expect(capBox).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeEnabled();
+  await expect(row1.getByText('25%', { exact: true })).toBeVisible();
   // Chữ đơn vị của ô Số lượng không đè lên ô Giờ tặng; hai ô cùng hàng, cùng cao.
   const qty = await page.getByLabel('Số lượng dòng 1').boundingBox();
   const gift = await page.getByLabel('Giờ tặng dòng 1').boundingBox();
@@ -407,7 +520,11 @@ test('BH-02 sửa Nháp: chính sách chiết khấu, Tổng chiết khấu, T�
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   await expect(page.getByText('Đã lưu báo giá.').first()).toBeVisible();
   const view = page.getByRole('table', { name: 'Gói học' });
-  await expect(view.getByText(/5% \+ tặng 4 giờ/)).toBeVisible();
+  // Q-76 (BH02_gui): sau khi lưu, dòng xem tách cột: Giờ tặng 4, Loại chiết khấu nêu tên hai chính sách, % là tổng 25% (5% + 4/20 giờ quy ra 20%).
+  const saved = view.getByRole('row', { name: /Em Nháp Một/ });
+  await expect(saved.getByRole('cell', { name: '4', exact: true })).toBeVisible();
+  await expect(saved.getByRole('cell', { name: '25%', exact: true })).toBeVisible();
+  await expect(saved.getByRole('cell', { name: /Giảm khi đóng 6 tháng/ })).toBeVisible();
 });
 
 test('BH-02 sửa Nháp: dòng mới mặc định em đầu của cơ hội (R-TIEN-35), đổi được; chọn gói và số lượng thì tính giá', async ({
@@ -418,7 +535,7 @@ test('BH-02 sửa Nháp: dòng mới mặc định em đầu của cơ hội (R-
   await openRecord(page, setup.sale, setup.mark, seeded.code.draft);
   await page.getByRole('button', { name: 'Sửa', exact: true }).click();
   await page.getByRole('button', { name: 'Thêm dòng' }).click();
-  const row3 = page.getByRole('listitem', { name: 'Dòng 3' });
+  const row3 = page.getByRole('rowgroup', { name: 'Dòng 3' });
   await expect(page.getByRole('combobox', { name: 'Học sinh dòng 3' })).toContainText(
     'Em Nháp Một',
   );
@@ -454,7 +571,7 @@ test('BH-02 sửa Nháp: thêm quà tặng qua chính sách quà tặng; vượt
   await expectAccessible(page);
   await dialog.getByRole('button', { name: /Tặng bộ tài liệu Toán/ }).click();
   // Dòng quà đánh số tiếp theo dòng gói; chưa chọn em thì ghi "Chọn em để thêm quà".
-  const gift = page.getByRole('listitem', { name: 'Dòng 3' });
+  const gift = page.getByRole('rowgroup', { name: 'Dòng 3' });
   await expect(gift.getByText('Quà tặng', { exact: true })).toBeVisible();
   await expect(gift.getByText('TL-MATOAN')).toBeVisible();
   // Dòng quà không có giờ tặng: ô Giờ tặng để trống (không có ô nhập, không ghi 0).
@@ -474,12 +591,12 @@ test('BH-02 sửa Nháp: thêm quà tặng qua chính sách quà tặng; vượt
   await expect(gift.getByText(/không quá 1\./)).toHaveCount(0);
   // Thêm dòng gói mới sau khi đã có quà: dòng gói đứng trước dòng quà.
   await page.getByRole('button', { name: 'Thêm dòng' }).click();
-  await expect(page.getByRole('listitem', { name: 'Dòng 3' }).getByText('Chọn gói…')).toBeVisible();
+  await expect(page.getByRole('rowgroup', { name: 'Dòng 3' }).getByText('Chọn gói…')).toBeVisible();
   await expect(
-    page.getByRole('listitem', { name: 'Dòng 4' }).getByText('Quà tặng', { exact: true }),
+    page.getByRole('rowgroup', { name: 'Dòng 4' }).getByText('Quà tặng', { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole('listitem', { name: 'Dòng 3' })
+    .getByRole('rowgroup', { name: 'Dòng 3' })
     .getByRole('button', { name: 'Xoá dòng 3' })
     .click();
   // Lưu rồi xem lại: dòng quà hiện ở bản xem.
@@ -613,6 +730,19 @@ test('Tạo báo giá: nhập dòng, Lưu mới cấp mã và tạo báo giá Nh
   const setup = setupOf(testInfo.project.name);
   await openOpportunityOfQuote(page, setup, seeded.code.sent);
   await page.getByRole('button', { name: 'Tạo báo giá', exact: true }).click();
+  await expectLineGrid(page, [
+    '#',
+    'Học sinh',
+    'Gói',
+    'Hình thức',
+    'Số lượng',
+    'Đơn vị',
+    'Giờ tặng',
+    'Đơn giá',
+    'Chiết khấu',
+    'Tổng %',
+    'Thành tiền',
+  ]);
   await page.getByRole('button', { name: 'Gói dòng 1' }).click();
   await page
     .getByRole('dialog', { name: 'Chọn gói' })
@@ -625,12 +755,30 @@ test('Tạo báo giá: nhập dòng, Lưu mới cấp mã và tạo báo giá Nh
   await expect(page).toHaveURL(/\/crm\/bao-gia\/tao\?co-hoi=/);
   await page.getByLabel('Số lượng dòng 1').fill('3');
   await expect(page.locator('p', { hasText: 'Tổng cộng báo giá' })).toContainText('660.000 đ');
+  // Chip Ưu đãi linh hoạt (R-V2-45, Q-151): thêm bằng "Thêm", gõ % ngay trong chip; vượt hạn mức 5% thì chữ đỏ dưới chip và Lưu mờ.
+  await page.getByRole('button', { name: 'Thêm chiết khấu dòng 1' }).click();
+  await page
+    .getByRole('dialog', { name: 'Chọn chính sách chiết khấu' })
+    .getByLabel(/Ưu đãi linh hoạt/)
+    .check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Áp dụng' }).click();
+  const chipInput = page.getByLabel('Mức Ưu đãi linh hoạt dòng 1 (%)');
+  await chipInput.fill('9');
+  await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeDisabled();
+  // Dấu phẩy thập phân: 5,5 vượt hạn mức 5%; 1,5 hợp lệ.
+  await chipInput.fill('5,5');
+  await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toBeVisible();
+  await chipInput.fill('3');
+  await expect(page.getByText('Ưu đãi linh hoạt tối đa 5%')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Lưu', exact: true })).toBeEnabled();
+  await expect(page.getByRole('cell', { name: '3%', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Lưu', exact: true }).click();
   // Lưu xong: bản ghi Nháp có mã báo giá, mở ở trang bản ghi.
   await expect(page.getByText(/^Đã tạo báo giá BG-/).first()).toBeVisible();
   await expect(page).toHaveURL(/\/crm\/bao-gia\/[0-9a-f-]{36}$/);
   await expect(page.getByRole('heading', { level: 2, name: /^BG-/ })).toBeVisible();
   const view = page.getByRole('table', { name: 'Gói học' });
-  await expect(view.getByText('3 giờ')).toBeVisible();
+  await expect(view.getByRole('cell', { name: '3', exact: true })).toBeVisible();
   await expect(view.getByText('Em Đã Gửi')).toBeVisible();
 });

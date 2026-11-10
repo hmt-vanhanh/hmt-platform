@@ -84,7 +84,7 @@ grant execute on function pg_temp.o(text), pg_temp.q(text) to public;
 create function pg_temp.mk(p_key text, p_phone text, p_lines jsonb) returns jsonb language plpgsql as $$
 declare r jsonb;
 begin
-  r := app.create_order_from_opportunity(pg_temp.oid(p_phone), p_lines);
+  r := app.create_order_from_opportunity(pg_temp.oid(p_phone), p_lines, null, true);
   insert into os values (p_key, (r ->> 'id')::uuid, r ->> 'code');
   return r;
 end $$;
@@ -205,8 +205,8 @@ select pg_temp.mk('a3', '0900009001', jsonb_build_array(pg_temp.line(pg_temp.ps(
 select is(pg_temp.err($$select app.save_order(pg_temp.o('a3'), jsonb_build_array(pg_temp.line(pg_temp.ps('0900009001', 1), 'LC-TOAN-K09', 'OFF', 10) || jsonb_build_object('class_id', gen_random_uuid())))$$),
           'HMT_THIEU_NGAY_VAO_LOP', 'R-GD-06: chọn lớp mà không có ngày vào lớp thì chặn');
 select is(pg_temp.err($$select app.save_order(pg_temp.o('a3'), jsonb_build_array(pg_temp.line(pg_temp.ps('0900009001', 1), 'LC-TOAN-K09', 'OFF', 10)
-          || jsonb_build_object('class_id', gen_random_uuid(), 'enrol_start_date', current_date + 3)))$$), 'HMT_LOP_CHUA_CO_BANG',
-          'R-GD-08: kiểm lớp khi lưu (bảng lớp chưa có thì báo rõ, chờ P5b)');
+          || jsonb_build_object('class_id', gen_random_uuid(), 'enrol_start_date', current_date + 3)))$$), 'HMT_LOP_KHONG_TIM_THAY',
+          'R-GD-08: kiểm lớp khi lưu (lớp không có thì báo không tìm thấy, từ migration 101)');
 select is(pg_temp.err($$select app.save_order(pg_temp.o('a3'), jsonb_build_array(pg_temp.line(pg_temp.ps('0900009001', 1), 'LC-TOAN-K09', 'OFF', 20)))$$), null, 'Đơn thẳng: lưu lại dòng mới (giờ đổi)');
 select is((select total_amount from app.sales_order where id = pg_temp.o('a3')), 4400000::bigint, 'Đơn thẳng lưu lại tính lại tổng (20 giờ)');
 select is(pg_temp.err($$select app.save_order(pg_temp.o('a3'), '[]'::jsonb)$$), 'HMT_DON_KHONG_DONG', 'Đơn thẳng lưu mà xoá hết dòng thì chặn');
@@ -238,7 +238,9 @@ select ok(pg_temp.msg($$select app.submit_order(pg_temp.o('b2'))$$) like '%Dòng
 select pg_temp.claims(pg_temp.uid('sales1b'), 'aal1');
 select pg_temp.mk('c1', '0900009006', jsonb_build_array(pg_temp.line(pg_temp.ps('0900009006', 1), 'LC-TOAN-K09', 'OFF', 10)));
 select app.save_order(pg_temp.o('c1'), null, pg_temp.term('CHIA_3_DOT'));
+select pg_temp.sudo($$update app.user_role set is_active = false where role_code = 'BRANCH_MANAGER'$$); -- R-V2-12: cơ sở chưa có Trưởng cơ sở nào thì mới chặn
 select is(pg_temp.err($$select app.submit_order(pg_temp.o('c1'))$$), 'HMT_KHONG_CO_QUAN_LY', 'R-HT-06: không có quản lý trực tiếp (không phải Trưởng cơ sở) thì không trình được');
+select pg_temp.sudo($$update app.user_role set is_active = true where role_code = 'BRANCH_MANAGER'$$);
 -- Đ205: quản lý đã chốt không có quyền Duyệt đơn.
 select pg_temp.claims(pg_temp.uid('sales1c'), 'aal1');
 select pg_temp.mk('d1', '0900009004', jsonb_build_array(pg_temp.line(pg_temp.ps('0900009004', 1), 'LC-TOAN-K09', 'OFF', 10)));

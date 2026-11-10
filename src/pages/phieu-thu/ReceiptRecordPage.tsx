@@ -13,7 +13,7 @@ import { useAccess } from '../../nav/AccessContext';
 import { DetailField, RecordDetail } from '../../record/Detail';
 import { Button } from '../../ui/Button';
 import { Table } from '../../ui/Data';
-import { ReasonDialog } from '../../ui/Dialogs';
+import { ConfirmDialog, ReasonDialog } from '../../ui/Dialogs';
 import { Spinner, StateView } from '../../ui/Feedback';
 import { TextField } from '../../ui/Field';
 import { Combobox, DateInput, MoneyInput, type ComboOption } from '../../ui/Inputs';
@@ -21,15 +21,20 @@ import { Select, Tabs, type MenuItem } from '../../ui/Overlays';
 import type { StageStep } from '../../ui/Stage';
 import { useToast } from '../../ui/toastContext';
 import { NARROW_TABLE, useMedia } from '../../ui/useMedia';
+import type { FieldFormat } from '../../features/chatter/entries';
+import { RecordChatter } from '../../features/chatter/RecordChatter';
 import { useOrder } from '../don-hang/useOrderData';
+import { receiptEventEntries } from './receiptEventEntries';
 import { formatPhone } from '../lead/leadFormat';
 import { useLeadCatalogs } from '../lead/useCatalogs';
 import {
-  EVENT_TEXT,
   draftOf,
+  editedSinceRejection,
   inputOf,
+  lastRejection,
   reasonText,
   receiptSteps,
+  rejectedByAccountant,
   type ReceiptDraft,
 } from './receiptRecord';
 import type { ReceiptRecord } from './receiptTypes';
@@ -88,6 +93,8 @@ export function ReceiptRecordPage() {
   return <ReceiptView key={query.data.id} record={query.data} />;
 }
 
+const RECEIPT_CHANGE_FORMAT = { labels: {} } satisfies FieldFormat;
+
 function ReceiptView({ record }: { record: ReceiptRecord }) {
   const openFrom = useNavigateFrom();
   const supabase = useDb();
@@ -102,7 +109,7 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [warnings, setWarnings] = useState<string[]>([]);
-  const [dialog, setDialog] = useState<'reject' | 'cancel' | null>(null);
+  const [dialog, setDialog] = useState<'reject' | 'cancel' | 'resubmit' | null>(null);
   const [dialogError, setDialogError] = useState<string | null>(null);
   useCrumbTail(record.code);
 
@@ -141,6 +148,22 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
       },
       'Đã lưu phiếu thu.',
     );
+
+  // Q-58 (R-TIEN-06): phiếu vừa bị từ chối mà chưa sửa gì thì hỏi lại trước khi trình (không chặn); đã sửa hoặc chưa từng bị từ chối thì trình thẳng.
+  const rejection = lastRejection(record);
+  const edited = editedSinceRejection(record);
+  const submitNow = () =>
+    run(
+      'gui',
+      async () => {
+        await submitReceipt(supabase, record.id);
+      },
+      'Đã trình quản lý duyệt.',
+    );
+  function requestSubmit() {
+    if (rejection && !edited) setDialog('resubmit');
+    else void submitNow();
+  }
 
   const menu: MenuItem[] = can('huy')
     ? [
@@ -354,6 +377,8 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
         dirty={editing}
         saving={busy === 'save'}
         readOnly={!canEdit}
+        showEdit={canEdit}
+        menuWhileEditing
         onEdit={() => {
           setDraft(draftOf(record));
           setEditing(true);
@@ -376,21 +401,18 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
           <span className="flex flex-wrap items-center gap-2">
             {can('gui') && (
               <Button
-                variant="primary"
+                variant={editing ? 'secondary' : 'primary'}
                 loading={busy === 'gui'}
                 disabled={editing}
-                onClick={() =>
-                  void run(
-                    'gui',
-                    async () => {
-                      await submitReceipt(supabase, record.id);
-                    },
-                    'Đã trình quản lý duyệt.',
-                  )
-                }
+                onClick={requestSubmit}
               >
-                Trình quản lý
+                {rejection ? 'Trình lại' : 'Trình quản lý'}
               </Button>
+            )}
+            {can('gui') && editing && (
+              <span className="text-caption text-fg-label">
+                Lưu hoặc Huỷ rồi mới trình quản lý.
+              </span>
             )}
             {can('duyet_quan_ly') && (
               <Button
@@ -469,8 +491,17 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
             onOpen: () => undefined,
           },
         ]}
-        asideLabel="Lịch sử xử lý"
-        aside={<Timeline record={record} />}
+        aside={
+          <RecordChatter
+            entityType="RECEIPT"
+            entityId={record.id}
+            createdText="Tạo phiếu thu."
+            // Mọi thay đổi của phiếu đã có mục riêng từ sự kiện (Q-52): nhật ký thay đổi không hiện trường nào để khỏi lặp.
+            format={RECEIPT_CHANGE_FORMAT}
+            events={receiptEventEntries(record.events)}
+            canWrite
+          />
+        }
       >
         <div className="flex flex-col gap-4">
           <Banner record={record} />
@@ -570,6 +601,25 @@ function ReceiptView({ record }: { record: ReceiptRecord }) {
             .finally(() => setBusy(null));
         }}
       />
+      <ConfirmDialog
+        open={dialog === 'resubmit'}
+        onOpenChange={(o) => !o && setDialog(null)}
+        title={`Trình lại phiếu thu ${record.code}`}
+        description="Phiếu thu chưa sửa từ lần bị từ chối. Vẫn trình?"
+        note={
+          (rejection
+            ? `Lần từ chối: ${formatDate(rejection.event.at)}, ${rejection.event.by_name ?? 'Hệ thống'}${rejectedByAccountant(record) ? ' (Kế toán)' : ''}${rejection.event.note ? `, lý do ${rejection.event.note}` : ''}. `
+            : '') +
+          'Không chặn: bấm Vẫn trình thì phiếu thu đi lại như bình thường, lịch sử ghi “Gửi lại, chưa sửa từ lần bị từ chối”.' +
+          (rejectedByAccountant(record) ? ' Trình lại sẽ đi từ bước quản lý duyệt.' : '')
+        }
+        confirmLabel="Vẫn trình"
+        cancelLabel="Quay lại sửa"
+        onConfirm={() => {
+          setDialog(null);
+          void submitNow();
+        }}
+      />
       <ReasonDialog
         open={dialog === 'cancel'}
         onOpenChange={(o) => !o && setDialog(null)}
@@ -645,12 +695,11 @@ function ReceiverPicker({
 }
 
 function Banner({ record }: { record: ReceiptRecord }) {
-  const last = [...record.events].reverse().find((e) => e.event_code === 'TU_CHOI');
   if (record.status_code === 'DA_GUI')
     return (
       <Notice>
-        Đã trình, chờ quản lý duyệt. Trong lúc chờ không sửa được; còn Huỷ được khi phiếu chưa
-        duyệt.
+        Đã trình, chờ {record.approval_route === 'TRUONG_CS' ? 'Trưởng cơ sở' : 'quản lý'} duyệt.
+        Trong lúc chờ không sửa được; còn Huỷ được khi phiếu chưa duyệt.
       </Notice>
     );
   if (record.status_code === 'CHO_KE_TOAN')
@@ -674,28 +723,7 @@ function Banner({ record }: { record: ReceiptRecord }) {
         {record.cancel_note ? ` · ${record.cancel_note}` : ''}. Chỉ còn xem.
       </Notice>
     );
-  if (last)
-    return (
-      <Notice
-        tone="danger"
-        title="Phiếu bị từ chối"
-      >{`${last.by_name ?? ''}, ${formatDate(last.at)}: “${last.note ?? ''}”. Sửa rồi bấm Trình lại; phiếu đi lại từ bước quản lý.`}</Notice>
-    );
   return null;
-}
-
-function Timeline({ record }: { record: ReceiptRecord }) {
-  return (
-    <ul className="flex flex-col gap-2 p-3 text-body">
-      {[...record.events].reverse().map((e, i) => (
-        <li key={`${e.at}-${i}`} className="flex flex-col">
-          <b>{EVENT_TEXT[e.event_code] ?? e.event_code}</b>
-          <span className="text-caption text-fg-muted">{`${formatDateTime(e.at)} · ${e.by_name ?? 'Hệ thống'}`}</span>
-          {e.note && <span>{e.note}</span>}
-        </li>
-      ))}
-    </ul>
-  );
 }
 
 function Notice({

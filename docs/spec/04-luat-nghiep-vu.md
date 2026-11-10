@@ -78,7 +78,7 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-TIEN-11 | Giá online đang dùng: lớp chung mọi môn, mọi khối 120.000 đ/giờ; VIP 1:1 và 1:2 môn Toán 500.000 đ/giờ, môn khác 400.000 đ/giờ; VIP nhóm nhỏ và kèm riêng chỉ bán offline. (Dữ liệu bảng giá, không phải luật trong code.) | [CHỐT] |
 | R-TIEN-12 | Không có giá OMO. Lớp OMO nhận cả học sinh online và offline; **hình thức học thuộc về ghi danh**, mỗi em trả giá theo hình thức của mình. Hình thức chọn trên dòng báo giá/đơn, chép sang ghi danh. | [CHỐT] |
 | R-TIEN-13 | Cơ sở dữ liệu tự tính lại giá và thành tiền; không tin con số giao diện gửi lên. | [CHỐT] |
-| R-TIEN-14 | Đơn hàng chụp lại đơn giá, chiết khấu, số giờ tại lúc tạo. Đổi bảng giá sau đó không làm đổi đơn cũ. (26/10) Đơn tạo từ báo giá sao nguyên đơn giá, chiết khấu, số giờ đã đóng băng lúc Gửi (R-TIEN-05), không tính lại, kể cả khi báo giá đã quá hạn; chỉ báo giá Đã gửi mới chuyển được đơn. Đơn tạo thẳng từ cơ hội tính theo bảng giá và chính sách hiệu lực ngày tạo đơn. | [CHỐT] |
+| R-TIEN-14 | Đơn hàng chụp lại đơn giá, chiết khấu, số giờ tại lúc tạo. Đổi bảng giá sau đó không làm đổi đơn cũ. (26/10) Đơn tạo từ báo giá sao nguyên đơn giá, chiết khấu, số giờ đã đóng băng lúc Gửi (R-TIEN-05), không tính lại, kể cả khi báo giá đã quá hạn; chỉ báo giá Đã gửi mới chuyển được đơn. Đơn tạo thẳng từ cơ hội tính theo bảng giá và chính sách hiệu lực ngày tạo đơn. | [CHỐT] | **(06/11, B1, Q-31)** Đơn **Nháp** chuyển từ báo giá được **sửa như đơn Nháp thường** (số giờ, hình thức, chính sách chiết khấu, bỏ dòng), tính lại theo ngày tính giá của đơn (ngày của báo giá); lưu mà có đổi thì nhật ký ghi "Đơn đã sửa so với báo giá <mã>" kèm giá trị cũ, mới và hộp Duyệt hiện dòng này cho người duyệt; không chặn. **(07/11)** Báo giá chỉ là giấy in gửi phụ huynh, chuyển lên đơn là đi tắt: **đóng băng chỉ áp dụng lúc chuyển báo giá thành đơn (sao nguyên đơn giá, chiết khấu, số giờ), không áp dụng sau khi sửa đơn**; dòng được sửa tính lại theo bảng giá tại ngày tính giá của đơn. Luật khoá cũ (chỉ đổi lớp, ngày vào lớp) xuất phát từ chính R-TIEN-14 và R-TIEN-05; anh chốt bỏ khoá này cho đơn Nháp.
 | R-TIEN-15 | **(12/10)** Loại gói (danh mục khoá): `LC` lớp chung, `VIP` VIP 1:1 và 1:2 (chung giá), `VNN` VIP nhóm nhỏ, `KR` kèm riêng, `DV` dịch vụ (tính theo tháng), `TL` tài liệu (tính theo bộ). **Một gói có hai giá** (offline, online); hình thức chọn trên dòng đơn (R-TIEN-12). Gói có thể áp cho một khối hoặc một nhóm khối. `DV`, `TL` không có giá online, không có quỹ giờ, không sinh ghi danh. | [CHỐT] |
 
 ### 2.3 Đóng tiền từng phần, cấp giờ
@@ -103,10 +103,12 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-TIEN-36 | **(19/10)** **Giờ mua và giờ tặng trên dòng do nhân viên điền** (gói không cố định số giờ). Thành tiền = giờ mua × đơn giá; máy chủ tính lại (R-TIEN-13). Giờ tặng tính vào trần chiết khấu 20% (R-TIEN-29). Mức tối đa của chính sách đã chọn vẫn được kiểm. | [CHỐT] |
 | R-TIEN-37 | **(26/10)** Thành tiền dòng báo giá và đơn làm tròn đến đồng (nửa đồng làm tròn lên). Tiền chiết khấu làm tròn xuống đồng. Thành tiền sau chiết khấu = thành tiền − tiền chiết khấu. | [CHỐT] |
 | R-TIEN-38 | **(26/10)** Huỷ đơn: người lập huỷ được khi đơn Nháp; khi đơn Đã trình hoặc Đã duyệt thì người duyệt đã chốt lúc trình huỷ được (Admin huỷ thay khi vắng, như R-HT-06). Chỉ huỷ được khi đơn chưa có phiếu thu. Bắt buộc chọn lý do huỷ từ danh mục lý do huỷ đơn (lý do "Khác" bắt buộc ghi chú). Đơn huỷ trả các dòng về báo giá (R-TIEN-02). | [CHỐT] |
-| R-TIEN-39 | (28/10) Tạo đơn hàng thẳng từ cơ hội (không qua báo giá) mà cơ hội đã có đơn Nháp thì cảnh báo kèm mã đơn Nháp cũ; người dùng chọn Mở đơn cũ, hoặc Vẫn tạo (xác nhận lần hai). Không áp cho đơn tạo từ báo giá (R-TIEN-02 đã chặn một dòng nằm trong hai đơn sống). Đơn Nháp không dùng nữa thì Huỷ (R-CRM-19). | [CHỐT] |
+| R-TIEN-39 | (28/10) Tạo đơn hàng thẳng từ cơ hội (không qua báo giá) mà cơ hội đã có đơn Nháp thì cảnh báo kèm mã đơn Nháp cũ; người dùng chọn Mở đơn cũ, hoặc Vẫn tạo (xác nhận lần hai). Không áp cho đơn tạo từ báo giá (R-TIEN-02 đã chặn một dòng nằm trong hai đơn sống). Đơn Nháp không dùng nữa thì Huỷ (R-CRM-19). | [CHỐT; anh OK ĐƯA VÀO LUẬT 10/11, Q-181] |
 | R-TIEN-40 | **Mã giao dịch của phiếu thu không bắt buộc** với mọi hình thức (tiền mặt, chuyển khoản, quẹt thẻ): ô vẫn có để điền; Kế toán thấy khi duyệt và có thể từ chối nếu thiếu. (Anh Trường chốt 06/11/2026, Q-B1; canvas TC02_nhap_loi vẽ bắt buộc, làm theo anh.) | [CHỐT 06/11] |
 
 ## 3. Ghi danh, xếp lớp, quỹ giờ
+
+> Đã làm (DB): migration 101 (ghi danh, dòng xếp lớp, sổ giờ, cấp giờ theo tiền, xếp lớp, điều chỉnh giờ), migration 102 (trừ giờ khi Done). Chưa làm: bảo lưu, dừng, hoàn phí, chuyển phí, tái tục (ticket A1). Xem `docs/nghiep-vu/dao-tao-d1-lop-ghi-danh-buoi.md`.
 
 | Mã | Luật | |
 |---|---|---|
@@ -131,6 +133,8 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 
 ## 4. Lớp học
 
+> Đã làm (DB): migration 100 (lớp, thời khoá biểu, nhóm lớp, duyệt, sinh buổi). Chưa làm: bảng khung chương trình (R-LOP-07), kiểm môn theo khối (R-LOP-14, [CHỜ]).
+
 | Mã | Luật | |
 |---|---|---|
 | R-LOP-01 | Lớp đi qua các bước duyệt: Nháp → Đã trình → Đã xác nhận → Đã duyệt → Đã đóng; nhánh Từ chối (quay về Nháp được) và Huỷ. Đường đi: Nháp→[Đã trình, Huỷ]; Đã trình→[Đã xác nhận, Từ chối, Nháp, Huỷ]; Đã xác nhận→[Đã duyệt, Từ chối, Nháp, Huỷ]; Đã duyệt→[Đã đóng, Huỷ]; Từ chối→[Nháp, Huỷ]. **(26/10)** Đã trình và Đã xác nhận có thêm đường về Nháp (Đưa về Nháp); người trình và quản lý cơ sở đều bấm được. Đã duyệt huỷ được khi chưa có buổi Hoàn thành (R-LOP-04). | [CHỐT] |
@@ -150,6 +154,8 @@ Tổng hợp các luật nghiệp vụ đã chốt với anh Trường (cập nh
 | R-LOP-15 | **(17/10)** **Mã lớp cũ.** Theo luật chung về mã cũ ở spec 02 (cột `legacy_ref`, tìm kiếm được, hiện nhỏ dưới mã mới), màn chi tiết lớp (LOP-02) hiện rõ ô **"Mã cũ (Sheet)"** cạnh mã lớp; ô tìm của danh sách lớp (LOP-01) gõ mã cũ ra đúng lớp. Người dùng thường không sửa; **đợt chuyển dữ liệu từ Google Sheet điền**, Admin sửa được khi điền sai (ghi nhật ký). Mã mới vẫn là mã chính. Khác với "tên chung của nhóm" (R-LOP-14). | [CHỐT] |
 
 ## 5. Buổi học, danh sách, trừ giờ
+
+> Đã làm (DB): migration 102 (chốt danh sách, tự chốt/tự Done viết sẵn hàm, huỷ buổi, sửa sau Done, dời, dạy thay). Chưa làm: yêu cầu học bù, củng cố, bổ trợ, học thử; lịch pg_cron.
 
 ### 5.1 Loại buổi và tình trạng buổi
 | Mã | Luật | |
@@ -313,16 +319,21 @@ Lộ trình: ticket **đề nghị** làm ở giai đoạn 2 (cùng chuyển l�
 | Mã | Luật | |
 |---|---|---|
 | R-HT-01 | Admin làm được mọi màn, mọi việc **không dính tiền** ở mọi cơ sở, kể cả làm thay khi người phụ trách vắng: duyệt yêu cầu buổi, đơn hàng, lớp, ticket; lịch sử ghi "Admin duyệt thay". **Việc tiền** (duyệt phiếu thu, đảo khoản, phiếu chi) Admin **không duyệt trực tiếp** (giữ chốt 10/10): kế toán vắng thì Admin gán tạm vai trò Kế toán cho người làm thay, có nhật ký, **có thời hạn**. (Chốt lại chiều 12/10; bản 12/10 đầu ghi Admin duyệt cả phiếu thu, đảo khoản.) | [CHỐT] |
-| R-HT-02 | **(04/11: xem R-V2-10; CS3 nay hiện trong ô chọn cơ sở)** Ô chọn cơ sở khi xem dữ liệu nghiệp vụ không có CS3 Hội sở; riêng màn người dùng có CS3 (nhân viên Hội sở thuộc CS3). Công tắc tính năng không có cột CS3. | [CHỐT] |
+| R-HT-02 | **(04/11: xem R-V2-10; sửa 08/11 cho khớp)** Ô chọn cơ sở khi xem dữ liệu nghiệp vụ có đủ năm cơ sở CS1 đến CS5, kể cả CS3 (CS3 là cơ sở dạy học thường, R-V2-10). Màn người dùng cũng có CS3. Công tắc tính năng có cột CS3 (R-V2-10). | [CHỐT] |
 | R-HT-03 | Đăng nhập sai `login_lock_after_failures` (10) lần thì tạm khoá `login_lock_minutes` (15) phút; đăng nhập học sinh cũng dùng Turnstile. Thời gian tự đăng xuất là tham số theo nhóm người dùng. | [CHỐT] |
 | R-HT-04 | Danh mục lý do luôn có "Khác"; chọn "Khác" thì bắt buộc ghi chú. Danh mục "Lý do từ chối" có trường "Áp dụng cho" (báo giá, đơn, phiếu thu, lớp, ticket, yêu cầu buổi). Có danh mục riêng "Lý do đảo khoản", "Lý do khoá tài khoản", "Lý do không tái tục", "Lý do điều chỉnh giờ". Danh sách đầy đủ: `docs/spec/06-danh-muc-va-tham-so.md` mục 1. | [CHỐT] |
 | R-HT-05 | CRM ưu tiên máy tính; các màn duyệt (hàng chờ duyệt, duyệt đơn, duyệt yêu cầu buổi, duyệt ticket) và điểm danh vận hành có bố cục điện thoại. | [CHỐT] |
-| R-HT-06 | **(04/11: xem R-V2-12)** **(19/10)** **Quản lý trực tiếp và duyệt đơn:** hồ sơ nhân viên có trường "Quản lý trực tiếp" (Admin sửa). **Đơn hàng đã trình chỉ do quản lý trực tiếp của người lập duyệt**; Admin duyệt thay khi vắng (R-HT-01). Người lập là Trưởng cơ sở thì tự duyệt, lịch sử ghi "tự duyệt". Người lập không có quản lý trực tiếp (và không phải Trưởng cơ sở) thì không trình được. **Người duyệt được chốt lúc trình (chụp lại); quản lý đổi sau đó không đổi người duyệt của đơn hoặc phiếu đã trình.** Áp dụng cho đơn và cho bước quản lý của phiếu thu. Admin duyệt thay đơn khi vắng (R-HT-01); riêng phiếu thu xem R-TIEN-01. Phạm vi luật này: chỉ duyệt đơn hàng (và bước quản lý của phiếu thu, R-TIEN-01); duyệt yêu cầu buổi, ticket, lớp để sau. | [CHỐT] |
+| R-HT-06 | **(04/11: xem R-V2-12)** **(08/11: xem R-V2-41)** **(19/10)** **Quản lý trực tiếp và duyệt đơn:** hồ sơ nhân viên có trường "Quản lý trực tiếp" (Admin sửa). **Đơn hàng đã trình chỉ do quản lý trực tiếp của người lập duyệt**; Admin duyệt thay khi vắng (R-HT-01). Người lập là Trưởng cơ sở thì tự duyệt, lịch sử ghi "tự duyệt". Người lập không có quản lý trực tiếp (và không phải Trưởng cơ sở) thì không trình được. **Người duyệt được chốt lúc trình (chụp lại); quản lý đổi sau đó không đổi người duyệt của đơn hoặc phiếu đã trình.** Áp dụng cho đơn và cho bước quản lý của phiếu thu. Admin duyệt thay đơn khi vắng (R-HT-01); riêng phiếu thu xem R-TIEN-01. Phạm vi luật này: chỉ duyệt đơn hàng (và bước quản lý của phiếu thu, R-TIEN-01); duyệt yêu cầu buổi, ticket, lớp để sau. | [CHỐT] |
+| R-HT-07 | **(09/11) Múi giờ:** mọi mốc ngày (Hôm nay, Tuần này, Tháng này và tương tự) và giờ hiển thị tính theo giờ Việt Nam (UTC+7), không theo múi giờ của máy người dùng. Nguyên nhân chốt: CI đỏ do lệch ngày lúc 00:00–07:00 giờ Việt Nam (máy CI ở UTC còn ở ngày hôm trước; lịch hẹn vừa tạo cho "Hôm nay" biến mất khỏi danh sách lọc "Tuần này"). Đã làm: ngày lịch của các mốc nhanh (`datePresetRange`) theo giờ Việt Nam. Còn lại, chờ làm sau: nửa đêm 00:00 của mốc vẫn theo múi giờ máy (xem mục 13). | [CHỐT] |
 | R-CRM-24 | **(16/10 tối)** **Vai trò ADMIN luôn giữ đủ quyền phân hệ Quản trị** (7 hành động, toàn hệ thống); lần lưu ma trận nào bỏ hoặc thu hẹp quyền này thì báo lỗi `HMT_ADMIN_GIU_QUYEN_QUAN_TRI` và hoàn tác cả lần lưu. Đã làm ở PR 6e (#33). | [CHỐT] |
 
 ## 13. Còn mở
 
 Luật mới phát sinh thì thêm vào đúng mục, đánh dấu [CẦN CHỐT] cho tới khi anh Trường quyết. Các mục đang chờ anh quyết nằm ngay dưới.
+
+**Việc làm sau, chưa làm (anh OK 09/11, Q-171):** theo R-HT-07, ranh giới 00:00 của các mốc ngày (`datePresetRange` và nơi dùng nó) hiện vẫn là nửa đêm theo múi giờ máy, mới đúng ngày lịch Việt Nam; máy ở múi giờ khác có thể lệch trong 7 giờ đầu ngày. Cần đổi sang 00:00 giờ Việt Nam (dùng `vnDayBounds`) và đổi cách hiển thị ngày (`formatDmy`...) cho khớp; làm thành PR riêng, có kiểm thử ở nhiều múi giờ.
+
+**Đã làm (10/11, Q-172, theo R-HT-07):** "hôm nay" ở trang bản ghi Đơn hàng (`todayKey`) và ở Calendar (ô "Hôm nay", ô tô sáng ngày hiện tại) lấy theo ngày Việt Nam, không theo UTC hay múi giờ máy. Chưa làm: lưới Calendar và các sự kiện vẫn nhóm theo ngày lịch của máy (chung phần Q-171).
 
 **Chờ anh quyết, chưa đưa vào luật (17/10):**
 - R-GD-07 (thời hạn gói): một ghi danh một lớp nên mỗi lớp có ngày hết hạn riêng; chưa đổi chữ.
@@ -361,7 +372,7 @@ Giao diện Báo giá, Đơn hàng, Phiếu thu: anh sẽ điều chỉnh, **ch�
 | Mã | Luật | |
 |---|---|---|
 | R-V2-11 | **Trần chiết khấu 20% chỉ cảnh báo, không chặn** ở mọi bước (đã có bước quản lý và kế toán duyệt). Thay R-TIEN-29 ("vượt trần phải quản lý cơ sở duyệt") và ô tích đồng ý khi duyệt (Đ102). | [CHỐT]; **hoãn** (04/11): anh trả lời cùng yêu cầu chỉnh Báo giá, Đơn hàng, Phiếu thu, trước 08/11. Chưa làm phần trần chiết khấu | **Đã làm cho Đơn hàng (migration 077, 06/11):** bỏ ô tích đồng ý ở Trình và Duyệt; hộp Duyệt (BH-07) cảnh báo dòng vượt trần; nhật ký sự kiện Duyệt ghi người duyệt và tổng % dòng vượt; trần đọc từ tham số `discount_total_cap_percent` (đã có, không tạo trùng `tran_chiet_khau_tong`). Báo giá, Phiếu thu còn chờ.
-| R-V2-12 | **Duyệt đơn:** quản lý trực tiếp của người lập; người lập không có quản lý trực tiếp thì **Trưởng cơ sở** duyệt (thay "không trình được" ở R-HT-06). | [CHỐT] |
+| R-V2-12 | **Duyệt đơn:** quản lý trực tiếp của người lập; người lập không có quản lý trực tiếp thì **Trưởng cơ sở** duyệt (thay "không trình được" ở R-HT-06) (xem R-V2-41). | [CHỐT] |
 | R-V2-13 | **Trạng thái đơn:** Nháp, Đã gửi, Đã trình, Đã duyệt; Huỷ. Từ chối thì đơn về Nháp, lý do ghi vào ghi chú. "Hết hạn" chỉ là nhãn, sau 14 ngày kể từ lúc Gửi. | [CHỐT] trình tự; **hoãn** (04/11): nghĩa của "Đã gửi" của đơn anh trả lời cùng yêu cầu chỉnh trước 08/11; chưa thêm trạng thái |
 | R-V2-14 | **Trạng thái phiếu thu:** Nháp, Đã gửi, Chờ kế toán, Đã duyệt; Huỷ. Hai bước duyệt như R-TIEN-01 (đổi tên "Đã trình" thành "Đã gửi"). | [CHỐT] |
 | R-V2-15 | Phiếu thu chỉ tạo từ đơn, **trừ "Thu nợ đầu kỳ"**: CSKH tạo, kế toán duyệt, không cần đơn, số tiền không vượt nợ còn lại; duyệt xong ghi khoản tiền vào và giảm nợ đầu kỳ. Bổ sung ngoại lệ của R-TIEN-02. **Không qua quản lý trực tiếp:** CSKH tạo, kế toán duyệt. | [CHỐT 04/11] |
@@ -382,6 +393,11 @@ Giao diện Báo giá, Đơn hàng, Phiếu thu: anh sẽ điều chỉnh, **ch�
 | R-V2-38 | **Dấu "Đã xuất"** (xuất nhận xét ra PDF hoặc ảnh, GV07X): lưu cờ trong DB, **một cờ cho mỗi em mỗi buổi**, không làm lịch sử; chỉ để nhìn, không ràng buộc nghiệp vụ. | [CHỐT 04/11] |
 | R-V2-39 | **Mức gợi ý lời nhắn phụ huynh:** ngưỡng là tham số Cài đặt (buổi thường: điểm trung bình tiêu chí đã đánh giá, thang 1 đến 5, từ 4,5 / 3,5 / 2,5; buổi kiểm tra: điểm tổng ÷ tối đa từ 90% / 75% / 50%); **so sánh trên điểm chưa làm tròn**. Bộ 24 mẫu câu (2 loại buổi × 4 mức × 3 câu) là **danh mục nạp sẵn, Admin sửa được**. Cố định, không dùng AI; điểm trung bình chỉ dùng nội bộ. | [CHỐT 04/11] |
 | R-V2-40 | **Phase này giáo viên tự xuất PDF hoặc ảnh và tự gửi tay vào group Zalo lớp chung** (file tạo trên trình duyệt, không lưu lên máy chủ). Gửi tự động và nút Chia sẻ là phase sau, không làm. **Bỏ danh sách "Nhận xét chờ gửi" (CS-16): CSKH không tham gia** (thay R-V2-22 và R-CS-13). | [CHỐT 04/11] |
+| R-V2-41 | **Duyệt khi người lập chưa có quản lý trực tiếp:** Trưởng cơ sở duyệt (đơn và bước quản lý của phiếu thu). Cơ sở có nhiều Trưởng cơ sở thì **không chốt một người**: mọi Trưởng cơ sở của cơ sở đó duyệt được, ai duyệt trước thì có hiệu lực, người khác không còn thấy chứng từ trong hàng chờ. Cơ sở chưa có Trưởng cơ sở nào thì **chặn** (`HMT_KHONG_CO_QUAN_LY`), báo rõ lý do. Mất hết Trưởng cơ sở sau khi chứng từ đã trình: chứng từ chờ; Admin đặt lại Trưởng cơ sở thì chứng từ route `TRUONG_CS` tự có người duyệt. Thay "không trình được" của R-HT-06; làm rõ R-V2-12. Nguồn: Q-114, Q-115, Q-117, Q-120 (08/11). | [CHỐT 08/11] Đã làm: migration 083 (PR #200) |
+| R-V2-42 | **Danh mục Giai đoạn cơ hội (và Giai đoạn lead):** nhóm con **chỉ đổi tên** ở màn Danh mục; thêm hoặc ngừng nhóm con chỉ làm bằng migration. Sửa `docs/spec/06` dòng 11 (và dòng 10) cho khớp. Nguồn: Q-122 (08/11). | [CHỐT 08/11] Đã làm: migration 084 (PR #201) |
+| R-V2-43 | **Ngừng mục cha thì kênh con tự ẩn khỏi ô chọn khi tạo hoặc sửa;** trạng thái từng kênh con giữ nguyên; Dùng lại mục cha thì kênh con đang dùng hiện lại. Bộ lọc danh sách vẫn liệt kê đủ kênh để lọc dữ liệu cũ: **bộ lọc liệt kê cả kênh đã Ngừng, kèm nhãn "(ngừng)"**; ô chọn khi tạo hoặc sửa không có kênh Ngừng. Bản ghi cũ vẫn hiện giá trị hiện có. Nguồn: Q-116, Q-119, Q-127 (08/11). | [CHỐT 08/11] Đã làm (PR #201, commit 6eb4c32): ô chọn ẩn kênh con; bộ lọc liệt kê cả kênh Ngừng kèm nhãn "(ngừng)" |
+| R-V2-44 | **Chưa có luật (việc chờ):** phiếu thu route quản lý mà người đã chốt bị khoá thì Admin không có đường thay (Admin không duyệt tiền, R-HT-01). Nguồn: Q-120 (08/11). | [CHỜ] |
+| R-V2-45 | **Ưu đãi linh hoạt:** chip "Ưu đãi linh hoạt" trên dòng báo giá và dòng đơn. Nhân viên nhập % tay, không cần lý do; ai có quyền lên đơn đều dùng được. Hạn mức mỗi dòng mặc định 5%, Admin sửa trong Cài đặt (`flexible_discount_max_percent`, khoảng 0 đến 20%, không ghi đè theo cơ sở). Nhập quá hạn mức thì máy chủ từ chối với câu "Ưu đãi linh hoạt tối đa N%". Tính vào trần 20% (cộng dồn với chiết khấu khác và giờ tặng quy ra %), vượt trần chỉ cảnh báo (R-V2-11). Nhật ký đơn ghi ai nhập bao nhiêu % trên dòng nào. Nguồn: Q-141 (08/11); tài liệu `docs/nghiep-vu/bang-nhom-b-ban-hang-thu-chi.md` mục 4. | [CHỐT 08/11, Q-141] |
 
 ### 14.5 Aftersale
 | Mã | Luật | |

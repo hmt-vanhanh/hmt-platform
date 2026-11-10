@@ -144,6 +144,7 @@ export function RecordDetail({
   mode,
   dirty = false,
   saving = false,
+  saveDisabled = false,
   onEdit,
   onSave,
   onCancel,
@@ -153,6 +154,9 @@ export function RecordDetail({
   pager,
   onRefresh,
   readOnly = false,
+  editLabel = 'Sửa',
+  showEdit,
+  menuWhileEditing = false,
   stage,
   stageNote,
   stageShowCode = true,
@@ -172,6 +176,8 @@ export function RecordDetail({
   /** Có thay đổi chưa lưu: rời trang thì hỏi (CHUNG-26). */
   dirty?: boolean | undefined;
   saving?: boolean | undefined;
+  /** Nút Lưu mờ khi dữ liệu đang sửa chưa hợp lệ (ví dụ vượt hạn mức Ưu đãi linh hoạt, Q-151). */
+  saveDisabled?: boolean | undefined;
   onEdit: () => void;
   onSave: () => void;
   onCancel: () => void;
@@ -183,6 +189,12 @@ export function RecordDetail({
   onRefresh?: (() => void) | undefined;
   /** Chỉ đọc (bản "Đã gộp", hoặc người xem không có quyền Sửa): ẩn Sửa và các nút cạnh Sửa, khoá thanh giai đoạn. */
   readOnly?: boolean | undefined;
+  /** Chữ nút Sửa ở thanh tiêu đề (Đơn hàng: "Sửa đơn"). */
+  editLabel?: string | undefined;
+  /** Hiện nút Sửa; mặc định theo `!readOnly`. Đơn hàng, Phiếu thu khoá thanh giai đoạn (readOnly) nhưng vẫn hiện nút Sửa khi có quyền. */
+  showEdit?: boolean | undefined;
+  /** Menu Hành động vẫn hiện khi đang sửa (Đơn hàng, Phiếu thu: canvas BH05_nhap_sua, TC02_nhap_sua). Màn khác ẩn như cũ. */
+  menuWhileEditing?: boolean | undefined;
   stage?:
     | {
         steps: StageStep[];
@@ -214,7 +226,13 @@ export function RecordDetail({
         <h1 className="mr-1 font-display text-h2">{kind}</h1>
         {editing ? (
           <>
-            <Button variant="primary" icon="checkMark" loading={saving} onClick={onSave}>
+            <Button
+              variant="primary"
+              icon="checkMark"
+              loading={saving}
+              disabled={saveDisabled}
+              onClick={onSave}
+            >
               Lưu
             </Button>
             <Button onClick={onCancel} disabled={saving}>
@@ -223,9 +241,9 @@ export function RecordDetail({
           </>
         ) : (
           <>
-            {!readOnly && (
+            {(showEdit ?? !readOnly) && (
               <Button variant="primary" icon="edit" onClick={onEdit}>
-                Sửa
+                {editLabel}
               </Button>
             )}
             {headerActions}
@@ -237,7 +255,7 @@ export function RecordDetail({
               Đính kèm ({attachments.count})
             </Button>
           )}
-          {menu && !editing && (
+          {menu && (menuWhileEditing || !editing) && (
             <DropdownMenu
               trigger={
                 <Button variant="text" icon="chevronDown">
@@ -296,7 +314,8 @@ export function RecordDetail({
           {(businessActions || subStage) && (
             <div
               className={cn(
-                'flex flex-wrap items-center gap-2 rounded-box border border-border bg-surface p-3',
+                // empty:hidden: không có nút nghiệp vụ nào thì không dựng thanh trắng giữa Stage và nút liên quan (khung BH02_sua, BH02_don, BH05_* không vẽ thanh này).
+                'flex flex-wrap items-center gap-2 rounded-box border border-border bg-surface p-3 empty:hidden',
                 creating && 'opacity-50',
               )}
               {...(creating ? { inert: true } : {})}

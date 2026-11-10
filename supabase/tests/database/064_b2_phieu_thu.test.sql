@@ -13,6 +13,13 @@ exception when others then
   get stacked diagnostics v_hint = pg_exception_hint, v_state = returned_sqlstate;
   return case when v_hint like 'HMT\_%' then v_hint else v_state end;
 end $$;
+create function pg_temp.msg(p_sql text) returns text language plpgsql as $$
+begin
+  execute p_sql;
+  return null;
+exception when others then
+  return sqlerrm;
+end $$;
 create function pg_temp.claims(p_user uuid, p_aal text) returns void language plpgsql security definer as $$
 declare v_result jsonb;
 begin
@@ -94,7 +101,7 @@ select pg_temp.sudo($$update app.opportunity set stage_code = 'L8', substage_cod
 create function pg_temp.mkorder(p_key text, p_phone text, p_lines jsonb, p_term text) returns void language plpgsql as $$
 declare v jsonb;
 begin
-  v := app.create_order_from_opportunity(pg_temp.oid(p_phone), p_lines);
+  v := app.create_order_from_opportunity(pg_temp.oid(p_phone), p_lines, null, true);
   insert into os values (p_key, (v ->> 'id')::uuid);
   perform app.save_order((v ->> 'id')::uuid, null, pg_temp.term(p_term));
 end $$;
@@ -174,6 +181,16 @@ select is((select count(*)::int from app.receipt_event where receipt_id = pg_tem
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 select app.submit_receipt(pg_temp.r('p1'));
 select is(pg_temp.rst('p1'), 'DA_GUI', 'TD14: gửi lại đi lại từ bước quản lý (không nhảy thẳng tới kế toán)');
+select is((select note from app.receipt_event where receipt_id = pg_temp.r('p1') and event_code = 'GUI' order by seq desc limit 1), 'Gửi lại, chưa sửa từ lần bị từ chối',
+          'Q-58: gửi lại chưa sửa từ lần bị từ chối thì sự kiện Gửi ghi rõ, không chặn');
+select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
+select app.reject_receipt(pg_temp.r('p1'), 'Cần sửa ghi chú');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select app.save_receipt(pg_temp.r('p1'), '{"amount": 1000000, "payment_method_code": "CHUYEN_KHOAN", "txn_ref": "GD001"}');
+select app.submit_receipt(pg_temp.r('p1'));
+select is((select note from app.receipt_event where receipt_id = pg_temp.r('p1') and event_code = 'GUI' order by seq desc limit 1), null,
+          'Q-58: đã sửa sau lần từ chối thì sự kiện Gửi không có ghi chú "chưa sửa"');
+select is(pg_temp.rst('p1'), 'DA_GUI', 'Q-58: gửi lại sau khi sửa vẫn đi từ bước quản lý');
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
 select app.approve_receipt_manager(pg_temp.r('p1'));
 
@@ -292,6 +309,38 @@ select is(app.receipt_receiver_options('Giả sales1', 5) -> 0 ->> 'same_branch'
 select is((select count(*)::int from jsonb_array_elements(app.receipt_receiver_options('hs', 20)) e where e ->> 'name' = 'Giả hs'), 0, 'Không có tài khoản học sinh trong ô người nhận');
 select pg_temp.claims(pg_temp.uid('teacher1'), 'aal1');
 select is(pg_temp.err($$select app.receipt_receiver_options(null, 5)$$), 'HMT_KHONG_CO_QUYEN', 'Giáo viên không chọn người nhận tiền');
+
+-- ================= Ghi chú và hoạt động của phiếu thu (Q-52, migration 080) =================
+-- Quyền xem giống hệt đơn hàng: Phiếu thu · Xem ở cơ sở của phiếu; Kế toán (toàn hệ thống) và Admin thấy mọi cơ sở.
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select is(pg_temp.err($$select app.record_history('RECEIPT', pg_temp.r('p1'))$$), null, 'Q-52: Sale cùng cơ sở xem được lịch sử thay đổi của phiếu thu');
+select is(pg_temp.err($$select app.add_note('RECEIPT', pg_temp.r('p1'), 'Đã nhận tiền mặt')$$), null, 'Q-52: Sale cùng cơ sở viết được ghi chú trên phiếu thu');
+select pg_temp.claims(pg_temp.uid('sales5'), 'aal1');
+select is(pg_temp.err($$select app.record_history('RECEIPT', pg_temp.r('p1'))$$), 'HMT_KHONG_CO_QUYEN', 'Q-52 chặn: Sale cơ sở khác không xem được lịch sử phiếu thu');
+select is((select count(*)::int from app.note where entity_type = 'RECEIPT' and entity_id = pg_temp.r('p1')), 0, 'Q-52 chặn: Sale cơ sở khác không đọc được ghi chú phiếu thu');
+select pg_temp.claims(pg_temp.uid('ke'), 'aal2');
+select is(pg_temp.err($$select app.record_history('RECEIPT', pg_temp.r('p1'))$$), null, 'Q-52: Kế toán (toàn hệ thống) xem được ghi chú và lịch sử phiếu thu');
+select is((select count(*)::int from app.note where entity_type = 'RECEIPT' and entity_id = pg_temp.r('p1')), 1, 'Q-52: Kế toán đọc được ghi chú Sale đã viết');
+
+-- ================= Q-63: người duyệt bị khoá khác với người duyệt thiếu quyền (migration 082) =================
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select pg_temp.mkr('p9', 'd1', '{"amount": 100000, "payment_method_code": "TIEN_MAT"}');
+select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
+select app.admin_set_locked(pg_temp.uid('bm1'), true, 'thử Q-63');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p9'))$$), 'HMT_NGUOI_DUYET_BI_KHOA', 'Q-63 chặn: gửi phiếu thu khi quản lý bị khoá báo mã riêng');
+select is(pg_temp.msg($$select app.submit_receipt(pg_temp.r('p9'))$$), 'Quản lý trực tiếp của người lập đang bị khoá nên chưa trình được. Nhờ Admin mở khoá hoặc đặt lại Quản lý trực tiếp.',
+          'Q-63: câu báo lỗi khi quản lý bị khoá');
+select is(pg_temp.rst('p9'), 'NHAP', 'Q-63: bị chặn thì phiếu vẫn Nháp');
+select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
+select app.admin_set_locked(pg_temp.uid('bm1'), false, null);
+select pg_temp.sudo($$select set_config('hmt.manager', 'on', true)$$);
+select pg_temp.sudo($$update app.user_account set manager_id = (select id from pg_temp.u where key = 'sales5') where id = (select id from pg_temp.u where key = 'sales1')$$);
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p9'))$$), 'HMT_NGUOI_DUYET_THIEU_QUYEN', 'Q-63: quản lý không bị khoá nhưng thiếu quyền Duyệt phiếu thu giữ mã và câu cũ');
+select pg_temp.sudo($$select set_config('hmt.manager', 'on', true)$$);
+select pg_temp.sudo($$update app.user_account set manager_id = (select id from pg_temp.u where key = 'bm1') where id = (select id from pg_temp.u where key = 'sales1')$$);
+select is(pg_temp.err($$select app.submit_receipt(pg_temp.r('p9'))$$), null, 'Q-63: đặt lại quản lý hợp lệ thì gửi được');
 
 select * from finish();
 rollback;

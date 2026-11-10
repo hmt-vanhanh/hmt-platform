@@ -5,40 +5,77 @@
 // Bán hàng đang bật (Đ173), máy chủ kiểm lại. Điện thoại chỉ đọc (Đ248): ẩn Trình, Huỷ.
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
+import type { FieldFormat } from '../../features/chatter/entries';
 import { RecordChatter } from '../../features/chatter/RecordChatter';
 import { useNavigateFrom } from '../../layout/crumbTrail';
 import { useCrumbTail } from '../../layout/CrumbTail';
 import { useAuth } from '../../lib/auth/authContext';
 import { HmtError, errorOf, useDb, useIntSetting } from '../../lib/db';
-import { formatDate, formatDateTime, formatMoney, formatNumber } from '../../lib/format';
+import { formatDate, formatMoney, formatNumber } from '../../lib/format';
+import { vnDayBounds } from '../../lib/vnDay';
 import { useAccess } from '../../nav/AccessContext';
 import { DetailField, RecordDetail } from '../../record/Detail';
 import { Button } from '../../ui/Button';
 import { Table, Tag, type TagTone } from '../../ui/Data';
-import { Spinner, StateView } from '../../ui/Feedback';
-import { ReasonDialog } from '../../ui/Dialogs';
-import { Tabs, type MenuItem } from '../../ui/Overlays';
+import { LineTable, type LineColumn } from '../../ui/LineTable';
+import { Alert, Spinner, StateView } from '../../ui/Feedback';
+import { ConfirmDialog, ReasonDialog } from '../../ui/Dialogs';
+import { Select, Tabs, type MenuItem } from '../../ui/Overlays';
 import type { StageStep } from '../../ui/Stage';
 import { useToast } from '../../ui/toastContext';
 import { NARROW_TABLE, useMedia } from '../../ui/useMedia';
-import { discountText, quantityText } from '../bao-gia/quoteRecord';
+import { quantityText } from '../bao-gia/quoteRecord';
+import { percentText } from '../bao-gia/quotePreview';
 import { formatPhone } from '../lead/leadFormat';
 import { useLeadCatalogs } from '../lead/useCatalogs';
 import {
-  approverWarning,
+  approverLine,
+  waitingApproverName,
+  submitBlockOf,
   canCancelOrder,
   canSubmitOrder,
+  editedSinceRejection,
   errorLineNumbers,
-  expectedApproverText,
   lastRejection,
   orderSteps,
 } from './orderRecord';
-import type { OrderEvent, OrderInstallment, OrderLine, OrderRecord } from './orderTypes';
-import { cancelOrder, submitOrder, useOrder, useRefreshOrder } from './useOrderData';
+import type { OrderInstallment, OrderLine, OrderRecord } from './orderTypes';
+import {
+  cancelOrder,
+  editOrder,
+  submitOrder,
+  useOrder,
+  useOrderEditOptions,
+  useRefreshOrder,
+} from './useOrderData';
+import { OrderEditLines } from './OrderEditLines';
+import { QuotePackageDialog } from '../bao-gia/QuotePackageDialog';
+import { useOpportunityStudents } from '../bao-gia/useQuoteData';
+import { orderEventEntries, reasonLine } from './orderEventEntries';
+import {
+  type AddedLine,
+  type LineDraft,
+  type OrderDraft,
+  addedError,
+  flexibleLimitError,
+  allRemoved,
+  buildEdits,
+  draftOf,
+  hasChanges,
+  lineError,
+} from './orderEdit';
 import { ApproveOrderDialog, RejectOrderDialog } from './OrderApproveDialogs';
-import { capPercentText, overCapLines } from './orderApprove';
+import {
+  capPercentText,
+  orderCapText,
+  overCapLines,
+  roundOne,
+  totalPercentText,
+} from './orderApprove';
 import { CreateReceiptDialog } from '../phieu-thu/CreateReceiptDialog';
 import { useOrderPayment, useReceiptPage } from '../phieu-thu/useReceiptData';
+
+const ORDER_CHANGE_FORMAT = { labels: {} } satisfies FieldFormat;
 
 const STATUS_TONE: Record<string, TagTone> = {
   NHAP: 'neutral',
@@ -48,22 +85,6 @@ const STATUS_TONE: Record<string, TagTone> = {
 };
 
 /** Tên cột (get_order → nhật ký) hiện cho người dùng trong lịch sử thay đổi. */
-const ORDER_FIELD_LABELS: Record<string, string> = {
-  status_code: 'Tình trạng',
-  total_amount: 'Tổng tiền',
-  payment_term_id: 'Điều khoản thanh toán',
-  cancel_reason_code: 'Lý do huỷ',
-  cancel_note: 'Ghi chú huỷ',
-};
-
-const EVENT_TEXT: Record<OrderEvent['event_code'], string> = {
-  TAO: 'Tạo đơn',
-  TRINH: 'Trình duyệt',
-  DUYET: 'Duyệt',
-  TU_CHOI: 'Từ chối',
-  HUY: 'Huỷ đơn',
-};
-
 export function OrderRecordPage() {
   const { id } = useParams<{ id: string }>();
   const query = useOrder(id);
@@ -116,6 +137,13 @@ function OrderView({ record }: { record: OrderRecord }) {
   const [receiptOpen, setReceiptOpen] = useState(false);
   const [approveOpen, setApproveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [pickOpen, setPickOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
+  const [draft, setDraft] = useState<OrderDraft | null>(null);
+  const [confirmUnedited, setConfirmUnedited] = useState(false);
+  const editOptions = useOrderEditOptions(editing);
   const cap = useIntSetting('discount_total_cap_percent');
   const paymentQuery = useOrderPayment(record.status_code === 'DA_DUYET' ? record.id : undefined);
   const receiptsQuery = useReceiptPage({ order_id: record.id }, 'created_desc', 0, 1);
@@ -131,8 +159,11 @@ function OrderView({ record }: { record: OrderRecord }) {
   const branchName =
     access.teachingBranches.find((b) => b.code === record.branch_code)?.name ?? undefined;
   const rejection = lastRejection(record);
-  const approverText = expectedApproverText(record);
-  const warning = approverWarning(record);
+  // Q-77: MỘT dòng cạnh nút Trình thay cho hai khối cũ; bị chặn thì nút mờ.
+  const approverText = approverLine(record, (claims?.userId ?? '') === record.created_by);
+  const submitBlocked = submitBlockOf(record) !== null;
+  // Dòng thời gian bên phải (Q-48, Q-51): sự kiện của đơn, mỗi lần lưu một mục.
+  const eventEntries = orderEventEntries(record.events, catalogs.name);
   const steps: StageStep[] = orderSteps(record).map((code) => ({ code, label: statusName(code) }));
 
   // Quyền đọc từ ma trận quyền (không viết cứng vai trò); công tắc Bán hàng kiểm ở đây, máy chủ kiểm lại (Đ173).
@@ -164,6 +195,122 @@ function OrderView({ record }: { record: OrderRecord }) {
     : [];
   const errorLines = submitError ? errorLineNumbers(submitError.message) : [];
 
+  // Đơn Nháp sửa được khi người xem có quyền Sửa (can_submit cùng điều kiện quyền, trạng thái, công tắc), máy tính; điện thoại chỉ đọc (Đ248).
+  const canEdit = record.status_code === 'NHAP' && record.can_submit && !phone;
+  // Em của cơ hội để chọn cho dòng mới thêm khi sửa (Q-67); đơn không sinh từ cơ hội thì không thêm dòng được.
+  const students = useOpportunityStudents(
+    record.opportunity_id ?? '',
+    editing && record.opportunity_id !== null,
+  );
+  const fixedPolicyIds = new Set(
+    (editOptions.data?.policies ?? []).filter((p) => p.fixed_value).map((p) => p.id),
+  );
+  const initialTermId =
+    (editOptions.data?.terms ?? []).find((t) => t.name === record.payment_term_name)?.id ?? '';
+  const todayKey = vnDayBounds().dateKey; // Ngày hôm nay theo giờ Việt Nam (R-HT-07), không theo UTC hay múi giờ máy
+  const edited = editedSinceRejection(record);
+
+  function startEdit() {
+    setEditError(null);
+    setDraft(draftOf(record, initialTermId, fixedPolicyIds));
+    setEditing(true);
+    setTab('lines');
+  }
+  const patchLine = (lineNo: number, patch: Partial<LineDraft>) =>
+    setDraft((prev) =>
+      prev
+        ? { ...prev, lines: { ...prev.lines, [lineNo]: { ...prev.lines[lineNo]!, ...patch } } }
+        : prev,
+    );
+  const patchAdded = (key: string, patch: Partial<AddedLine>) =>
+    setDraft((prev) =>
+      prev
+        ? { ...prev, added: prev.added.map((a) => (a.key === key ? { ...a, ...patch } : a)) }
+        : prev,
+    );
+  const removeAdded = (key: string) =>
+    setDraft((prev) => (prev ? { ...prev, added: prev.added.filter((a) => a.key !== key) } : prev));
+  function addPackage(pkg: {
+    id: string;
+    code: string;
+    name: string;
+    package_type_code: string;
+    prices: Record<string, number>;
+  }) {
+    const modes = Object.keys(pkg.prices);
+    const only = students.data?.length === 1 ? (students.data[0]?.id ?? '') : '';
+    setDraft((prev) =>
+      prev
+        ? {
+            ...prev,
+            added: [
+              ...prev.added,
+              {
+                key: `new-${Date.now()}-${prev.added.length}`,
+                studentId: only,
+                packageId: pkg.id,
+                packageCode: pkg.code,
+                packageName: pkg.name,
+                packageTypeCode: pkg.package_type_code,
+                discounts: [],
+                mode: modes[0] ?? '',
+                modes,
+                quantity: null,
+              },
+            ],
+          }
+        : prev,
+    );
+    setPickOpen(false);
+  }
+  // Vượt hạn mức Ưu đãi linh hoạt: nút Lưu mờ (Q-151), chữ đỏ ở chip của dòng.
+  const limitBlocked =
+    draft !== null &&
+    (Object.values(draft.lines).some(
+      (l) =>
+        !l.removed && flexibleLimitError(l.discounts, editOptions.data?.policies ?? []) !== null,
+    ) ||
+      draft.added.some(
+        (a) => flexibleLimitError(a.discounts, editOptions.data?.policies ?? []) !== null,
+      ));
+  const draftInvalid =
+    draft !== null &&
+    (Object.values(draft.lines).some((l) => lineError(l) !== null) ||
+      draft.added.some((a) => addedError(a) !== null) ||
+      limitBlocked ||
+      allRemoved(draft));
+  const dirty = draft !== null && hasChanges(record.lines, draft, initialTermId, fixedPolicyIds);
+
+  async function saveEdit() {
+    if (!draft || saving || draftInvalid) return;
+    setSaving(true);
+    setEditError(null);
+    try {
+      const edits = buildEdits(record.lines, draft, fixedPolicyIds);
+      const termChanged = draft.termId !== initialTermId && draft.termId !== '';
+      if (edits.length === 0 && !termChanged) {
+        setEditing(false);
+        return;
+      }
+      await editOrder(supabase, record.id, edits, termChanged ? draft.termId : null);
+      await refresh();
+      setEditing(false);
+      setDraft(null);
+      toast({ title: 'Đã lưu đơn.' });
+    } catch (e) {
+      // Lỗi nghiệp vụ (HMT_*) hiện thẳng câu tiếng Việt của máy chủ, giữ nguyên bản đang sửa.
+      setEditError(errorOf(e).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Q-29: đơn vừa bị từ chối mà chưa sửa gì thì hỏi lại trước khi trình; đã sửa hoặc chưa từng bị từ chối thì trình thẳng.
+  function requestSubmit() {
+    if (rejection && !edited) setConfirmUnedited(true);
+    else void submit();
+  }
+
   async function submit() {
     if (submitting) return;
     setSubmitting(true);
@@ -182,7 +329,7 @@ function OrderView({ record }: { record: OrderRecord }) {
     }
   }
 
-  const lineColumns = [
+  const lineColumns: LineColumn<OrderLine>[] = [
     {
       key: 'student',
       header: 'Học sinh',
@@ -208,53 +355,138 @@ function OrderView({ record }: { record: OrderRecord }) {
           <span className="text-fg-muted">Chưa có học sinh</span>
         ),
     },
-    { key: 'product', header: 'Sản phẩm', cell: (l: OrderLine) => l.package_name },
+    {
+      key: 'product',
+      header: 'Sản phẩm',
+      truncate: 'max-w-64',
+      title: (l: OrderLine) => l.package_name,
+      cell: (l: OrderLine) => l.package_name,
+    },
     {
       key: 'mode',
       header: 'Hình thức',
       cell: (l: OrderLine) => (l.line_kind === 'GIFT' ? '—' : modeName(l.delivery_mode_code)),
     },
+    // Mã lớp, Ngày vào lớp để trống chờ phân hệ Đào tạo (canvas BH05_nhap_xem, Q-50).
+    { key: 'class', header: 'Mã lớp', cell: () => <span className="text-fg-muted">—</span> },
+    { key: 'start', header: 'Ngày vào lớp', cell: () => <span className="text-fg-muted">—</span> },
     {
       key: 'quantity',
+      align: 'right',
       header: 'Số lượng',
       cell: (l: OrderLine) => <span className="tabular">{quantityText(l)}</span>,
     },
     {
       key: 'price',
+      align: 'right',
       header: 'Đơn giá',
       cell: (l: OrderLine) => <span className="tabular">{formatNumber(l.unit_price)}</span>,
     },
     {
-      key: 'discount',
+      key: 'discount-type',
       header: 'Chiết khấu',
+      // Chip một hàng (canvas BH05 xem): tên chính sách kèm mức đã áp; quà tặng ghi tên chính sách quà.
       cell: (l: OrderLine) => {
-        const text = discountText(l);
+        const chips =
+          l.line_kind === 'GIFT'
+            ? [l.gift_policy_name ?? 'Quà tặng']
+            : l.discounts.map((d) =>
+                d.kind === 'GIFT_HOURS'
+                  ? // Khung BH05_nhap_xem: chip giờ tặng ghi số giờ và % quy ra (máy chủ trả gift_percent): "Tên (2 giờ) 8,3%".
+                    `${d.policy_name} (${percentText(d.applied_value)} giờ) ${percentText(roundOne(l.gift_percent))}%`
+                  : `${d.policy_name} ${percentText(d.applied_value)}%`,
+              );
+        return chips.length === 0 ? (
+          '—'
+        ) : (
+          <span className="flex items-center gap-1.5 whitespace-nowrap">
+            {chips.map((c) => (
+              <span key={c} className="rounded-tag bg-surface-subtle px-2 py-0.5 text-caption">
+                {c}
+              </span>
+            ))}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'discount',
+      align: 'right',
+      header: 'Tổng %',
+      cell: (l: OrderLine) => {
+        const text = totalPercentText(l);
         return text === '' ? '—' : text;
       },
     },
     {
       key: 'reduction',
+      align: 'right',
       header: 'Giảm',
       cell: (l: OrderLine) => <span className="tabular">{formatNumber(l.discount_amount)}</span>,
     },
     {
       key: 'total',
+      align: 'right',
       header: 'Thành tiền',
       cell: (l: OrderLine) => <span className="tabular">{formatNumber(l.line_total)}</span>,
     },
   ];
 
+  const modeOptions = catalogs.options('STUDY_MODE');
+  // Khung BH05_chip_vuot_tran, BH05_nhap_xem (Q-163): câu trần luôn hiện dưới bảng dòng ở cả Xem và Sửa; hộp vàng chỉ khi bản ĐÃ LƯU vượt trần
+  // (Tổng % chỉ cập nhật khi Lưu, Q-157). N đọc từ tham số discount_total_cap_percent.
+  const capNote = record.lines.some((l) => l.over_cap) ? (
+    <Alert tone="warning">{orderCapText(cap)}</Alert>
+  ) : (
+    <p className="text-caption text-fg-muted">{orderCapText(cap)}</p>
+  );
   const lines = (
     <div className="flex flex-col gap-3">
-      <Table<OrderLine>
-        caption="Dòng đơn"
-        rows={record.lines}
-        rowKey={(l) => l.id}
-        rowLabel={(l) => `Dòng ${l.line_no}`}
-        columns={lineColumns}
-        empty={<p className="px-4 py-6 text-center text-fg-muted">Đơn chưa có dòng nào.</p>}
-      />
-      <dl className="ml-auto flex w-full max-w-sm flex-col gap-1 text-body">
+      {editing && draft && (
+        <>
+          {editError && (
+            <Notice tone="danger" title="Chưa lưu được">
+              {editError}
+            </Notice>
+          )}
+          {record.quotation_code && (
+            <Notice tone="warning">
+              Đơn chuyển từ báo giá {record.quotation_code}: sửa số giờ, hình thức, chiết khấu, bỏ
+              dòng, thêm dòng được. Lưu thì nhật ký ghi “Đơn đã sửa so với báo giá” kèm giá trị cũ,
+              mới. Giá niêm yết giữ theo ngày của báo giá.
+            </Notice>
+          )}
+          <OrderEditLines
+            lines={record.lines}
+            draft={draft}
+            onChange={patchLine}
+            policies={editOptions.data?.policies ?? []}
+            modes={modeOptions}
+            branchId={record.branch_id}
+            today={todayKey}
+            stale={dirty}
+            students={students.data ?? []}
+            onAdd={() => setPickOpen(true)}
+            onChangeAdded={patchAdded}
+            onRemoveAdded={removeAdded}
+          />
+          {capNote}
+        </>
+      )}
+      {!(editing && draft) && (
+        <LineTable<OrderLine>
+          caption="Dòng đơn"
+          scrollFocusable
+          rows={record.lines}
+          rowKey={(l) => l.id}
+          columns={lineColumns}
+          empty={<p className="px-4 py-6 text-center text-fg-muted">Đơn chưa có dòng nào.</p>}
+        />
+      )}
+      {!(editing && draft) && capNote}
+      <dl
+        className={`ml-auto flex w-full max-w-sm flex-col gap-1 text-body ${editing && dirty ? 'opacity-50' : ''}`}
+      >
         <TotalRow label="Tổng niêm yết" value={formatMoney(record.gross_total)} />
         <TotalRow
           label="Tổng chiết khấu"
@@ -338,37 +570,26 @@ function OrderView({ record }: { record: OrderRecord }) {
     </div>
   );
 
-  const history = (
-    <section className="flex flex-col gap-1.5">
-      <h3 className="text-caption font-semibold tracking-wide text-fg-muted uppercase">
-        Lịch sử xử lý
-      </h3>
-      <ul className="flex flex-col gap-1 text-body">
-        {[...record.events]
-          .sort((a, b) => a.seq - b.seq)
-          .map((e) => (
-            <li key={e.seq} className="flex flex-wrap gap-x-2">
-              <b>{EVENT_TEXT[e.event_code]}</b>
-              <span className="text-fg-muted">
-                {`${formatDateTime(e.created_at)} · ${e.actor_name ?? 'Hệ thống'}${e.on_behalf ? ' (thay người duyệt)' : ''}`}
-              </span>
-              {eventReason(e, catalogs.name) && <span>{eventReason(e, catalogs.name)}</span>}
-            </li>
-          ))}
-      </ul>
-    </section>
-  );
-
   return (
     <>
       <RecordDetail
         kind="Đơn hàng"
         title={record.code}
-        mode="view"
-        onEdit={() => undefined}
-        onSave={() => undefined}
-        onCancel={() => undefined}
+        mode={editing ? 'edit' : 'view'}
+        dirty={editing && dirty}
+        saving={saving}
+        saveDisabled={limitBlocked}
+        onEdit={startEdit}
+        onSave={() => void saveEdit()}
+        onCancel={() => {
+          setEditing(false);
+          setDraft(null);
+          setEditError(null);
+        }}
         readOnly
+        showEdit={canEdit}
+        editLabel="Sửa đơn"
+        menuWhileEditing
         stageShowCode={false}
         stage={{
           steps,
@@ -382,10 +603,30 @@ function OrderView({ record }: { record: OrderRecord }) {
           <>
             {record.status_code === 'NHAP' && (
               <span className="flex flex-wrap items-center gap-2">
+                {/* Q-49 (canvas BH05_nhap_xem, BH05_nhap_sua): Sửa đơn, Lưu, Huỷ, Hành động ở thanh tiêu đề; hàng này chỉ có nút chuyển giai đoạn.
+                    Đang sửa: nút khoá, ghi "Lưu hoặc Huỷ rồi mới trình duyệt". Đơn đã bị từ chối: nút đổi chữ thành "Trình lại". */}
                 {canSubmit && (
-                  <Button variant="primary" loading={submitting} onClick={() => void submit()}>
-                    Trình duyệt
+                  <Button
+                    variant={editing ? 'secondary' : 'primary'}
+                    loading={submitting}
+                    disabled={editing}
+                    // Q-77: bị chặn thì nút mờ (aria-disabled) nhưng vẫn bấm được để máy chủ nêu lý do bằng câu tiếng Việt; dòng bên cạnh đã nói trước.
+                    aria-disabled={submitBlocked || undefined}
+                    className={submitBlocked ? 'opacity-55' : undefined}
+                    onClick={requestSubmit}
+                  >
+                    {rejection ? 'Trình lại' : 'Trình duyệt'}
                   </Button>
+                )}
+                {editing && canSubmit && (
+                  <span className="text-caption text-fg-label">
+                    Lưu hoặc Huỷ rồi mới trình duyệt.
+                  </span>
+                )}
+                {!editing && rejection && canSubmit && (
+                  <span className="text-caption text-fg-label">
+                    Nhánh khác: Từ chối · bị từ chối thì về Nháp, sửa rồi trình lại
+                  </span>
                 )}
                 {approverText && <span className="text-caption text-fg-label">{approverText}</span>}
               </span>
@@ -456,17 +697,10 @@ function OrderView({ record }: { record: OrderRecord }) {
             entityType="SALES_ORDER"
             entityId={record.id}
             createdText="Tạo đơn hàng."
-            format={{
-              labels: ORDER_FIELD_LABELS,
-              value: (column, value) => {
-                if (column === 'total_amount' && typeof value === 'number')
-                  return formatMoney(value);
-                if (column === 'status_code' && typeof value === 'string') return statusName(value);
-                if (column === 'cancel_reason_code' && typeof value === 'string')
-                  return catalogs.name('ORDER_CANCEL_REASON', value) ?? value;
-                return null;
-              },
-            }}
+            // Mọi thay đổi quan trọng của đơn (tình trạng, tổng tiền, điều khoản, lý do huỷ) đã có mục riêng từ sự kiện (Q-51): nhật ký thay đổi
+            // không hiện trường nào nữa để khỏi lặp.
+            format={ORDER_CHANGE_FORMAT}
+            events={eventEntries}
             canWrite
           />
         }
@@ -482,13 +716,8 @@ function OrderView({ record }: { record: OrderRecord }) {
           )}
           {record.status_code === 'DA_TRINH' && (
             <Notice>
-              Đơn đã trình, chờ {record.approver_name ?? 'người duyệt'} duyệt. Trong lúc chờ không
-              sửa được dòng.
-            </Notice>
-          )}
-          {rejection && (
-            <Notice tone="danger" title="Đơn bị từ chối">
-              {`${rejection.actor_name ?? ''}, ${formatDate(rejection.created_at)}: “${eventReason(rejection, catalogs.name)}”. Sửa rồi bấm Trình lại.`}
+              Đơn đã trình, chờ {waitingApproverName(record) ?? 'người duyệt'} duyệt. Trong lúc chờ
+              không sửa được dòng.
             </Notice>
           )}
           {record.status_code === 'HUY' && (
@@ -511,11 +740,6 @@ function OrderView({ record }: { record: OrderRecord }) {
                   Thử lại
                 </Button>
               )}
-            </Notice>
-          )}
-          {warning && (
-            <Notice tone="warning" title="Cần xử lý trước khi trình">
-              {warning}
             </Notice>
           )}
           {record.status_code === 'NHAP' && record.has_incomplete_students && (
@@ -601,7 +825,7 @@ function OrderView({ record }: { record: OrderRecord }) {
                   value={
                     record.approved_at
                       ? `${record.approved_by_name ?? ''} · ${formatDate(record.approved_at)}${record.approved_on_behalf ? ' (duyệt thay)' : ''}`
-                      : (record.approver_name ?? '')
+                      : (waitingApproverName(record) ?? '')
                   }
                 />
                 <DetailField
@@ -612,8 +836,21 @@ function OrderView({ record }: { record: OrderRecord }) {
                 <DetailField
                   label="Điều khoản thanh toán"
                   hint="danh mục cấu hình; lịch đợt ở tab Thanh toán"
-                  mode="view"
+                  mode={editing ? 'edit' : 'view'}
                   value={record.payment_term_name ?? 'Thanh toán một lần'}
+                  editor={
+                    <Select
+                      label="Kiểu thanh toán"
+                      value={draft?.termId ?? ''}
+                      placeholder="Chọn điều khoản"
+                      onChange={(v) => setDraft((prev) => (prev ? { ...prev, termId: v } : prev))}
+                      options={(editOptions.data?.terms ?? []).map((t) => ({
+                        value: t.id,
+                        label: t.name,
+                      }))}
+                      className="w-full"
+                    />
+                  }
                 />
               </dl>
             </div>
@@ -637,9 +874,34 @@ function OrderView({ record }: { record: OrderRecord }) {
               },
             ]}
           />
-          {history}
         </div>
       </RecordDetail>
+      <ConfirmDialog
+        open={confirmUnedited}
+        onOpenChange={setConfirmUnedited}
+        title={`Trình lại đơn ${record.code}`}
+        description="Đơn chưa sửa từ lần bị từ chối. Vẫn trình?"
+        note={
+          (rejection
+            ? `Lần từ chối: ${formatDate(rejection.created_at)}, ${rejection.actor_name ?? 'Hệ thống'}, “${reasonLine(rejection, catalogs.name)}”. `
+            : '') +
+          'Không chặn: bấm Vẫn trình thì đơn đi lại như bình thường, lịch sử ghi “Trình lại, chưa sửa từ lần bị từ chối”.'
+        }
+        confirmLabel="Vẫn trình"
+        cancelLabel="Quay lại sửa"
+        onConfirm={() => {
+          setConfirmUnedited(false);
+          void submit();
+        }}
+      />
+      {record.opportunity_id && (
+        <QuotePackageDialog
+          open={pickOpen}
+          onOpenChange={setPickOpen}
+          opportunityId={record.opportunity_id}
+          onPick={addPackage}
+        />
+      )}
       <ApproveOrderDialog
         record={record}
         open={approveOpen}
@@ -750,11 +1012,3 @@ function Notice({
 }
 
 /** Lý do của một sự kiện: tên lý do trong danh mục kèm ghi chú. */
-function eventReason(
-  e: OrderEvent,
-  name: (catalog: string, code: string | null | undefined) => string | undefined,
-): string {
-  const catalog = e.event_code === 'HUY' ? 'ORDER_CANCEL_REASON' : 'REJECT_REASON';
-  const reason = e.reason_code ? (name(catalog, e.reason_code) ?? e.reason_code) : '';
-  return [reason, e.note].filter(Boolean).join(': ');
-}
