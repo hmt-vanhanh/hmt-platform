@@ -55,3 +55,6 @@ Do Chat chốt, chỉ là cách hiển thị, chưa ghi vào `docs/spec/04`; đ�
 - Nhãn lớp ở các màn buổi học và lớp: "môn + mã lớp".
 - BUOI-12: nút "Nhắc GV" tạm mờ vì cổng giáo viên chưa có hộp thông báo (làm sau 17/11); hàm ghi thông báo vẫn có ở cơ sở dữ liệu.
 - BH-08 Chọn lớp lưu ngay khi bấm Chọn, không hoàn tác khi Huỷ Sửa đơn (ghi vào danh sách sau 17/11).
+- KH-04 tình trạng học sinh: có ghi danh Chờ xếp lớp, Đã xếp lớp hoặc Đang học thì là Đang học; không thuộc nhóm đó mà có Bảo lưu thì là Bảo lưu; có ghi danh khác thì là Dừng học; chưa có ghi danh thì là Tiềm năng. «Có con đang học» của phụ huynh dùng nhóm đầu (Đang học).
+- TC-13 «Đã đóng» từng đợt: tiền vào ròng của đơn (đã trừ khoản đảo) lấp lần lượt từ đợt 1.
+- GV-08 «Nộp sau» suy từ điểm danh: có mặt buổi giao bài, vắng buổi kế tiếp, chưa có dòng kết quả.
