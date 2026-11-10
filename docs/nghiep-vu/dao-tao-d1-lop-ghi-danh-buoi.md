@@ -100,3 +100,18 @@ Luật: R-GV-08, R-GV-13, R-GIO-06, R-GIO-08, R-V2-35, R-V2-37, Q-208. Điều k
 Bảng: `session_content` (BTVN giao mới, một dòng mỗi buổi) và `session_content_line` (các dòng nội dung; dòng bị bỏ đặt `is_active = false`).
 
 Điều kiện Done (`session_pending_reason`): buổi thường cần ít nhất một dòng nội dung ở cả hai nhánh Bật và Tắt của `session_done_requires_review`; buổi Kiểm tra không đòi dòng nội dung, chỉ giữ điều kiện cấu hình điểm của D2.
+
+## GV-08 · Chấm BTVN buổi trước (migration 121)
+
+Luật: R-GV-10, R-GV-11, R-GV-12, R-GV-08, R-GV-13, R-GIO-06, R-V2-35. Điều kiện chặn Done theo Q-272 (chờ anh "OK ĐƯA VÀO LUẬT", chưa vào spec 04).
+
+| Hàm                                                                     | Ai                                          | Việc                                                                                                                                                                  |
+| ----------------------------------------------------------------------- | ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `homework_grading_sheet(buổi)`                                          | Điểm danh · Xem, buổi của mình              | Dữ liệu màn GV-08 một lần gọi: trạng thái (`DAU_LOP`, `KHONG_GIAO`, `CAN_CHAM`), BTVN buổi trước, em có mặt kèm kết quả, em vắng buổi này, bài Nộp sau chờ cập nhật |
+| `save_homework_grading(buổi, [{student_id, status_code, score, note, expected_version}])` | Điểm danh · Sửa, buổi Đã chốt               | Chấm em có mặt; điểm 1–5 chỉ cho Đã chấm, Làm chưa xong; lệch phiên bản dòng báo `HMT_XUNG_DOT`, cả lô không ghi                                                      |
+| `update_late_homework(buổi giao bài, em, trạng thái, điểm, ghi chú, phiên bản)` | Điểm danh · Sửa của buổi giao bài, kể cả khi buổi đã Done | Cập nhật bài đang Nộp sau (hoặc em vắng buổi chấm chưa có dòng) mà không mở lại buổi cũ                                                                      |
+| `homework_progress(buổi)`, `previous_session(buổi)`                     | nội bộ                                      | Tiến độ bước chấm BTVN cho `session_overview` và `session_pending_reason`                                                                                            |
+
+Bảng `homework_result` (một dòng mỗi em mỗi bài BTVN, có `version`). Em vắng buổi giao bài: không có dòng, màn đặt sẵn Không áp dụng và tính là đã có trạng thái. **Bài Nộp sau suy từ điểm danh:** em có mặt ở buổi giao bài, vắng buổi kế tiếp và chưa có dòng nào thì màn GV-08 liệt kê trong «Bài Nộp sau chờ cập nhật» mà không ghi dòng sẵn. Ví dụ: BTVN giao ở buổi 4, em Dũng có mặt buổi 4, vắng có phép buổi 5; ở buổi 5 em Dũng nằm ở mục «Em vắng buổi này», và từ buổi 6 trở đi nằm trong Bài Nộp sau cho tới khi giáo viên cập nhật.
+
+Điều kiện Done: tham số `session_done_requires_review` Bật và buổi trước có giao BTVN thì mọi em có mặt phải có trạng thái BTVN; Tắt thì bước này không chặn.

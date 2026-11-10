@@ -11,6 +11,10 @@ const SessionStepsPage = lazyScreen(
   () => import('../pages/gv/SessionStepsPage'),
   'SessionStepsPage',
 );
+const HomeworkGradingPage = lazyScreen(
+  () => import('../pages/gv/HomeworkGradingPage'),
+  'HomeworkGradingPage',
+);
 const SessionContentPage = lazyScreen(
   () => import('../pages/gv/SessionContentPage'),
   'SessionContentPage',
@@ -374,6 +378,7 @@ export const routes: RouteObject[] = [
           { path: 'viec-can-lam', element: <PortalTabPage title="Việc cần làm" stage={GD3} /> },
           { path: 'buoi/:sessionId', element: <SessionStepsPage /> },
           { path: 'buoi/:sessionId/noi-dung', element: <SessionContentPage /> },
+          { path: 'buoi/:sessionId/cham-btvn', element: <HomeworkGradingPage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
         ],

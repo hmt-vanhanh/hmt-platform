@@ -1,4 +1,4 @@
--- GV-08 (migration 118): chấm BTVN buổi trước, bài Nộp sau, bước chấm BTVN chặn Done khi Bật (Q-272).
+-- GV-08 (migration 121): chấm BTVN buổi trước, bài Nộp sau, bước chấm BTVN chặn Done khi Bật (Q-272).
 -- Luật: R-GV-10, R-GV-11, R-GV-12, R-GV-08, R-GV-13, R-GIO-06. Dữ liệu giả; ngày tính từ hôm nay.
 begin;
 create extension if not exists pgtap with schema extensions;
