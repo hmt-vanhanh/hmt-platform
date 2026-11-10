@@ -42,16 +42,17 @@ describe('Các bước của buổi dạy (GV-04)', () => {
     expect(steps[1]?.detail).toBe('Nhập được trước');
   });
 
-  it('đang chấm dở: điểm danh xong, nội dung xong, chấm đang làm, BTVN chưa làm', () => {
+  it('đang chấm dở: điểm danh xong, nội dung xong, chấm đang làm, BTVN buổi trước sắp có', () => {
     const steps = buildSteps({
       ...base,
       has_content: true,
       content_lines: 3,
       homework_text: 'Bài 6',
     });
-    expect(steps.map((s) => s.state)).toEqual(['DONE', 'DONE', 'DOING', 'TODO']);
+    expect(steps.map((s) => s.state)).toEqual(['DONE', 'DONE', 'DOING', 'SOON']);
     expect(steps[2]?.detail).toBe('1/3 em có mặt đã chấm đủ');
-    expect(progressOf(steps)).toEqual({ done: 2, total: 4 });
+    // Bước BTVN buổi trước "Sắp có" (GV-08 chưa xong) không tính vào y (Q-264).
+    expect(progressOf(steps)).toEqual({ done: 2, total: 3 });
   });
 
   it('buổi đầu của lớp hoặc buổi trước không giao BTVN: bước 4 bỏ qua và không tính vào tiến độ', () => {

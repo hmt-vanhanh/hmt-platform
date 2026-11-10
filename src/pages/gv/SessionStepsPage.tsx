@@ -29,6 +29,7 @@ const TONE: Record<StepState, string> = {
   TODO: 'border-border text-fg-muted',
   WAIT: 'border-border text-fg-muted',
   SKIP: 'border-border text-fg-muted',
+  SOON: 'border-border text-fg-muted',
 };
 
 /**
@@ -132,7 +133,8 @@ function Steps({ overview }: { overview: SessionOverview }) {
       <ol className="flex flex-col gap-2" aria-label="Các bước của buổi">
         {steps.map((step, index) => {
           const path = stepPath(overview.session_id, step.key);
-          const open = path && step.state !== 'WAIT' && step.state !== 'SKIP';
+          const open =
+            path && (step.state === 'TODO' || step.state === 'DOING' || step.state === 'DONE');
           return (
             <li
               key={step.key}
@@ -160,7 +162,7 @@ function Steps({ overview }: { overview: SessionOverview }) {
                 <ButtonLink to={path} size="sm">
                   Mở
                 </ButtonLink>
-              ) : step.state !== 'SKIP' && step.state !== 'WAIT' ? (
+              ) : step.state === 'TODO' || step.state === 'DOING' ? (
                 <span className="shrink-0 text-caption text-fg-muted">Sắp có</span>
               ) : null}
             </li>

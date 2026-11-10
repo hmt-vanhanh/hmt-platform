@@ -3,7 +3,7 @@
 // buổi đầu của lớp hoặc buổi trước không giao BTVN), R-GIO-08 (chưa chốt danh sách thì chưa điểm danh, chưa chấm).
 import type { SessionOverview } from './sessionContent';
 
-export type StepState = 'DONE' | 'DOING' | 'TODO' | 'WAIT' | 'SKIP';
+export type StepState = 'DONE' | 'DOING' | 'TODO' | 'WAIT' | 'SKIP' | 'SOON';
 
 export type SessionStep = {
   key: 'attendance' | 'content' | 'grading' | 'homework';
@@ -18,6 +18,7 @@ export const STATE_LABEL: Record<StepState, string> = {
   TODO: 'Chưa làm',
   WAIT: 'Chờ',
   SKIP: 'Bỏ qua',
+  SOON: 'Sắp có',
 };
 
 export function buildSteps(o: SessionOverview): SessionStep[] {
@@ -83,18 +84,20 @@ export function buildSteps(o: SessionOverview): SessionStep[] {
             state: 'SKIP',
             detail: 'Buổi trước không giao BTVN. Không đòi, không chặn',
           }
-        : !listed || attendance.state === 'TODO' || attendance.state === 'WAIT'
+        : !listed
           ? {
               key: 'homework',
               title: 'Chấm BTVN buổi trước',
               state: 'WAIT',
               detail: 'Chờ điểm danh',
             }
-          : {
+          : // Q-264: buổi trước có giao BTVN mà chức năng chấm BTVN (GV-08) chưa xong thì hiện "Sắp có", không tính vào tiến độ, không chặn Done.
+            // Khi GV-08 xong: đổi lại thành Chờ/Chưa làm/Xong theo dữ liệu chấm.
+            {
               key: 'homework',
               title: 'Chấm BTVN buổi trước',
-              state: 'TODO',
-              detail: 'Chưa bắt đầu',
+              state: 'SOON',
+              detail: 'Buổi trước có giao BTVN. Chức năng chấm sắp có',
             };
 
   return [attendance, content, grading, homework];
@@ -110,9 +113,9 @@ function contentDetail(o: SessionOverview, isExam: boolean): string {
   return `${lines} · ${o.homework_text ? 'BTVN đã nhập' : 'Không giao BTVN'}`;
 }
 
-/** Tiến độ "x/y bước": bước bỏ qua không tính vào y. */
+/** Tiến độ "x/y bước": bước Bỏ qua và bước Sắp có (chưa có chức năng) không tính vào y. */
 export function progressOf(steps: SessionStep[]): { done: number; total: number } {
-  const counted = steps.filter((step) => step.state !== 'SKIP');
+  const counted = steps.filter((step) => step.state !== 'SKIP' && step.state !== 'SOON');
   return { done: counted.filter((step) => step.state === 'DONE').length, total: counted.length };
 }
 
