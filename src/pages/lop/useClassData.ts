@@ -1,6 +1,6 @@
 // Gọi dữ liệu màn Lớp: danh sách phân trang (LOP-01), hồ sơ (LOP-02), lịch tuần (LOP-08), danh mục cho bộ lọc.
 // Lọc, tìm, sắp xếp, phân trang ở máy chủ (CLAUDE.md, Hiệu năng).
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { useCallback } from 'react';
 import { rpc, useDb } from '../../lib/db';
@@ -91,6 +91,7 @@ export function useRefreshClasses() {
     () =>
       Promise.all([
         client.invalidateQueries({ queryKey: ['class-list'] }),
+        client.invalidateQueries({ queryKey: ['class-board'] }),
         client.invalidateQueries({ queryKey: ['class-record'] }),
         client.invalidateQueries({ queryKey: ['class-week'] }),
       ]),
@@ -125,5 +126,33 @@ export function useClassFormOptions(branchId: string) {
     queryKey: ['class-form-options', branchId],
     enabled: branchId !== '',
     queryFn: () => rpc<FormOptions>(supabase, 'list_class_form_options', { p_branch_id: branchId }),
+  });
+}
+
+/** Năm cột Kanban của LOP-01 theo bước duyệt (khung LOP01_kanban); Đã đóng và Huỷ không có cột, xem ở danh sách. */
+export const KANBAN_STATUSES = ['NHAP', 'DA_TRINH', 'DA_XAC_NHAN', 'DA_DUYET', 'TU_CHOI'] as const;
+
+/** Mỗi cột một lần gọi list_classes, chỉ vài thẻ đầu (phân trang ở máy chủ); cột đã là một tình trạng nên bỏ bộ lọc tình trạng duyệt của người dùng. */
+export function useClassBoard(filters: ClassFilters, perColumn: number | null, enabled: boolean) {
+  const supabase = useDb();
+  return useQueries({
+    queries: KANBAN_STATUSES.map((status) => {
+      const chosen = (filters.status as string[] | undefined) ?? [];
+      const hidden = chosen.length > 0 && !chosen.includes(status);
+      return {
+        queryKey: ['class-board', filters, status, perColumn],
+        enabled: enabled && perColumn !== null,
+        placeholderData: keepPreviousData,
+        queryFn: (): Promise<ClassPage> =>
+          hidden
+            ? Promise.resolve({ total: 0, rows: [] })
+            : rpc<ClassPage>(supabase, 'list_classes', {
+                p_filters: { ...filters, status: [status] },
+                p_sort: 'code_asc',
+                p_limit: perColumn,
+                p_offset: 0,
+              }),
+      };
+    }),
   });
 }

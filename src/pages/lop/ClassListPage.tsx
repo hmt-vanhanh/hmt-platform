@@ -3,24 +3,36 @@
 // Lọc, tìm, sắp xếp, phân trang ở máy chủ. Nút Tạo lớp dẫn tới LOP-03.
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
+import { KanbanBoard } from '../../list/Kanban';
 import { ListScreen } from '../../list/ListScreen';
-import type { ListState } from '../../list/types';
+import type { ListState, ViewMode } from '../../list/types';
 import { errorOf, useIntSetting } from '../../lib/db';
 import { useDebounced } from '../../lib/useDebounced';
 import { useAccess } from '../../nav/AccessContext';
 import type { SortState } from '../../ui/Data';
+import { Spinner } from '../../ui/Feedback';
+import { useToast } from '../../ui/toastContext';
 import { buildClassFilters, classSortParam } from './classFilters';
 import { buildClassConfig, classPath, EMPTY_CLASS_STATE, NEW_CLASS_PATH } from './classConfig';
-import { useClassCatalogs, useClassPage, useRefreshClasses } from './useClassData';
+import { ClassCard } from './ClassCard';
+import {
+  KANBAN_STATUSES,
+  useClassBoard,
+  useClassCatalogs,
+  useClassPage,
+  useRefreshClasses,
+} from './useClassData';
 
 export function ClassListPage() {
   const access = useAccess();
   const navigate = useNavigate();
+  const toast = useToast();
   const refreshData = useRefreshClasses();
   const pageSize = useIntSetting('list_page_size_default');
   const catalogs = useClassCatalogs();
 
   const [state, setState] = useState<ListState>(EMPTY_CLASS_STATE);
+  const [view, setView] = useState<ViewMode>('list');
   const [sort, setSort] = useState<SortState>(null);
   const [paging, setPaging] = useState({ key: '', page: 0 });
 
@@ -35,7 +47,8 @@ export function ClassListPage() {
   const page = paging.key === pagingKey ? paging.page : 0;
   const setPage = (next: number) => setPaging({ key: pagingKey, page: next });
 
-  const list = useClassPage(filters, sortValue, page * (pageSize ?? 0), pageSize, true);
+  const list = useClassPage(filters, sortValue, page * (pageSize ?? 0), pageSize, view === 'list');
+  const board = useClassBoard(filters, pageSize, view === 'kanban');
   const rows = list.data?.rows ?? [];
   const total = list.data?.total ?? 0;
   const errorText = list.isError ? errorOf(list.error).message : null;
@@ -57,8 +70,32 @@ export function ClassListPage() {
       config={config}
       state={state}
       onStateChange={setState}
-      view="list"
-      onViewChange={() => undefined}
+      view={view}
+      onViewChange={setView}
+      kanban={
+        board.some((q) => q.isPending) ? (
+          <Spinner label="Đang tải Kanban…" />
+        ) : (
+          <KanbanBoard
+            columns={KANBAN_STATUSES.map((code, i) => ({
+              code,
+              label: catalogs.name('CLASS_STATUS', code) ?? code,
+              cards: board[i]?.data?.rows ?? [],
+              total: board[i]?.data?.total ?? 0,
+            }))}
+            cardKey={(c) => c.id}
+            cardLabel={(c) => c.code}
+            rule={() => ({
+              ok: false,
+              reason: 'Đổi tình trạng duyệt bằng nút Hành động trong hồ sơ lớp.',
+            })}
+            onMove={() => undefined}
+            onBlocked={(reason) => toast({ tone: 'warning', title: reason })}
+            note="Đổi tình trạng duyệt bằng nút Hành động trong hồ sơ lớp (Trình, Xác nhận, Duyệt, Từ chối)."
+            renderCard={(c) => <ClassCard row={c} />}
+          />
+        )
+      }
       rows={rows}
       rowKey={(r) => r.id}
       rowLabel={(r) => r.code}

@@ -142,6 +142,6 @@ export function buildClassConfig(opts: {
     ],
     groupFields: [],
     dateFields: [],
-    views: ['list'],
+    views: ['list', 'kanban'],
   };
 }
