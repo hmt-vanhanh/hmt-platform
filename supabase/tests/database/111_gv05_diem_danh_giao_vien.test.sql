@@ -74,6 +74,8 @@ create function pg_temp.marked(p_n integer) returns text language sql stable sec
 create function pg_temp.status(p_n integer) returns text language sql stable security definer as $$
   select teacher_status_code from app.session_attendance where session_id = pg_temp.sid('chot') and student_id = pg_temp.stid(p_n) $$;
 
+grant execute on all functions in schema pg_temp to public;
+
 -- ================= Đọc bảng điểm danh =================
 select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
 set local role authenticated;
