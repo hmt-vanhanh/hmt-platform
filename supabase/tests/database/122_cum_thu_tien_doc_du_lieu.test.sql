@@ -98,7 +98,7 @@ select is((app.list_money_in('{"q":"dh-tc-o1"}') ->> 'total')::int, 3, 'Tìm the
 select is((app.list_money_in('{"q":"phu huynh gia tc5"}') ->> 'total')::int, 1, 'Tìm theo tên phụ huynh không dấu');
 select is((app.list_money_in('{"q":"0900202005"}') ->> 'total')::int, 1, 'Tìm theo SĐT phụ huynh');
 select is((app.list_money_in('{"q":"ktv-tc-2"}') ->> 'total')::int, 1, 'Tìm theo mã khoản tiền vào');
-select is((app.list_money_in(format('{"from":"%s"}', current_date - 3)::jsonb) ->> 'total')::int, 2, 'Lọc từ ngày ghi sổ');
+select is((app.list_money_in(format('{"created_from":"%s"}', (current_date - 3)::timestamptz)::jsonb) ->> 'total')::int, 2, 'Lọc từ mốc ghi sổ');
 select is((app.list_money_in('{}', 'date_desc', 2, 0) -> 'rows' -> 2), null, 'Phân trang: limit 2 chỉ hai dòng');
 select is((app.list_money_in('{}', 'date_desc', 2, 2) -> 'rows' -> 0 ->> 'code'), 'KTV-TC-2', 'Phân trang: trang hai bắt đầu đúng dòng');
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');

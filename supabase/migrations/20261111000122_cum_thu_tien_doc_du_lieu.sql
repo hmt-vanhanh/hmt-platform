@@ -10,7 +10,7 @@ create index money_in_created_idx on app.money_in (created_at desc, id);
 
 -- app.list_money_in(bộ lọc, sắp xếp, limit, offset): TC-08 sổ Khoản tiền vào, chỉ đọc.
 -- Ai gọi: người có Đối soát kế toán · Xem (Kế toán, Admin: mọi cơ sở; Trưởng cơ sở: cơ sở mình). Bộ lọc: q (mã khoản, phiếu thu, đơn, phụ huynh, SĐT; không dấu), branch_id,
--- from, to (ngày ghi sổ, giờ Việt Nam), kind ('THU' = khoản dương, 'DAO' = khoản âm). Sắp xếp: date_desc (mặc định), date_asc, amount_desc, amount_asc. Kết quả {total, sum, rows[]}.
+-- created_from, created_to (mốc giờ ghi sổ; từ mốc đầu đến trước mốc cuối), kind ('THU' = khoản dương, 'DAO' = khoản âm). Sắp xếp: date_desc (mặc định), date_asc, amount_desc, amount_asc. Kết quả {total, sum, rows[]}.
 create or replace function app.list_money_in(p_filters jsonb default '{}'::jsonb, p_sort text default 'date_desc', p_limit integer default null, p_offset integer default 0)
 returns jsonb
 language plpgsql
@@ -25,8 +25,8 @@ declare
   v_offset integer := greatest(coalesce(p_offset, 0), 0);
   v_q text := app.fold_text(nullif(btrim(coalesce(p_filters ->> 'q', '')), ''));
   v_branch uuid := nullif(p_filters ->> 'branch_id', '')::uuid;
-  v_from date := nullif(p_filters ->> 'from', '')::date;
-  v_to date := nullif(p_filters ->> 'to', '')::date;
+  v_from timestamptz := nullif(p_filters ->> 'created_from', '')::timestamptz;
+  v_to timestamptz := nullif(p_filters ->> 'created_to', '')::timestamptz;
   v_kind text := nullif(p_filters ->> 'kind', '');
   v_result jsonb;
 begin
@@ -38,8 +38,8 @@ begin
       from app.money_in m join app.receipt r on r.id = m.receipt_id
      where (v_scope = 'TOAN_HE_THONG' or m.branch_id = v_my_branch)
        and (v_branch is null or m.branch_id = v_branch)
-       and (v_from is null or (m.created_at at time zone 'Asia/Ho_Chi_Minh')::date >= v_from)
-       and (v_to is null or (m.created_at at time zone 'Asia/Ho_Chi_Minh')::date <= v_to)
+       and (v_from is null or m.created_at >= v_from)
+       and (v_to is null or m.created_at < v_to)
        and (v_kind is null or (v_kind = 'THU' and m.amount > 0) or (v_kind = 'DAO' and m.amount < 0))
        and (v_q is null or r.search_text like '%' || v_q || '%' or app.fold_text(m.code) like '%' || v_q || '%')
   ),
