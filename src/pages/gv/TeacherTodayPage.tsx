@@ -142,7 +142,11 @@ function SessionItem({ session: s }: { session: MySession }) {
         <p className="font-semibold">{sessionTitle(s)}</p>
         {s.my_role === 'TRO_GIANG' && <p className="text-caption text-fg-muted">Trợ giảng</p>}
         <div className="mt-1">
-          {s.done ? <Tag tone="success">Đã hoàn tất</Tag> : <Tag tone="warning">Cần hoàn tất</Tag>}
+          {s.status_code === 'DONE' ? (
+            <Tag tone="success">Đã hoàn tất</Tag>
+          ) : (
+            <Tag tone="warning">Cần hoàn tất</Tag>
+          )}
         </div>
       </div>
     </li>
