@@ -120,6 +120,8 @@ select is(pg_temp.status(1), 'CO_MAT', 'Ô em 1 ghi Có mặt');
 select is(pg_temp.status(2), 'VANG_CO_PHEP', 'Ô em 2 ghi Vắng có phép');
 select isnt(pg_temp.marked(1), null, 'Có giờ ghi của ô (để so xung đột)');
 
+-- Cả bài chạy trong một giao dịch nên now() không đổi: lùi giờ ghi các ô vừa lưu 5 phút để các lần lưu sau có giờ khác nhau như ngoài thực tế.
+select pg_temp.sudo($$update app.session_attendance set teacher_marked_at = teacher_marked_at - interval '5 minutes' where session_id = pg_temp.sid('chot') and teacher_marked_at is not null$$);
 -- Hai người cùng sửa một ô (R-GV-09): trợ giảng sửa em 1 sang Đi muộn; giáo viên (cầm giờ ghi cũ) lưu em 1 Vắng không phép và em 3 Có mặt.
 select pg_temp.sudo($$create temp table old1 as select pg_temp.marked(1) as m$$);
 select pg_temp.sudo($$grant select on old1 to public$$);
@@ -178,7 +180,7 @@ select is(pg_temp.err($$select app.save_attendance_teacher(pg_temp.sid('done'), 
 select is(pg_temp.err($$select app.save_attendance_teacher(pg_temp.sid('nhap'), '[]')$$), 'HMT_BUOI_CHUA_CHOT', 'R-GIO-08: buổi chưa chốt thì không lưu được');
 select is(pg_temp.err(format($$select app.save_attendance_teacher(pg_temp.sid('chot'), '[{"student_id": "%s", "status_code": "CO_MAT"}]')$$, gen_random_uuid())),
   'HMT_EM_KHONG_TRONG_DANH_SACH', 'R-GV-08: không tạo dòng, em không trong danh sách bị chặn');
-select ok(pg_temp.err(format($$select app.save_attendance_teacher(pg_temp.sid('chot'), '[{"student_id": "%s", "status_code": "KHONG_CO"}]')$$, pg_temp.stid(1))) is not null,
+select ok(pg_temp.err(format($$select app.save_attendance_teacher(pg_temp.sid('chot'), '[{"student_id": "%s", "status_code": "KHONG_CO", "base_marked_at": "%s"}]')$$, pg_temp.stid(1), pg_temp.marked(1))) is not null,
   'Trạng thái ngoài danh mục bị chặn');
 reset role;
 
