@@ -77,3 +77,18 @@ Luật: R-V2-18 (Q-176), R-V2-19, R-V2-20, R-V2-38, R-V2-39; R-GV-01, R-GV-04 đ
 Điều kiện Done (`session_pending_reason`, tham số `session_done_requires_review`, Q-198: Tắt thì chỉ cần điểm danh xong): buổi thường không còn ô Chưa đánh giá; buổi Kiểm tra không còn em có mặt ở Chưa chấm. Không còn điều kiện BTVN (R-V2-35).
 Bộ tiêu chí: Toán, Đại số, Hình học dùng bộ Toán; mọi môn còn lại dùng bộ môn phụ (Q-189); mô tả 5 mức và 24 mẫu câu là dữ liệu (Q-190). `review_criteria_for_subject(môn)` trả tiêu chí của môn; `session_review_sheet(buổi)` trả dữ liệu màn chấm trong một lần gọi.
 Chưa có: bài tập về nhà, màn cấu hình đánh giá (CH-07, sau 17/11), ticket sửa nhận xét sau Done.
+
+## GV: dữ liệu đọc cho cổng Giáo viên, nội dung buổi (migration 107)
+
+Luật: R-GV-08, R-GV-13, R-GIO-06, R-GIO-08, R-V2-35, R-V2-37, Q-208. Điều kiện nội dung buổi theo Q-231 (chờ anh "OK ĐƯA VÀO LUẬT", chưa vào spec 04).
+
+| Hàm                                               | Ai                                 | Việc                                                                                                                              |
+| ------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `teacher_my_sessions(chế độ, từ, đến, limit, offset)` | Người là giáo viên hoặc trợ giảng | `NGAY`: buổi trong khoảng ngày (GV-02, GV-03, không buổi huỷ). `CAN_LAM`: buổi đã kết thúc chưa Done, kể cả quá hạn (GV-12). Tối đa 100 dòng |
+| `teacher_session_students(buổi)`                  | Điểm danh · Xem, buổi của mình     | Danh sách em chỉ khi buổi Đã chốt hoặc Done (R-GIO-08); chỉ tên, mã, trạng thái điểm danh (R-GV-13)                                |
+| `session_overview(buổi)`                          | như trên                           | Tiến độ cho GV-04: điểm danh, nội dung, BTVN, hạn hoàn tất, lý do chưa Done                                                        |
+| `save_session_content(buổi, các dòng, BTVN)`      | Điểm danh · Sửa, buổi của mình     | Lưu cả bộ nội dung một lần; cần ít nhất một dòng; BTVN trống = không giao (R-V2-35); buổi Done thì chặn                            |
+
+Bảng: `session_content` (BTVN giao mới, một dòng mỗi buổi) và `session_content_line` (các dòng nội dung; dòng bị bỏ đặt `is_active = false`).
+
+Điều kiện Done (`session_pending_reason`): buổi thường cần ít nhất một dòng nội dung ở cả hai nhánh Bật và Tắt của `session_done_requires_review`; buổi Kiểm tra không đòi dòng nội dung, chỉ giữ điều kiện cấu hình điểm của D2.
