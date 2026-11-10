@@ -74,10 +74,6 @@ const AbsentTodayPage = lazyScreen(
   () => import('../pages/buoi/AbsentTodayPage'),
   'AbsentTodayPage',
 );
-const TeacherTodayPage = lazyScreen(
-  () => import('../pages/gv/TeacherTodayPage'),
-  'TeacherTodayPage',
-);
 const CrmHome = lazyScreen(() => import('../pages/home/CrmHome'), 'CrmHome');
 const CrmSectionPage = lazyScreen(() => import('../pages/common/PortalPages'), 'CrmSectionPage');
 const GatedCrmEntry = lazyScreen(() => import('../pages/common/PortalPages'), 'GatedCrmEntry');
