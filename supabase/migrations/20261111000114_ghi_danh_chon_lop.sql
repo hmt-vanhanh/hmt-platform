@@ -219,9 +219,33 @@ begin
 end;
 $$;
 
+-- app.order_line_classes(đơn): mã lớp và ngày vào lớp của từng dòng đơn, cho cột "Mã lớp", "Ngày vào lớp" (BH-05, BH-08). Cần Đơn hàng · Xem ở cơ sở của đơn.
+-- Kết quả: [{line_no, class_id, class_code, enrol_start_date}] (chỉ dòng đã chọn lớp).
+create or replace function app.order_line_classes(p_order_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  o app.sales_order;
+begin
+  select * into o from app.sales_order where id = p_order_id;
+  if o.id is null then
+    perform app.raise_error('HMT_KHONG_TIM_THAY', 'Không tìm thấy đơn hàng.');
+  end if;
+  perform app.assert_can('SALES_ORDER', 'XEM', o.branch_id);
+  return coalesce((select jsonb_agg(jsonb_build_object('line_no', l.line_no, 'class_id', l.class_id, 'class_code', c.code, 'enrol_start_date', l.enrol_start_date)
+                          order by l.line_no)
+                     from app.sales_order_line l join app.class c on c.id = l.class_id
+                    where l.order_id = o.id and l.class_id is not null), '[]'::jsonb);
+end;
+$$;
+
 revoke all on function app.weekday_label(integer), app.enrollment_matching_classes(uuid, uuid, uuid), app.enrollment_assign_options(uuid),
-  app.assign_enrollments_to_classes(jsonb), app.set_order_line_class(uuid, integer, uuid, date) from public, anon;
+  app.assign_enrollments_to_classes(jsonb), app.set_order_line_class(uuid, integer, uuid, date), app.order_line_classes(uuid) from public, anon;
 grant execute on function app.weekday_label(integer), app.enrollment_matching_classes(uuid, uuid, uuid), app.enrollment_assign_options(uuid),
-  app.assign_enrollments_to_classes(jsonb), app.set_order_line_class(uuid, integer, uuid, date) to authenticated;
+  app.assign_enrollments_to_classes(jsonb), app.set_order_line_class(uuid, integer, uuid, date), app.order_line_classes(uuid) to authenticated;
 
 -- Chỉ mục: không thêm. Truy vấn dùng class_slot theo lớp, class_session_class_idx (lớp, ngày, giờ), enrollment_class_class_open_idx (chỗ trống).

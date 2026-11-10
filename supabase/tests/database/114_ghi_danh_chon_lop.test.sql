@@ -213,6 +213,15 @@ select is(pg_temp.err(format($$select app.set_order_line_class('%s', 1, '%s', '%
   null, 'Sale gắn lớp Đại cho dòng đơn Nháp, ngày là buổi sắp tới của lớp');
 reset role;
 select is((select class_id from app.sales_order_line where order_id = pg_temp.od('DH-G114-0001') and line_no = 1), pg_temp.c('d'), 'Dòng đơn lưu lớp');
+select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
+set local role authenticated;
+select is(app.order_line_classes(pg_temp.od('DH-G114-0001')) -> 0 ->> 'class_code', (select code from app.class where id = pg_temp.c('d')), 'order_line_classes trả mã lớp của dòng');
+select is(jsonb_array_length(app.order_line_classes(pg_temp.od('DH-G114-0002'))), 0, 'Đơn chưa chọn lớp: danh sách rỗng');
+reset role;
+select pg_temp.claims(pg_temp.uid('cskh5'), 'aal1');
+set local role authenticated;
+select is(pg_temp.err(format($$select app.order_line_classes('%s')$$, pg_temp.od('DH-G114-0001'))), 'HMT_KHONG_CO_QUYEN', 'Đơn cơ sở khác: không xem được lớp của dòng');
+reset role;
 select isnt((select enrol_start_date from app.sales_order_line where order_id = pg_temp.od('DH-G114-0001') and line_no = 1), null, 'Dòng đơn lưu ngày vào lớp');
 select pg_temp.claims(pg_temp.uid('sales1'), 'aal1');
 set local role authenticated;
