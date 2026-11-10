@@ -1,17 +1,54 @@
-// GV-02 Hôm nay (cổng giáo viên). Hôm nay không có buổi: thật (tài khoản giả gv.cs5 chưa có buổi). Có buổi và việc sắp trễ hạn: dữ liệu giả
-// do bài chặn lời gọi app.teacher_my_sessions (hàm của Code 2, bài pgTAP riêng) để kiểm cách hiện. Không cần ghi gì vào cơ sở dữ liệu.
+// GV-02 Hôm nay (cổng giáo viên). Cả hai bài dùng dữ liệu giả do bài chặn lời gọi app.teacher_my_sessions (hàm của Code 2, bài pgTAP riêng) để kiểm
+// cách hiện; không phụ thuộc buổi trong cơ sở dữ liệu (bài GV-05 dựng buổi hôm nay cho cùng tài khoản gv.cs5, nên "hôm nay trống" không thể dựa vào dữ liệu thật).
 import { expect, test } from '@playwright/test';
 import { PASSWORD, expectAccessible, loginStaff } from './helpers';
 
 test.skip(!PASSWORD, 'Cần SEED_PASSWORD.');
 
-test('GV-02: hôm nay không có buổi dạy thì báo trống, có đường dẫn sang Lịch dạy', async ({
+// Lời gọi sang địa chỉ Supabase là khác nguồn gốc: trả kèm tiêu đề CORS và trả lời luôn lời hỏi trước (OPTIONS).
+const cors = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': '*',
+  'access-control-allow-methods': 'POST, OPTIONS',
+};
+
+test('GV-02: hôm nay không có buổi dạy thì báo trống kèm buổi tiếp theo, có đường dẫn sang Lịch dạy', async ({
   page,
 }) => {
+  const next = {
+    session_id: 'n',
+    class_id: 'c',
+    class_code: 'LNEXT',
+    subject_name: 'Toán',
+    session_no: 2,
+    session_date: '2030-01-07',
+    start_time: '19:30:00',
+    end_time: '21:00:00',
+    type_code: 'CHINH',
+    status_code: 'DA_CHOT',
+    my_role: 'GIAO_VIEN',
+    has_content: false,
+    deadline_at: '2030-01-08T05:00:00Z',
+    pending_reason: null,
+  };
+  // Lời gọi đầu (hôm nay) trả rỗng; lời gọi thứ hai (tìm buổi tiếp theo, p_limit = 1) trả một buổi.
+  await page.route('**/rest/v1/rpc/teacher_my_sessions*', (route) => {
+    if (route.request().method() === 'OPTIONS')
+      return route.fulfill({ status: 204, headers: cors });
+    const body = route.request().postDataJSON() as { p_limit?: number } | null;
+    const rows = body?.p_limit === 1 ? [next] : [];
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: cors,
+      body: JSON.stringify({ total: rows.length, rows }),
+    });
+  });
   await loginStaff(page, 'gv.cs5');
   await expect(page).toHaveURL(/\/gv$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Hôm nay' })).toBeVisible();
   await expect(page.getByText('Hôm nay bạn không có buổi dạy')).toBeVisible();
+  await expect(page.getByText('Buổi tiếp theo: Thứ Hai 07/01 19:30.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'VIỆC SẮP TRỄ HẠN', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Xem lịch dạy' })).toBeVisible();
   await expectAccessible(page);
@@ -63,12 +100,6 @@ test('GV-02: có buổi: nhóm việc sắp trễ hạn và danh sách buổi h�
       deadline_at: inHours(-1),
     },
   ];
-  // Lời gọi sang địa chỉ Supabase là khác nguồn gốc: trả kèm tiêu đề CORS và trả lời luôn lời hỏi trước (OPTIONS).
-  const cors = {
-    'access-control-allow-origin': '*',
-    'access-control-allow-headers': '*',
-    'access-control-allow-methods': 'POST, OPTIONS',
-  };
   await page.route('**/rest/v1/rpc/teacher_my_sessions*', (route) =>
     route.request().method() === 'OPTIONS'
       ? route.fulfill({ status: 204, headers: cors })
