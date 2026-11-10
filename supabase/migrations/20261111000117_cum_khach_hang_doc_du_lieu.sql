@@ -2,8 +2,8 @@
 -- Luật: R-CRM-27 (không tạo tay, chỉ sửa), R-CRM-29 (xuất chỉ Admin), R-CRM-33 (phụ huynh không có mã cũ), R-GD-02, S02-TT-HS (tình trạng học sinh tính từ ghi danh).
 -- Chỉ đọc. Phạm vi theo quyền: Phụ huynh · Xem (như chính sách parent_read: ai có quyền xem thì thấy mọi phụ huynh chưa gộp);
 -- Học sinh · Xem (toàn hệ thống hoặc cơ sở mình, như chính sách student_read).
--- "Đang học" = có ghi danh Đã xếp lớp hoặc Đang học. Tình trạng học sinh (tính, không lưu): Đang học; Bảo lưu (có ghi danh Bảo lưu, không còn ghi danh đang học);
--- Dừng (có ghi danh nhưng không còn đang học, không bảo lưu); Tiềm năng (chưa có ghi danh nào).
+-- Quy tắc hiển thị tạm, chưa vào luật (Chat 10/11). Tình trạng học sinh (tính, không lưu): Đang học = có ghi danh Chờ xếp lớp, Đã xếp lớp hoặc Đang học;
+-- Bảo lưu = không thuộc Đang học và có ghi danh Bảo lưu; Dừng học = không thuộc hai nhóm trên nhưng có ghi danh bất kỳ (Hoàn thành, Chuyển lớp, Dừng, Hoàn phí); Tiềm năng = chưa có ghi danh.
 
 -- app.student_status(học sinh): tình trạng tính từ ghi danh (S02-TT-HS).
 create or replace function app.student_status(p_student_id uuid)
@@ -14,7 +14,7 @@ security definer
 set search_path = ''
 as $$
   select case
-           when exists (select from app.enrollment e where e.student_id = p_student_id and e.status_code in ('DA_XEP_LOP', 'DANG_HOC')) then 'DANG_HOC'
+           when exists (select from app.enrollment e where e.student_id = p_student_id and e.status_code in ('CHO_XEP_LOP', 'DA_XEP_LOP', 'DANG_HOC')) then 'DANG_HOC'
            when exists (select from app.enrollment e where e.student_id = p_student_id and e.status_code = 'BAO_LUU') then 'BAO_LUU'
            when exists (select from app.enrollment e where e.student_id = p_student_id) then 'DUNG'
            else 'TIEM_NANG'
@@ -44,7 +44,7 @@ begin
   end if;
   with f as not materialized (
     select p.*,
-           exists (select from app.enrollment e where e.parent_id = p.id and e.status_code in ('DA_XEP_LOP', 'DANG_HOC')) as studying
+           exists (select from app.enrollment e where e.parent_id = p.id and e.status_code in ('CHO_XEP_LOP', 'DA_XEP_LOP', 'DANG_HOC')) as studying
       from app.parent p
      where p.record_status = 'DANG_DUNG'
        and (v_branch is null or p.branch_id = v_branch)
@@ -103,7 +103,7 @@ begin
     'branch_code', (select b.code from app.branch b where b.id = p.branch_id),
     'record_status', p.record_status, 'merged_into_id', p.merged_into_id,
     'created_at', p.created_at,
-    'is_studying', exists (select from app.enrollment e where e.parent_id = p.id and e.status_code in ('DA_XEP_LOP', 'DANG_HOC')),
+    'is_studying', exists (select from app.enrollment e where e.parent_id = p.id and e.status_code in ('CHO_XEP_LOP', 'DA_XEP_LOP', 'DANG_HOC')),
     'studying_at', coalesce((select jsonb_agg(distinct eb.code order by eb.code) from app.enrollment e join app.branch eb on eb.id = e.branch_id
                               where e.parent_id = p.id and e.status_code in ('DA_XEP_LOP', 'DANG_HOC')), '[]'::jsonb),
     'children', coalesce((select jsonb_agg(jsonb_build_object('id', s.id, 'code', s.code, 'full_name', s.full_name, 'grade', s.grade, 'status', app.student_status(s.id)) order by s.full_name)

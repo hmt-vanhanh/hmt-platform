@@ -11,4 +11,4 @@ Làm bởi Code 2, 11/11/2026. Chỉ đọc, không có Tạo tay (R-CRM-27). S�
 | `student_status(học sinh)`                       | nội bộ                                            | Tình trạng tính từ ghi danh: Đang học, Bảo lưu, Dừng, Tiềm năng (S02-TT-HS)                                                                |
 
 Phạm vi: vai trò CRM có Học sinh · Xem toàn hệ thống; giáo viên và trợ giảng (phạm vi được phân công) chỉ thấy học sinh trong lớp của mình và **không thấy số điện thoại phụ huynh** (R-GV-13).
-"Đang học" = có ghi danh Đã xếp lớp hoặc Đang học.
+Tình trạng học sinh (**quy tắc hiển thị tạm, chưa vào luật**): 1) có ghi danh Chờ xếp lớp, Đã xếp lớp hoặc Đang học → Đang học; 2) không thuộc (1) và có ghi danh Bảo lưu → Bảo lưu; 3) không thuộc (1), (2) và có ghi danh bất kỳ (Hoàn thành, Chuyển lớp, Dừng, Hoàn phí) → Dừng học; 4) chưa có ghi danh → Tiềm năng. "Có con đang học" của phụ huynh dùng cùng nhóm (1).

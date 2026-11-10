@@ -167,5 +167,23 @@ select is(app.get_student_record(pg_temp.st(1)) -> 'parent' ->> 'phone', null, '
 select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
 select is(app.get_student_record(pg_temp.st(1)) ->> 'code', 'HSD1C01', 'Admin xem được hồ sơ học sinh mọi cơ sở');
 
+-- ================= Tình trạng học sinh theo trạng thái ghi danh (quy tắc hiển thị tạm) =================
+select pg_temp.claims(pg_temp.uid('admin'), 'aal2');
+select pg_temp.sudo($$update app.enrollment set status_code = 'CHO_XEP_LOP' where id = pg_temp.e('a')$$);
+select is(app.get_student_record(pg_temp.st(1)) ->> 'status', 'DANG_HOC', 'Ghi danh Chờ xếp lớp tính là Đang học');
+select pg_temp.sudo($$update app.enrollment set status_code = 'BAO_LUU' where id = pg_temp.e('a')$$);
+select is(app.get_student_record(pg_temp.st(1)) ->> 'status', 'BAO_LUU', 'Chỉ có ghi danh Bảo lưu là Bảo lưu');
+select pg_temp.sudo($$update app.enrollment set status_code = 'HOAN_THANH' where id = pg_temp.e('a')$$);
+select is(app.get_student_record(pg_temp.st(1)) ->> 'status', 'DUNG', 'Ghi danh Hoàn thành là Dừng học');
+select pg_temp.sudo($$update app.enrollment set status_code = 'CHUYEN_LOP' where id = pg_temp.e('a')$$);
+select is(app.get_student_record(pg_temp.st(1)) ->> 'status', 'DUNG', 'Ghi danh Chuyển lớp là Dừng học');
+select pg_temp.sudo($$update app.enrollment set status_code = 'HOAN_PHI' where id = pg_temp.e('a')$$);
+select is(app.get_student_record(pg_temp.st(1)) ->> 'status', 'DUNG', 'Ghi danh Hoàn phí là Dừng học');
+select is((app.list_students('{"status":["DUNG"]}') ->> 'total')::int, 1, 'Lọc Dừng học thấy em 1');
+select pg_temp.sudo($$update app.enrollment set status_code = 'BAO_LUU' where id = pg_temp.e('a')$$);
+select pg_temp.sudo($$insert into app.enrollment (code, student_id, parent_id, branch_id, subject_code, status_code)
+  select 'GDTMP-1', e.student_id, e.parent_id, e.branch_id, e.subject_code, 'DANG_HOC' from app.enrollment e where e.id = pg_temp.e('a')$$);
+select is(app.get_student_record(pg_temp.st(1)) ->> 'status', 'DANG_HOC', 'Vừa Bảo lưu vừa Đang học: Đang học thắng');
+
 select * from finish();
 rollback;
