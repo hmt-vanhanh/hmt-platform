@@ -39,6 +39,8 @@ $$;
 insert into app.setting_def
   (key, name, value_type, unit, min_value, max_value, value, allow_branch_override, module, legacy_ref, description)
 values
+  ('session_done_requires_review', 'Done buổi cần nhận xét hoặc điểm', 'BOOL', null, null, null, 'true', false, 'VAN_HANH_LOP', null,
+   'Bật: buổi thường chỉ Done khi không còn ô nhận xét Chưa đánh giá, buổi Kiểm tra khi mọi em có mặt đã được chấm (R-V2-19, R-V2-20). Tắt: buổi Done khi đã điểm danh xong; giờ vẫn trừ (Q-198).'),
   ('review_all_class_level', 'Mức của nút "Cả lớp"', 'INT', 'mức', 1, 5, '3', false, 'CONG_GIAO_VIEN', null,
    'Nút "Cả lớp mức N" gán mức N cho mọi em có mặt ở tiêu chí đang chấm (nhận xét buổi).'),
   ('exam_default_max_score', 'Điểm tối đa mặc định của buổi kiểm tra', 'INT', 'điểm', 1, 100, '10', false, 'CONG_GIAO_VIEN', null,
@@ -1010,6 +1012,10 @@ begin
   select count(*) into v_missing from app.session_attendance where session_id = p_session_id and is_active and teacher_status_code is null;
   if v_missing > 0 then
     return format('Giáo viên chưa điểm danh %s em.', v_missing);
+  end if;
+  -- Luật Q-198: tham số tắt thì bỏ điều kiện nhận xét, điểm; điểm danh vẫn bắt buộc (kiểm ở trên).
+  if not app.get_setting_bool('session_done_requires_review', s.branch_id) then
+    return null;
   end if;
   if s.type_code = 'KIEM_TRA' then
     -- Luật R-V2-20: buổi kiểm tra chấm xong khi không còn em có mặt ở Chưa chấm.

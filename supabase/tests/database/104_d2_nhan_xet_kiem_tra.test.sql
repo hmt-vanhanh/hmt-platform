@@ -37,6 +37,8 @@ select u.id, v.role from u join (values ('admin', 'ADMIN'), ('bm1', 'BRANCH_MANA
 update app.user_role set is_active = false where role_code = 'ADMIN' and is_active and user_id not in (select id from u);
 select pg_temp.sudo($$insert into app.feature_flag (module_code, branch_id, enabled) select 'VAN_HANH_LOP', id, true from app.branch where code in ('CS1', 'CS5')
   on conflict (module_code, branch_id) do update set enabled = true$$);
+-- Q-198: đặt rõ nhánh Bật (không dựa vào mặc định): Done cần nhận xét, điểm.
+select pg_temp.sudo($$update app.setting_def set value = 'true' where key = 'session_done_requires_review'$$);
 create function pg_temp.uid(p_key text) returns uuid language sql stable as $$ select id from u where key = p_key $$;
 create function pg_temp.cs(p_code text) returns uuid language sql stable security definer as $$ select id from app.branch where code = p_code $$;
 -- Thứ Hai 4 tuần trước (buổi quá khứ để Done được) và thứ Hai 2 tuần sau (buổi tương lai).
@@ -258,5 +260,15 @@ select is(pg_temp.err($$select app.correct_exam_score_after_done(pg_temp.s('p', 
 select lives_ok($$select app.correct_exam_score_after_done(pg_temp.s('p', 2), pg_temp.st(1), '{"total": 9}', 'SUA_SAI_DANH_SACH_DIEM_DANH', 'Chấm lại câu 5')$$, 'Đúng: quản lý sửa điểm sau Done kèm lý do');
 select is((select total_score from app.exam_score es join app.session_attendance sa on sa.id = es.attendance_id where sa.session_id = pg_temp.s('p', 2) and sa.student_id = pg_temp.st(1)), 9.00::numeric, 'Điểm đã sửa và lưu lý do (R-V2-20)');
 select is((select es.correction_reason_code from app.exam_score es join app.session_attendance sa on sa.id = es.attendance_id where sa.session_id = pg_temp.s('p', 2) and sa.student_id = pg_temp.st(1)), 'SUA_SAI_DANH_SACH_DIEM_DANH', 'Lý do sửa điểm được ghi');
+
+-- ================= Q-198: tham số session_done_requires_review, nhánh Tắt =================
+select pg_temp.claims(pg_temp.uid('cskh1'), 'aal1');
+select is(app.session_pending_reason(pg_temp.s('p', 3)), 'Giáo viên chưa chấm điểm kiểm tra 1 em.', 'Bật: buổi kiểm tra còn em chưa chấm thì chưa Done (Q-198)');
+select pg_temp.sudo($$update app.setting_def set value = 'false' where key = 'session_done_requires_review'$$);
+select is(app.session_pending_reason(pg_temp.s('p', 3)), null, 'Tắt: đã điểm danh xong thì Done được dù chưa chấm điểm (Q-198)');
+select pg_temp.sudo($$select app.mark_session_done(pg_temp.s('p', 3))$$);
+select is((select status_code from app.class_session where id = pg_temp.s('p', 3)), 'DONE', 'Tắt: buổi Done không cần nhận xét hay điểm (Q-198)');
+select is(app.enrollment_hours_balance(pg_temp.e('b')), 5.50::numeric, 'Tắt: giờ vẫn trừ như bình thường: 10 − 3 × 1,5 (Q-198, R-GIO-01)');
+select pg_temp.sudo($$update app.setting_def set value = 'true' where key = 'session_done_requires_review'$$);
 select * from finish();
 rollback;
