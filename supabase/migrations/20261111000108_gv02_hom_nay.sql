@@ -3,12 +3,13 @@
 -- tham số teacher_session_complete_hours), R-GV-08 và R-GV-09 (giáo viên, trợ giảng chỉ thấy buổi được phân công).
 --
 -- app.teacher_today(): ai gọi cũng được, chỉ trả buổi mà chính người gọi là giáo viên hoặc trợ giảng.
+-- app.teacher_today_at(p_now): cùng việc nhưng "bây giờ" do người gọi đặt, để kiểm thử không phụ thuộc giờ chạy. NỘI BỘ: không cấp cho giao diện.
 -- Kết quả: {today, sessions[], urgent[], next_session}.
 --   sessions: các buổi của hôm nay (không kể buổi huỷ, buổi đã thay), theo giờ bắt đầu.
 --   urgent: buổi hôm nay đã kết thúc, chưa Done, hạn hoàn tất còn phía trước (chưa quá hạn), theo hạn gần nhất trước.
 --   next_session: buổi gần nhất sau hôm nay (khi hôm nay không có buổi nào), hoặc null.
 -- Dấu Đúng hạn / Trễ hạn của R-GV-05 chưa có cột lưu trong cơ sở dữ liệu nên chưa trả; sẽ thêm khi làm bước hoàn tất ở GV-04 đến GV-09.
-create or replace function app.teacher_today()
+create or replace function app.teacher_today_at(p_now timestamptz)
 returns jsonb
 language plpgsql
 stable
@@ -17,7 +18,7 @@ set search_path = ''
 as $$
 declare
   v_uid uuid := auth.uid();
-  v_today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  v_today date := (p_now at time zone 'Asia/Ho_Chi_Minh')::date;
   v_sessions jsonb;
   v_urgent jsonb;
   v_next jsonb;
@@ -56,8 +57,8 @@ begin
   select coalesce(jsonb_agg(e order by e ->> 'deadline_at'), '[]'::jsonb) into v_urgent
     from jsonb_array_elements(v_sessions) e
    where not (e ->> 'done')::boolean
-     and (((v_today::text || ' ' || (e ->> 'end_time'))::timestamp at time zone 'Asia/Ho_Chi_Minh') <= now())
-     and (e ->> 'deadline_at')::timestamptz > now();
+     and (((v_today::text || ' ' || (e ->> 'end_time'))::timestamp at time zone 'Asia/Ho_Chi_Minh') <= p_now)
+     and (e ->> 'deadline_at')::timestamptz > p_now;
 
   -- Hôm nay không có buổi nào: báo buổi tiếp theo (nếu có).
   if jsonb_array_length(v_sessions) = 0 then
@@ -70,6 +71,17 @@ begin
 
   return jsonb_build_object('today', v_today, 'sessions', v_sessions, 'urgent', v_urgent, 'next_session', v_next);
 end;
+$$;
+revoke all on function app.teacher_today_at(timestamptz) from public, anon, authenticated;
+
+create or replace function app.teacher_today()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select app.teacher_today_at(now());
 $$;
 revoke all on function app.teacher_today() from public, anon;
 grant execute on function app.teacher_today() to authenticated;
