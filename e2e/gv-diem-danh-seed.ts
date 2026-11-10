@@ -13,7 +13,8 @@ export type AttendanceSeed = {
 };
 
 export async function seedAttendance(project: string): Promise<AttendanceSeed> {
-  const tag = project === 'dien-thoai' ? 'DT' : 'MT';
+  // Dấu riêng mỗi lần dựng (kể cả lần thử lại của Playwright): mã và tên không trùng lần trước.
+  const tag = `${project === 'dien-thoai' ? 'DT' : 'MT'}${Date.now().toString().slice(-6)}`;
   const db = new pg.Client({ connectionString: DB_URL });
   await db.connect();
   try {
@@ -68,7 +69,11 @@ export async function seedAttendance(project: string): Promise<AttendanceSeed> {
     ];
     await db.query(
       `insert into app.parent (code, full_name, phone, branch_id) values ($1, $2, $3, ${branch})`,
-      [`PHE2EGV${tag}`, `Phụ huynh E2E GV ${tag}`, tag === 'DT' ? '0900105902' : '0900105901'],
+      [
+        `PHE2EGV${tag}`,
+        `Phụ huynh E2E GV ${tag}`,
+        `09${tag.slice(-6)}${project === 'dien-thoai' ? '2' : '1'}1`,
+      ],
     );
     for (const [i, name] of names.entries()) {
       const st = await db.query<{ id: string }>(

@@ -1,6 +1,7 @@
 // GV-05 Điểm danh (cổng giáo viên). Dữ liệu giả dựng bằng gv-diem-danh-seed.ts. Điện thoại và máy tính cùng một luồng.
 import { expect, test } from '@playwright/test';
 import { PASSWORD, expectAccessible, loginStaff } from './helpers';
+import type { Page } from '@playwright/test';
 import { markAsAssistant, seedAttendance, type AttendanceSeed } from './gv-diem-danh-seed';
 
 test.skip(!PASSWORD, 'Cần SEED_PASSWORD.');
@@ -14,9 +15,15 @@ test.beforeAll(async ({}, testInfo) => {
 
 const open = (id: string) => `/gv/buoi/${id}/diem-danh`;
 
-test('GV-05: Còn lại: Có mặt rồi Lưu; tải lại vẫn còn; không tự lưu', async ({ page }) => {
+// Đăng nhập giáo viên và chờ vào xong cổng rồi mới mở địa chỉ khác (mở sớm thì phiên chưa kịp lưu, bị đưa về trang đăng nhập).
+async function enterTeacher(page: Page, sessionId: string) {
   await loginStaff(page, 'gv.cs5');
-  await page.goto(open(seed.chot));
+  await expect(page).toHaveURL(/\/gv$/);
+  await page.goto(open(sessionId));
+}
+
+test('GV-05: Còn lại: Có mặt rồi Lưu; tải lại vẫn còn; không tự lưu', async ({ page }) => {
+  await enterTeacher(page, seed.chot);
   await expect(page.getByRole('heading', { level: 1, name: 'Điểm danh' })).toBeVisible();
   await expect(page.getByText('Đã điểm danh 0/3')).toBeVisible();
   await expectAccessible(page);
@@ -24,7 +31,7 @@ test('GV-05: Còn lại: Có mặt rồi Lưu; tải lại vẫn còn; không t�
   await expect(page.getByText('Đã điểm danh 3/3')).toBeVisible();
   await expect(page.getByText('Chưa lưu', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Lưu điểm danh' }).click();
-  await expect(page.getByText('Đã lưu điểm danh')).toBeVisible();
+  await expect(page.getByText('Đã lưu điểm danh', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('Đã điểm danh 3/3')).toBeVisible();
   await expect(page.getByText('Chưa lưu', { exact: true })).toHaveCount(0);
@@ -33,8 +40,7 @@ test('GV-05: Còn lại: Có mặt rồi Lưu; tải lại vẫn còn; không t�
 test('GV-05: đổi em đã chấm nhận xét sang Vắng thì hỏi trước; Giữ nguyên thì không đổi', async ({
   page,
 }) => {
-  await loginStaff(page, 'gv.cs5');
-  await page.goto(open(seed.chot));
+  await enterTeacher(page, seed.chot);
   const group = page.getByRole('radiogroup', { name: `Trạng thái của ${seed.names[0]}` });
   await group.getByRole('radio', { name: 'Vắng có phép' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'Đổi sang Vắng?' });
@@ -55,8 +61,7 @@ test('GV-05: đổi em đã chấm nhận xét sang Vắng thì hỏi trước; 
 });
 
 test('GV-05: rời màn khi chưa lưu thì hỏi', async ({ page }) => {
-  await loginStaff(page, 'gv.cs5');
-  await page.goto(open(seed.chot));
+  await enterTeacher(page, seed.chot);
   await page
     .getByRole('radiogroup', { name: `Trạng thái của ${seed.names[2]}` })
     .getByRole('radio', { name: 'Đi muộn' })
@@ -71,8 +76,7 @@ test('GV-05: rời màn khi chưa lưu thì hỏi', async ({ page }) => {
 test('GV-05: hai người cùng sửa một ô thì hỏi Giữ của tôi hoặc Lấy của người kia (R-GV-09)', async ({
   page,
 }) => {
-  await loginStaff(page, 'gv.cs5');
-  await page.goto(open(seed.chot));
+  await enterTeacher(page, seed.chot);
   const group = page.getByRole('radiogroup', { name: `Trạng thái của ${seed.names[2]}` });
   await group.getByRole('radio', { name: 'Vắng không phép' }).click();
   // Trợ giảng vừa sửa ô này (giả bằng cơ sở dữ liệu) trong lúc giáo viên đang mở màn.
@@ -82,7 +86,7 @@ test('GV-05: hai người cùng sửa một ô thì hỏi Giữ của tôi hoặ
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText(seed.names[2]);
   await dialog.getByRole('button', { name: 'Giữ của tôi' }).click();
-  await expect(page.getByText('Đã lưu điểm danh')).toBeVisible();
+  await expect(page.getByText('Đã lưu điểm danh', { exact: true })).toBeVisible();
   await page.reload();
   await expect(
     page
@@ -92,8 +96,7 @@ test('GV-05: hai người cùng sửa một ô thì hỏi Giữ của tôi hoặ
 });
 
 test('GV-05: buổi chưa chốt danh sách; buổi của người khác không xem được', async ({ page }) => {
-  await loginStaff(page, 'gv.cs5');
-  await page.goto(open(seed.nhap));
+  await enterTeacher(page, seed.nhap);
   await expect(page.getByText('Buổi chưa chốt danh sách.')).toBeVisible();
   await expect(page.getByText('Chưa có danh sách để điểm danh')).toBeVisible();
   await page.goto(open(seed.khac));
