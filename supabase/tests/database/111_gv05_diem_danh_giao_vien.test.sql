@@ -37,6 +37,7 @@ update app.user_role set is_active = false where role_code = 'ADMIN' and is_acti
 select pg_temp.sudo($$insert into app.feature_flag (module_code, branch_id, enabled) select 'VAN_HANH_LOP', id, true from app.branch where code = 'CS1'
   on conflict (module_code, branch_id) do update set enabled = true$$);
 create function pg_temp.uid(p_key text) returns uuid language sql stable as $$ select id from u where key = p_key $$;
+grant execute on all functions in schema pg_temp to public;
 
 -- Lớp (tạo bằng hàm nghiệp vụ, bắt đầu 2 tuần sau để không sinh buổi trong quá khứ), rồi chèn buổi và dòng điểm danh thẳng bằng quyền cao.
 create temp table cl (id uuid);
