@@ -367,7 +367,7 @@ export const routes: RouteObject[] = [
           { index: true, element: <TeacherTodayPage /> },
           { path: 'lich-day', element: <PortalTabPage title="Lịch dạy" stage={GD3} /> },
           { path: 'lop', element: <PortalTabPage title="Lớp" stage={GD3} /> },
-          { path: 'viec-can-lam', element: <PortalTabPage title="Việc cần làm" stage={GD3} /> },
+          { path: 'viec-can-lam', element: <PortalTabPage title="Cần làm" stage={GD3} /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
         ],

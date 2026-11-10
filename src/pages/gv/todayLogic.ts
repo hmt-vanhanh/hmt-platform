@@ -1,31 +1,30 @@
-// GV-02 Hôm nay: kiểu dữ liệu hàm app.teacher_today() và các hàm hiển thị thuần (giờ Việt Nam). Không tính nghiệp vụ ở đây:
-// buổi nào hiện, buổi nào sắp trễ hạn do máy chủ quyết (R-V2-37, R-GV-05); giao diện chỉ đổi chữ.
+// GV-02 Hôm nay: kiểu dữ liệu hàm app.teacher_my_sessions và các hàm hiển thị thuần (giờ Việt Nam). Máy chủ quyết buổi nào thuộc
+// giáo viên và hạn hoàn tất (R-GV-05, R-GV-08); giao diện chỉ gom nhóm "sắp trễ hạn" từ giờ kết thúc, trạng thái và hạn (R-V2-37).
 
-export type TodaySession = {
-  id: string;
+export type MySession = {
+  session_id: string;
+  class_id: string;
+  class_code: string;
+  subject_name: string | null;
+  session_no: number | null;
+  session_date: string;
   start_time: string;
   end_time: string;
-  class_code: string;
-  subject_name: string;
-  level_name: string | null;
-  class_type_name: string;
-  session_no: number | null;
-  room_name: string | null;
   type_code: string;
-  type_name: string;
-  done: boolean;
+  status_code: string;
+  my_role: 'GIAO_VIEN' | 'TRO_GIANG';
+  has_content: boolean;
   deadline_at: string;
+  pending_reason: string | null;
 };
 
-export type TeacherToday = {
-  today: string;
-  sessions: TodaySession[];
-  urgent: TodaySession[];
-  next_session: { date: string; start_time: string } | null;
-};
+export type MySessionsResult = { total: number; rows: MySession[] };
 
-const MS_PER_HOUR = 3_600_000; // allow-number: mili giây trong một giờ (đổi đơn vị, không phải số nghiệp vụ)
 const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const MS_PER_HOUR = 3_600_000; // allow-number: mili giây trong một giờ (đổi đơn vị, không phải số nghiệp vụ)
+// Việt Nam không dùng giờ mùa hè: múi giờ cố định UTC+7, đủ để ghép ngày và giờ của buổi thành một thời điểm.
+const VN_OFFSET = '+07:00';
+export const NEXT_LOOKAHEAD_DAYS = 60; // allow-number: số ngày tìm buổi tiếp theo khi hôm nay trống (chỉ để hiển thị gợi ý)
 
 /** "2026-10-24" → "Thứ Bảy 24/10". */
 export function formatDayHeading(dateKey: string): string {
@@ -35,12 +34,43 @@ export function formatDayHeading(dateKey: string): string {
   return `${weekday} ${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}`;
 }
 
-/** "Hình 9 · cơ bản A · Buổi 6": môn, loại lớp kèm trình độ, số buổi. */
-export function sessionTitle(s: TodaySession): string {
-  const type = s.level_name ? `${s.class_type_name} ${s.level_name}` : s.class_type_name;
-  return [s.subject_name, type, s.session_no ? `Buổi ${s.session_no}` : null]
+/** "14:00:00" → "14:00". */
+export function hhmm(time: string): string {
+  return time.slice(0, 5);
+}
+
+/** Cộng số ngày vào một ngày dạng yyyy-mm-dd (không đụng múi giờ). */
+export function addDays(dateKey: string, days: number): string {
+  const at = new Date(`${dateKey}T12:00:00Z`);
+  at.setUTCDate(at.getUTCDate() + days);
+  return at.toISOString().slice(0, 10);
+}
+
+/** Tên buổi: môn, mã lớp, số buổi. (Trình độ, loại lớp, tên loại buổi sẽ thêm khi hàm máy chủ trả; migration 109 của Code 2.) */
+export function sessionTitle(s: MySession): string {
+  return [s.subject_name, s.class_code, s.session_no ? `Buổi ${s.session_no}` : null]
     .filter(Boolean)
     .join(' · ');
+}
+
+/** Thời điểm kết thúc của buổi (giờ Việt Nam). */
+export function endsAt(s: MySession): Date {
+  return new Date(`${s.session_date}T${s.end_time}${VN_OFFSET}`);
+}
+
+/**
+ * Sắp trễ hạn (R-V2-37, R-GV-05): buổi đã kết thúc, chưa Done, hạn hoàn tất còn phía trước. Quá hạn rồi thì không hiện ở GV-02
+ * (nằm ở GV-12). Hạn đúng bằng bây giờ coi là đã quá hạn. Xếp theo hạn gần nhất trước.
+ */
+export function urgentSessions(rows: MySession[], now: Date): MySession[] {
+  return rows
+    .filter(
+      (s) =>
+        s.status_code !== 'DONE' &&
+        endsAt(s).getTime() <= now.getTime() &&
+        new Date(s.deadline_at).getTime() > now.getTime(),
+    )
+    .sort((a, b) => new Date(a.deadline_at).getTime() - new Date(b.deadline_at).getTime());
 }
 
 const VN_TIME = new Intl.DateTimeFormat('vi-VN', {
@@ -73,6 +103,6 @@ export function hoursLeftText(deadlineIso: string, now: Date): string {
 }
 
 /** "Thứ Hai 26/10 19:30" cho dòng báo buổi tiếp theo khi hôm nay trống. */
-export function formatNextSession(next: { date: string; start_time: string }): string {
-  return `${formatDayHeading(next.date)} ${next.start_time}`;
+export function formatNextSession(s: Pick<MySession, 'session_date' | 'start_time'>): string {
+  return `${formatDayHeading(s.session_date)} ${hhmm(s.start_time)}`;
 }

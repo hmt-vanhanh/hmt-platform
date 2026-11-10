@@ -3,25 +3,49 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { errorOf, rpc, useDb } from '../../lib/db';
+import { vnDayBounds } from '../../lib/vnDay';
 import { Button } from '../../ui/Button';
 import { Tag } from '../../ui/Data';
 import { Alert, Spinner, StateView } from '../../ui/Feedback';
 import {
+  NEXT_LOOKAHEAD_DAYS,
+  addDays,
   formatDayHeading,
   formatDeadline,
   formatNextSession,
+  hhmm,
   hoursLeftText,
   sessionTitle,
-  type TeacherToday,
-  type TodaySession,
+  urgentSessions,
+  type MySession,
+  type MySessionsResult,
 } from './todayLogic';
 
 export function TeacherTodayPage() {
   const supabase = useDb();
+  const todayKey = vnDayBounds().dateKey;
   const query = useQuery({
-    queryKey: ['gv-today'],
-    queryFn: () => rpc<TeacherToday>(supabase, 'teacher_today', {}),
+    queryKey: ['gv-today', todayKey],
+    queryFn: () =>
+      rpc<MySessionsResult>(supabase, 'teacher_my_sessions', {
+        p_mode: 'NGAY',
+        p_from: todayKey,
+        p_to: todayKey,
+      }),
     refetchOnWindowFocus: true,
+  });
+  // Hôm nay trống: tìm buổi gần nhất sau hôm nay (một dòng) để báo "Buổi tiếp theo".
+  const empty = query.data !== undefined && query.data.rows.length === 0;
+  const next = useQuery({
+    queryKey: ['gv-next', todayKey],
+    enabled: empty,
+    queryFn: () =>
+      rpc<MySessionsResult>(supabase, 'teacher_my_sessions', {
+        p_mode: 'NGAY',
+        p_from: addDays(todayKey, 1),
+        p_to: addDays(todayKey, NEXT_LOOKAHEAD_DAYS),
+        p_limit: 1,
+      }),
   });
 
   if (query.isPending) {
@@ -44,19 +68,21 @@ export function TeacherTodayPage() {
     );
   }
 
-  const data = query.data;
+  const rows = query.data.rows;
   const now = new Date();
+  const urgent = urgentSessions(rows, now);
+  const nextSession = next.data?.rows[0] ?? null;
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-4">
       <div>
         <h1 className="text-h2">Hôm nay</h1>
-        <p className="text-body text-fg-muted">{formatDayHeading(data.today)}</p>
+        <p className="text-body text-fg-muted">{formatDayHeading(todayKey)}</p>
       </div>
 
-      {data.sessions.length === 0 ? (
+      {rows.length === 0 ? (
         <StateView kind="empty" title="Hôm nay bạn không có buổi dạy" headingLevel={2}>
           Không có việc sắp trễ hạn.
-          {data.next_session && ` Buổi tiếp theo: ${formatNextSession(data.next_session)}.`}
+          {nextSession && ` Buổi tiếp theo: ${formatNextSession(nextSession)}.`}
           {
             <span className="mt-2 block">
               <Link className="text-link underline" to="/gv/lich-day">
@@ -67,20 +93,20 @@ export function TeacherTodayPage() {
         </StateView>
       ) : (
         <>
-          {data.urgent.length > 0 && (
+          {urgent.length > 0 && (
             <section aria-labelledby="gv-urgent" className="flex flex-col gap-2">
               <h2 id="gv-urgent" className="text-caption font-semibold text-fg-label">
                 VIỆC SẮP TRỄ HẠN
               </h2>
               <ul className="flex flex-col gap-2">
-                {data.urgent.map((s) => (
+                {urgent.map((s) => (
                   <li
-                    key={s.id}
+                    key={s.session_id}
                     className="rounded-control border border-border bg-warning-subtle p-3 text-on-warning-subtle"
                   >
                     <p className="font-semibold">{sessionTitle(s)}</p>
                     <p className="text-caption">
-                      Kết thúc {s.end_time} · {formatDeadline(s.deadline_at, data.today)}
+                      Kết thúc {hhmm(s.end_time)} · {formatDeadline(s.deadline_at, todayKey)}
                     </p>
                     <p className="text-caption font-medium">{hoursLeftText(s.deadline_at, now)}</p>
                   </li>
@@ -91,11 +117,11 @@ export function TeacherTodayPage() {
 
           <section aria-labelledby="gv-sessions" className="flex flex-col gap-2">
             <h2 id="gv-sessions" className="text-caption font-semibold text-fg-label">
-              BUỔI HÔM NAY · {data.sessions.length} BUỔI
+              BUỔI HÔM NAY · {rows.length} BUỔI
             </h2>
             <ul className="flex flex-col gap-2">
-              {data.sessions.map((s) => (
-                <SessionItem key={s.id} session={s} />
+              {rows.map((s) => (
+                <SessionItem key={s.session_id} session={s} />
               ))}
             </ul>
           </section>
@@ -105,18 +131,16 @@ export function TeacherTodayPage() {
   );
 }
 
-function SessionItem({ session: s }: { session: TodaySession }) {
+function SessionItem({ session: s }: { session: MySession }) {
   return (
     <li className="flex gap-3 rounded-control border border-border bg-surface p-3">
       <div className="w-12 shrink-0 text-body tabular">
-        <p className="font-semibold">{s.start_time}</p>
-        <p className="text-fg-muted">{s.end_time}</p>
+        <p className="font-semibold">{hhmm(s.start_time)}</p>
+        <p className="text-fg-muted">{hhmm(s.end_time)}</p>
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{sessionTitle(s)}</p>
-        <p className="text-caption text-fg-muted">
-          {[s.room_name, s.type_name].filter(Boolean).join(' · ')}
-        </p>
+        {s.my_role === 'TRO_GIANG' && <p className="text-caption text-fg-muted">Trợ giảng</p>}
         <div className="mt-1">
           {s.done ? <Tag tone="success">Đã hoàn tất</Tag> : <Tag tone="warning">Cần hoàn tất</Tag>}
         </div>
