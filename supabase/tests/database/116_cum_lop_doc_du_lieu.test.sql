@@ -129,6 +129,8 @@ select is((app.list_classes('{}', 'code_asc', 1, 0) -> 'rows' -> 1), null, 'Phâ
 select is((app.list_classes('{}', 'code_asc', 1, 0) ->> 'total')::int, 2, 'Phân trang: tổng vẫn 2');
 select is((app.list_classes() -> 'rows' -> 0 ->> 'enrolled')::int, 3, 'Sĩ số: lớp p có 3 em xếp lớp');
 select is((app.list_classes('{}', 'code_asc') -> 'rows' -> 0 ->> 'seats_left'), null, 'Sĩ số tối đa 0 = không giới hạn: chỗ còn lại để trống');
+select is(jsonb_array_length(app.list_classes() -> 'rows' -> 0 -> 'schedule'), 1, 'Dòng lớp có lịch học theo khung giờ');
+select is(app.list_classes() -> 'rows' -> 0 ->> 'teacher_names', 'Giả gv1', 'Dòng lớp có tên giáo viên của khung giờ');
 select pg_temp.claims(pg_temp.uid('bm5'), 'aal1');
 select is((app.list_classes() ->> 'total')::int, 0, 'Trưởng cơ sở CS5 không thấy lớp của CS1');
 select pg_temp.claims(pg_temp.uid('admin'), 'aal2');

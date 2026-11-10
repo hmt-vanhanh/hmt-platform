@@ -67,7 +67,12 @@ begin
                            where ec.class_id = p.id and ec.end_date is null and e.status_code in ('DA_XEP_LOP', 'DANG_HOC', 'BAO_LUU')),
              'seats_left', app.class_seats_left(p.id),
              'start_date', p.start_date, 'expected_end_date', p.expected_end_date, 'total_sessions', p.total_sessions,
-             'group_name', (select cg.display_name from app.class_group cg where cg.id = p.group_id))
+             'group_name', (select cg.display_name from app.class_group cg where cg.id = p.group_id),
+             -- Lịch học và giáo viên theo khung giờ đang dùng (khung LOP-01: cột Lịch học, Giáo viên).
+             'schedule', coalesce((select jsonb_agg(jsonb_build_object('weekday', sl.weekday, 'start_time', sl.start_time, 'end_time', sl.end_time) order by sl.weekday, sl.start_time)
+                                     from app.class_slot sl where sl.class_id = p.id and sl.is_active), '[]'::jsonb),
+             'teacher_names', (select string_agg(distinct app.staff_display_name(sl.teacher_id), ', ') from app.class_slot sl
+                                where sl.class_id = p.id and sl.is_active and sl.teacher_id is not null))
              order by case when p_sort = 'code_desc' then p.code end desc, case when p_sort = 'start_desc' then p.start_date end desc, p.code), '[]'::jsonb))
     into v_result
     from page p join app.branch b on b.id = p.branch_id;
