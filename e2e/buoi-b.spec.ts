@@ -2,7 +2,7 @@
 // Máy tính: cổng CRM ưu tiên máy tính nên chỉ chạy dự án may-tinh.
 import { expect, test } from '@playwright/test';
 import pg from 'pg';
-import { DOMAIN, PASSWORD, enterAs, pickOption } from './helpers';
+import { PASSWORD, enterAs, pickOption } from './helpers';
 import { DB_URL } from './bao-gia-seed';
 import { seedAttendance, type AttendanceSeed } from './gv-diem-danh-seed';
 
@@ -34,9 +34,10 @@ test.beforeAll(async ({}, testInfo) => {
           [seed.chot],
         )
       ).rows[0]?.code ?? '';
-    // Buổi Đã chốt đã kết thúc từ 00:30 hôm nay: chắc chắn nằm trong danh sách "chưa hoàn tất".
+    // Buổi Đã chốt đã kết thúc từ 00:30 NGÀY HÔM QUA (giờ Việt Nam, không dùng ngày máy chủ): luôn nằm trong danh sách "chưa hoàn tất", kể cả chạy quanh nửa đêm.
     await db.query(
-      "update app.class_session set start_time = '00:00', end_time = '00:30' where id = $1",
+      `update app.class_session set start_time = '00:00', end_time = '00:30',
+              session_date = (now() at time zone 'Asia/Ho_Chi_Minh')::date - 1 where id = $1`,
       [seed.chot],
     );
   });
@@ -88,7 +89,7 @@ test('BUOI-05: giờ kết thúc không sau giờ bắt đầu thì chưa cho x�
   await expect(dialog.getByRole('button', { name: 'Xác nhận' })).toBeDisabled();
 });
 
-test('BUOI-12: buổi Đã chốt đã kết thúc có trong danh sách kèm hạn; Nhắc GV ghi thông báo cho giáo viên', async ({
+test('BUOI-12: buổi Đã chốt đã kết thúc có trong danh sách kèm hạn; nút Nhắc GV mờ kèm chữ giải thích', async ({
   page,
 }) => {
   await enterAs(page, 'cskh.cs5');
@@ -98,18 +99,6 @@ test('BUOI-12: buổi Đã chốt đã kết thúc có trong danh sách kèm h�
   const row = page.getByRole('row').filter({ hasText: classCode }).first();
   await expect(row).toBeVisible();
   await expect(row).toContainText(/Quá hạn|Còn/);
-  await row.getByRole('button', { name: 'Nhắc GV' }).click();
-  await expect(page.getByText(/^Đã nhắc /).first()).toBeVisible();
-  const count = await withDb(async (db) =>
-    Number(
-      (
-        await db.query<{ n: string }>(
-          `select count(*) as n from app.notification where kind = 'NHAC_HOAN_TAT_BUOI'
-             and user_id = (select id from auth.users where email = $1)`,
-          [`gv.cs5@${DOMAIN}`],
-        )
-      ).rows[0]?.n ?? 0,
-    ),
-  );
-  expect(count).toBeGreaterThan(0);
+  await expect(row.getByRole('button', { name: 'Nhắc GV' })).toBeDisabled();
+  await expect(row).toContainText('Giáo viên chưa có hộp thông báo, làm sau 17/11');
 });

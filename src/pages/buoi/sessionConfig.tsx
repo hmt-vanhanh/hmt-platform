@@ -183,12 +183,8 @@ const PENDING_KINDS = [
   { value: 'CON_HAN', label: 'Còn hạn' },
 ];
 
-/** BUOI-12: buổi Đã chốt đã kết thúc mà giáo viên chưa hoàn tất; "Nhắc GV" ghi thông báo cho giáo viên, "Mở buổi" sang BUOI-02. */
-export function buildPendingConfig(
-  access: AccessView,
-  canRemind: boolean,
-  onRemind: (row: PendingRow) => void,
-): ListConfig<PendingRow> {
+/** BUOI-12: buổi Đã chốt đã kết thúc mà giáo viên chưa hoàn tất; "Nhắc GV" tạm mờ (cổng giáo viên chưa có hộp thông báo, Chat 11/11), "Mở buổi" sang BUOI-02. */
+export function buildPendingConfig(access: AccessView, canRemind: boolean): ListConfig<PendingRow> {
   return {
     screenCode: PENDING_SCREEN_CODE,
     title: 'Buổi chưa hoàn tất',
@@ -224,13 +220,19 @@ export function buildPendingConfig(
         render: (r) => (
           <span className="flex flex-wrap gap-3">
             {canRemind && (
-              <button
-                type="button"
-                className="focus-ring text-link hover:underline"
-                onClick={() => onRemind(r)}
-              >
-                Nhắc GV
-              </button>
+              <span className="flex flex-col">
+                <button
+                  type="button"
+                  disabled
+                  aria-describedby="nhac-gv-ghi-chu"
+                  className="focus-ring cursor-not-allowed text-left text-fg-muted opacity-60"
+                >
+                  Nhắc GV
+                </button>
+                <span id="nhac-gv-ghi-chu" className="text-caption text-fg-muted">
+                  Giáo viên chưa có hộp thông báo, làm sau 17/11
+                </span>
+              </span>
             )}
             <Link to={`/crm/buoi-hoc/${r.id}`} className="focus-ring text-link hover:underline">
               Mở buổi

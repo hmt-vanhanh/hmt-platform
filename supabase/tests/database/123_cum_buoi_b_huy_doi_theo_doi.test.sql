@@ -68,8 +68,9 @@ end $$;
 create temp table se (key text primary key, id uuid);
 grant all on se to public;
 select pg_temp.sudo($$insert into se values
-  ('chot', pg_temp.mk(301, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'DA_CHOT', '00:00', '00:30')),
-  ('chua_bd', pg_temp.mk(302, (now() at time zone 'Asia/Ho_Chi_Minh')::date, 'DA_CHOT', '23:58', '23:59')),
+  -- Ngày hôm qua (giờ Việt Nam): đã kết thúc chắc chắn, kể cả chạy quanh nửa đêm.
+  ('chot', pg_temp.mk(301, (now() at time zone 'Asia/Ho_Chi_Minh')::date - 1, 'DA_CHOT', '00:00', '00:30')),
+  ('chua_bd', pg_temp.mk(302, (now() at time zone 'Asia/Ho_Chi_Minh')::date + 1, 'DA_CHOT', '18:00', '19:30')),
   ('nhap', pg_temp.mk(303, (now() at time zone 'Asia/Ho_Chi_Minh')::date + 3, 'NHAP', '18:00', '19:30')),
   ('huy_tt', pg_temp.mk(304, (now() at time zone 'Asia/Ho_Chi_Minh')::date + 5, 'DA_CHOT', '18:00', '19:30')),
   ('huy_hs', pg_temp.mk(305, (now() at time zone 'Asia/Ho_Chi_Minh')::date + 6, 'NHAP', '18:00', '19:30')),

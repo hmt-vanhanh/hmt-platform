@@ -1,20 +1,18 @@
 // BUOI-12 Buổi chưa hoàn tất (khuôn K03): buổi Đã chốt đã kết thúc mà giáo viên chưa hoàn tất, kèm hạn (R-GV-05) và lý do chưa Done (R-GIO-06). "Nhắc GV" ghi một
-// thông báo cho giáo viên của buổi (app.remind_teacher_session); cổng giáo viên CHƯA có chỗ đọc thông báo (làm sau). "Mở buổi" sang BUOI-02.
+// thông báo cho giáo viên của buổi (app.remind_teacher_session); cổng giáo viên CHƯA có chỗ đọc thông báo nên nút "Nhắc GV" tạm mờ kèm chữ giải thích (Chat 11/11, làm sau 17/11).
+// Hàm DB và hook useRemindTeacher giữ nguyên để bật lại khi có hộp thông báo. "Mở buổi" sang BUOI-02.
 import { useMemo, useState } from 'react';
 import { ListScreen } from '../../list/ListScreen';
 import type { ListState, ViewMode } from '../../list/types';
 import { errorOf, useIntSetting } from '../../lib/db';
 import { useDebounced } from '../../lib/useDebounced';
 import { useAccess } from '../../nav/AccessContext';
-import { useToast } from '../../ui/toastContext';
 import { buildPendingConfig } from './sessionConfig';
 import { EMPTY_ABSENT_STATE, buildPendingFilters } from './sessionLogic';
-import { usePendingPage, useRefreshSessions, useRemindTeacher } from './useSessionData';
+import { usePendingPage, useRefreshSessions } from './useSessionData';
 
 export function SessionPendingPage() {
   const access = useAccess();
-  const toast = useToast();
-  const remind = useRemindTeacher();
   const refreshData = useRefreshSessions();
   const pageSize = useIntSetting('list_page_size_default');
   const [state, setState] = useState<ListState>(EMPTY_ABSENT_STATE);
@@ -31,17 +29,7 @@ export function SessionPendingPage() {
   const list = usePendingPage(filters, page * (pageSize ?? 0), pageSize);
   const rows = list.data?.rows ?? [];
   const total = list.data?.total ?? 0;
-  const config = useMemo(
-    () =>
-      buildPendingConfig(access, access.can('SESSION', 'SUA'), (row) => {
-        remind.mutate(row.id, {
-          onSuccess: () =>
-            toast({ tone: 'success', title: `Đã nhắc ${row.teacher_name ?? 'giáo viên'}` }),
-          onError: (e) => toast({ tone: 'danger', title: errorOf(e).message }),
-        });
-      }),
-    [access, remind, toast],
-  );
+  const config = useMemo(() => buildPendingConfig(access, access.can('SESSION', 'SUA')), [access]);
 
   return (
     <ListScreen
