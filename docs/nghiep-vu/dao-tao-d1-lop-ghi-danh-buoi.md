@@ -103,3 +103,18 @@ Luật: R-GD-05 (hàng chờ CHỈ ghi danh Chờ xếp lớp), R-GD-04 (sổ gi
 | `order_line_classes(đơn)` | Đơn hàng · Xem | Mã lớp, ngày vào lớp của từng dòng đơn. |
 
 Chưa làm ở cụm này: Điều chỉnh giờ (GD-05), Tạo ticket (CS-04), ghi chú và hoạt động của ghi danh, hồ sơ học sinh; cột Phiếu thu, Khoản tiền của sổ giờ (sổ giờ chưa lưu liên kết tới phiếu thu).
+
+## GV: dữ liệu đọc cho cổng Giáo viên, nội dung buổi (migration 107)
+
+Luật: R-GV-08, R-GV-13, R-GIO-06, R-GIO-08, R-V2-35, R-V2-37, Q-208. Điều kiện nội dung buổi theo Q-231 (chờ anh "OK ĐƯA VÀO LUẬT", chưa vào spec 04).
+
+| Hàm                                               | Ai                                 | Việc                                                                                                                              |
+| ------------------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `teacher_my_sessions(chế độ, từ, đến, limit, offset)` | Người là giáo viên hoặc trợ giảng | `NGAY`: buổi trong khoảng ngày (GV-02, GV-03, không buổi huỷ). `CAN_LAM`: buổi đã kết thúc chưa Done, kể cả quá hạn (GV-12). Tối đa 100 dòng |
+| `teacher_session_students(buổi)`                  | Điểm danh · Xem, buổi của mình     | Danh sách em chỉ khi buổi Đã chốt hoặc Done (R-GIO-08); chỉ tên, mã, trạng thái điểm danh (R-GV-13)                                |
+| `session_overview(buổi)`                          | như trên                           | Tiến độ cho GV-04: điểm danh, nội dung, BTVN, hạn hoàn tất, lý do chưa Done                                                        |
+| `save_session_content(buổi, các dòng, BTVN)`      | Điểm danh · Sửa, buổi của mình     | Lưu cả bộ nội dung một lần; cần ít nhất một dòng; BTVN trống = không giao (R-V2-35); buổi Done thì chặn                            |
+
+Bảng: `session_content` (BTVN giao mới, một dòng mỗi buổi) và `session_content_line` (các dòng nội dung; dòng bị bỏ đặt `is_active = false`).
+
+Điều kiện Done (`session_pending_reason`): buổi thường cần ít nhất một dòng nội dung ở cả hai nhánh Bật và Tắt của `session_done_requires_review`; buổi Kiểm tra không đòi dòng nội dung, chỉ giữ điều kiện cấu hình điểm của D2.
