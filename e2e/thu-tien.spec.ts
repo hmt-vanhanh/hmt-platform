@@ -1,3 +1,4 @@
+// Ngày dựng theo GIỜ VIỆT NAM (cùng múi giờ với hàm công nợ) để bài không lệch quanh nửa đêm: CI chạy lúc 17:00 UTC là 00:00 giờ Việt Nam.
 // Cụm Thu tiền: TC-08 Khoản tiền vào, TC-13 Công nợ (chỉ đọc). Dữ liệu giả dựng bằng SQL trực tiếp rồi dọn sau bài; Trưởng cơ sở CS5 xem trong cơ sở mình (cơ sở bật Bán hàng).
 // Luật R-TIEN-01 (khoản tiền vào tự sinh, chỉ đọc), R-TIEN-07 (lịch đợt, quá hạn, sắp đến hạn), R-TIEN-26 (khoản âm là khoản đảo).
 import { expect, test, type Page } from '@playwright/test';
@@ -73,14 +74,14 @@ test.beforeAll(async ({}, testInfo) => {
       const order = (
         await db.query<{ id: string }>(
           `insert into app.sales_order (code, branch_id, renewal_ticket_id, parent_id, status_code, priced_on, total_amount)
-           values ($1, $2, gen_random_uuid(), $3, 'DA_DUYET', current_date, $4) returning id`,
+           values ($1, $2, gen_random_uuid(), $3, 'DA_DUYET', (now() at time zone 'Asia/Ho_Chi_Minh')::date, $4) returning id`,
           [code, branch, parent, total],
         )
       ).rows[0]!.id;
       for (const [seq, amount, shift] of installments) {
         await db.query(
           `insert into app.sales_order_installment (order_id, branch_id, seq, due_days, amount, due_date)
-           values ($1, $2, $3, 0, $4, current_date + $5::int)`,
+           values ($1, $2, $3, 0, $4, (now() at time zone 'Asia/Ho_Chi_Minh')::date + $5::int)`,
           [order, branch, seq, amount, shift],
         );
       }

@@ -1,4 +1,5 @@
--- Cụm Thu tiền (migration 122): list_money_in (TC-08), list_receivables (TC-13). Luật: R-TIEN-01, R-TIEN-07, R-TIEN-26. Chỉ đọc. Dữ liệu giả; ngày tính từ hôm nay.
+-- Cụm Thu tiền (migration 122): list_money_in (TC-08), list_receivables (TC-13). Luật: R-TIEN-01, R-TIEN-07, R-TIEN-26. Chỉ đọc. Dữ liệu giả; ngày tính từ hôm nay THEO GIỜ VIỆT NAM
+-- (cùng múi giờ với hàm; không dùng current_date của máy chủ để bài không lệch quanh nửa đêm giờ Việt Nam).
 begin;
 create extension if not exists pgtap with schema extensions;
 select no_plan();
@@ -63,11 +64,11 @@ begin
       ('DH-TC-O1', v_cs1, v_p1, 'DA_DUYET', 2700000), ('DH-TC-O2', v_cs1, v_p1, 'DA_DUYET', 1000000), ('DH-TC-O3', v_cs5, v_p5, 'DA_DUYET', 800000),
       ('DH-TC-O4', v_cs1, v_p1, 'DA_TRINH', 900000), ('DH-TC-O5', v_cs5, v_p5, 'DA_DUYET', 400000)) as t (code, branch_id, parent_id, status_code, total) loop
     insert into app.sales_order (code, branch_id, renewal_ticket_id, parent_id, status_code, priced_on, total_amount, created_by)
-    values (v_o.code, v_o.branch_id, gen_random_uuid(), v_o.parent_id, v_o.status_code, current_date, v_o.total,
+    values (v_o.code, v_o.branch_id, gen_random_uuid(), v_o.parent_id, v_o.status_code, (now() at time zone 'Asia/Ho_Chi_Minh')::date, v_o.total,
             (select id from u where key = 'sales1'));
   end loop;
   insert into app.sales_order_installment (order_id, branch_id, seq, due_days, amount, due_date)
-  select o.id, o.branch_id, t.seq, t.due_days, t.amount, current_date + t.shift
+  select o.id, o.branch_id, t.seq, t.due_days, t.amount, (now() at time zone 'Asia/Ho_Chi_Minh')::date + t.shift
     from app.sales_order o join (values
       ('DH-TC-O1', 1, 0, 1500000, -14), ('DH-TC-O1', 2, 30, 1200000, 30), ('DH-TC-O2', 1, 3, 500000, 3), ('DH-TC-O2', 2, 10, 500000, 10),
       ('DH-TC-O3', 1, 0, 800000, -2), ('DH-TC-O4', 1, 5, 900000, 5), ('DH-TC-O5', 1, 0, 400000, -30)) as t (code, seq, due_days, amount, shift) on t.code = o.code;
@@ -98,7 +99,7 @@ select is((app.list_money_in('{"q":"dh-tc-o1"}') ->> 'total')::int, 3, 'Tìm the
 select is((app.list_money_in('{"q":"phu huynh gia tc5"}') ->> 'total')::int, 1, 'Tìm theo tên phụ huynh không dấu');
 select is((app.list_money_in('{"q":"0900202005"}') ->> 'total')::int, 1, 'Tìm theo SĐT phụ huynh');
 select is((app.list_money_in('{"q":"ktv-tc-2"}') ->> 'total')::int, 1, 'Tìm theo mã khoản tiền vào');
-select is((app.list_money_in(format('{"created_from":"%s"}', (current_date - 3)::timestamptz)::jsonb) ->> 'total')::int, 2, 'Lọc từ mốc ghi sổ');
+select is((app.list_money_in(format('{"created_from":"%s"}', (now() - interval '3 days'))::jsonb) ->> 'total')::int, 2, 'Lọc từ mốc ghi sổ');
 select is((app.list_money_in('{}', 'date_desc', 2, 0) -> 'rows' -> 2), null, 'Phân trang: limit 2 chỉ hai dòng');
 select is((app.list_money_in('{}', 'date_desc', 2, 2) -> 'rows' -> 0 ->> 'code'), 'KTV-TC-2', 'Phân trang: trang hai bắt đầu đúng dòng');
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
@@ -130,7 +131,7 @@ select is((app.list_receivables('{"status":["SAP_DEN_HAN"]}') ->> 'total')::int,
 select is((app.list_receivables('{"q":"dh-tc-o2"}') ->> 'total')::int, 2, 'Tìm theo mã đơn');
 select is((app.list_receivables('{"q":"0900202005"}') ->> 'total')::int, 1, 'Tìm theo SĐT phụ huynh');
 select is(app.list_receivables('{}', 'owed_desc') -> 'rows' -> 0 ->> 'order_code', 'DH-TC-O1', 'Sắp theo còn nợ giảm dần: đợt 2 của O1 (1.200.000) đầu');
-select is((app.list_receivables(format('{"due_to":"%s"}', current_date - 1)::jsonb) ->> 'total')::int, 2, 'Lọc hạn đóng đến hôm qua');
+select is((app.list_receivables(format('{"due_to":"%s"}', (now() at time zone 'Asia/Ho_Chi_Minh')::date - 1)::jsonb) ->> 'total')::int, 2, 'Lọc hạn đóng đến hôm qua');
 select is((app.list_receivables('{}', 'due_asc', 2, 0) -> 'rows' -> 2), null, 'Phân trang: limit 2');
 select is((app.list_receivables(format('{"branch_id":"%s"}', pg_temp.cs('CS5'))::jsonb) ->> 'total')::int, 1, 'Lọc theo cơ sở');
 select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
