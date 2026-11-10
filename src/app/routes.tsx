@@ -29,6 +29,10 @@ const ChoosePortalPage = lazyScreen(
   () => import('../pages/common/ChoosePortalPage'),
   'ChoosePortalPage',
 );
+const TeacherAttendancePage = lazyScreen(
+  () => import('../pages/gv/TeacherAttendancePage'),
+  'TeacherAttendancePage',
+);
 const CrmHome = lazyScreen(() => import('../pages/home/CrmHome'), 'CrmHome');
 const CrmSectionPage = lazyScreen(() => import('../pages/common/PortalPages'), 'CrmSectionPage');
 const GatedCrmEntry = lazyScreen(() => import('../pages/common/PortalPages'), 'GatedCrmEntry');
@@ -364,6 +368,7 @@ export const routes: RouteObject[] = [
           { path: 'lich-day', element: <PortalTabPage title="Lịch dạy" stage={GD3} /> },
           { path: 'lop', element: <PortalTabPage title="Lớp" stage={GD3} /> },
           { path: 'viec-can-lam', element: <PortalTabPage title="Việc cần làm" stage={GD3} /> },
+          { path: 'buoi/:id/diem-danh', element: <TeacherAttendancePage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
         ],
