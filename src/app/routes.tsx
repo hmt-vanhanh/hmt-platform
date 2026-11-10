@@ -7,6 +7,14 @@ import { lazyScreen } from './lazyScreen';
 // Tách gói tải theo cổng và theo màn: vào cổng nào chỉ tải khung của cổng đó, mở màn nào chỉ tải màn đó.
 const CrmShell = lazyScreen(() => import('../layout/CrmShell'), 'CrmShell');
 const TeacherShell = lazyScreen(() => import('../layout/TabShell'), 'TeacherShell');
+const SessionStepsPage = lazyScreen(
+  () => import('../pages/gv/SessionStepsPage'),
+  'SessionStepsPage',
+);
+const SessionContentPage = lazyScreen(
+  () => import('../pages/gv/SessionContentPage'),
+  'SessionContentPage',
+);
 const StudentShell = lazyScreen(() => import('../layout/TabShell'), 'StudentShell');
 const LoginPage = lazyScreen(() => import('../pages/auth/LoginPages'), 'LoginPage');
 const StudentLoginPage = lazyScreen(() => import('../pages/auth/LoginPages'), 'StudentLoginPage');
@@ -29,9 +37,29 @@ const ChoosePortalPage = lazyScreen(
   () => import('../pages/common/ChoosePortalPage'),
   'ChoosePortalPage',
 );
+const EnrollmentListPage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentListPage'),
+  'EnrollmentListPage',
+);
+const EnrollmentQueuePage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentQueuePage'),
+  'EnrollmentQueuePage',
+);
+const EnrollmentRecordPage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentRecordPage'),
+  'EnrollmentRecordPage',
+);
+const EnrollmentLedgerPage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentLedgerPage'),
+  'EnrollmentLedgerPage',
+);
 const TeacherAttendancePage = lazyScreen(
   () => import('../pages/gv/TeacherAttendancePage'),
   'TeacherAttendancePage',
+);
+const TeacherTodayPage = lazyScreen(
+  () => import('../pages/gv/TeacherTodayPage'),
+  'TeacherTodayPage',
 );
 const SessionListPage = lazyScreen(
   () => import('../pages/buoi/SessionListPage'),
@@ -109,6 +137,29 @@ const UserListPage = lazyScreen(() => import('../pages/nguoi-dung/UserListPage')
 const UserRecordPage = lazyScreen(
   () => import('../pages/nguoi-dung/UserRecordPage'),
   'UserRecordPage',
+);
+const ClassListPage = lazyScreen(() => import('../pages/lop/ClassListPage'), 'ClassListPage');
+const ClassFormPage = lazyScreen(() => import('../pages/lop/ClassFormPage'), 'ClassFormPage');
+const ClassRecordPage = lazyScreen(() => import('../pages/lop/ClassRecordPage'), 'ClassRecordPage');
+const WeekCalendarPage = lazyScreen(
+  () => import('../pages/lop/WeekCalendarPage'),
+  'WeekCalendarPage',
+);
+const ParentListPage = lazyScreen(
+  () => import('../pages/khach-hang/CustomerListPages'),
+  'ParentListPage',
+);
+const StudentListPage = lazyScreen(
+  () => import('../pages/khach-hang/CustomerListPages'),
+  'StudentListPage',
+);
+const ParentRecordPage = lazyScreen(
+  () => import('../pages/khach-hang/ParentRecordPage'),
+  'ParentRecordPage',
+);
+const StudentRecordPage = lazyScreen(
+  () => import('../pages/khach-hang/StudentRecordPage'),
+  'StudentRecordPage',
 );
 const TestListPage = lazyScreen(() => import('../pages/phieu/TestListPage'), 'TestListPage');
 const TestRecordPage = lazyScreen(() => import('../pages/phieu/TestRecordPage'), 'TestRecordPage');
@@ -255,6 +306,38 @@ export const routes: RouteObject[] = [
             element: (
               <GatedCrmEntry slug="cho-ke-toan-duyet">
                 <ReceiptListPage waitingAccounting />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'ghi-danh',
+            element: (
+              <GatedCrmEntry slug="ghi-danh">
+                <EnrollmentListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'ghi-danh/:id',
+            element: (
+              <GatedCrmEntry slug="ghi-danh">
+                <EnrollmentRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'ghi-danh/:id/so-gio',
+            element: (
+              <GatedCrmEntry slug="ghi-danh">
+                <EnrollmentLedgerPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'cho-xep-lop',
+            element: (
+              <GatedCrmEntry slug="cho-xep-lop">
+                <EnrollmentQueuePage />
               </GatedCrmEntry>
             ),
           },
@@ -410,6 +493,78 @@ export const routes: RouteObject[] = [
               </GatedCrmEntry>
             ),
           },
+          {
+            path: 'lop',
+            element: (
+              <GatedCrmEntry slug="lop">
+                <ClassListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lich-tuan',
+            element: (
+              <GatedCrmEntry slug="lich-tuan">
+                <WeekCalendarPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lop/tao',
+            element: (
+              <GatedCrmEntry slug="lop" need={['CLASS', 'TAO']}>
+                <ClassFormPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lop/:id/sua',
+            element: (
+              <GatedCrmEntry slug="lop" need={['CLASS', 'SUA']}>
+                <ClassFormPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lop/:id',
+            element: (
+              <GatedCrmEntry slug="lop">
+                <ClassRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'phu-huynh',
+            element: (
+              <GatedCrmEntry slug="phu-huynh">
+                <ParentListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'phu-huynh/:id',
+            element: (
+              <GatedCrmEntry slug="phu-huynh">
+                <ParentRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'hoc-sinh',
+            element: (
+              <GatedCrmEntry slug="hoc-sinh">
+                <StudentListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'hoc-sinh/:id',
+            element: (
+              <GatedCrmEntry slug="hoc-sinh">
+                <StudentRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
           { path: '*', element: <CrmSectionPage /> },
         ],
       },
@@ -421,10 +576,12 @@ export const routes: RouteObject[] = [
           </RequirePortal>
         ),
         children: [
-          { index: true, element: <PortalTabPage title="Hôm nay" stage={GD3} /> },
+          { index: true, element: <TeacherTodayPage /> },
           { path: 'lich-day', element: <PortalTabPage title="Lịch dạy" stage={GD3} /> },
           { path: 'lop', element: <PortalTabPage title="Lớp" stage={GD3} /> },
-          { path: 'viec-can-lam', element: <PortalTabPage title="Việc cần làm" stage={GD3} /> },
+          { path: 'viec-can-lam', element: <PortalTabPage title="Cần làm" stage={GD3} /> },
+          { path: 'buoi/:sessionId', element: <SessionStepsPage /> },
+          { path: 'buoi/:sessionId/noi-dung', element: <SessionContentPage /> },
           { path: 'buoi/:id/diem-danh', element: <TeacherAttendancePage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
