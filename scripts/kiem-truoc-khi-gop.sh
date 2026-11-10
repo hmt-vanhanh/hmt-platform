@@ -117,7 +117,8 @@ if not mine:
 mx=max(main) if main else 0
 if min(mine)<=mx:
     print(f"FAIL|số migration {min(mine)} không lớn hơn số cao nhất trên main ({mx})"); raise SystemExit
-lower=sorted({f"#{o} (số {num})" for (f,num),o in owner.items() if o!=pr and num<min(mine)})
+# Bỏ số đã có trên main: nhánh của PR khác chưa gộp main nên diff vẫn liệt kê file đã gộp.
+lower=sorted({f"#{o} (số {num})" for (f,num),o in owner.items() if o!=pr and mx<num<min(mine)})
 if lower:
     print("FAIL|còn PR mở có số migration nhỏ hơn, phải gộp trước: "+", ".join(lower)); raise SystemExit
 print(f"PASS|migration {', '.join(map(str,mine))} lớn hơn main ({mx}) và không PR mở nào có số nhỏ hơn")
