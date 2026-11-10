@@ -109,3 +109,21 @@ export function transitionClass(
 ): Promise<TransitionResult> {
   return rpc<TransitionResult>(supabase, 'transition_class', { p_id: id, p_to: to, p_note: note });
 }
+
+export type FormOptions = {
+  teachers: { id: string; name: string; staff_code: string | null }[];
+  assistants: { id: string; name: string; staff_code: string | null }[];
+  cskh: { id: string; name: string; staff_code: string | null }[];
+  rooms: { id: string; name: string; capacity: number | null }[];
+  groups: { id: string; grade_code: string; name: string | null }[];
+};
+
+/** Lựa chọn của biểu mẫu LOP-03 theo cơ sở: giáo viên, trợ giảng, CSKH, phòng, nhóm lớp (một lần gọi). */
+export function useClassFormOptions(branchId: string) {
+  const supabase = useDb();
+  return useQuery({
+    queryKey: ['class-form-options', branchId],
+    enabled: branchId !== '',
+    queryFn: () => rpc<FormOptions>(supabase, 'list_class_form_options', { p_branch_id: branchId }),
+  });
+}

@@ -35,6 +35,9 @@ export type ClassSlot = {
   end_time: string;
   repeat_weeks: number;
   first_date: string;
+  teacher_id: string | null;
+  assistant_id: string | null;
+  room_id: string | null;
   teacher_name: string | null;
   assistant_name: string | null;
   room_name: string | null;
@@ -68,6 +71,8 @@ export type ClassRecord = Omit<ClassRow, 'enrolled' | 'branch_code' | 'subject_n
   year_code: string;
   curriculum_ref: string | null;
   start_lesson: string | null;
+  cskh_id: string | null;
+  group_id: string | null;
   slots: ClassSlot[];
   students: ClassStudent[];
   session_counts: Record<string, number>;

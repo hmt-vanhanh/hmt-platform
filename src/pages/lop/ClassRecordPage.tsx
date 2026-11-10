@@ -132,6 +132,24 @@ function ClassView({ record }: { record: ClassRecord }) {
         onCancel={() => undefined}
         onRefresh={() => void refresh()}
         menu={menu.length > 0 ? { label: 'Hành động', items: menu } : undefined}
+        asideLabel="Lịch sử lớp"
+        aside={
+          record.events.length === 0 ? (
+            <p className="p-3 text-fg-muted">Chưa có lịch sử.</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-border p-3">
+              {record.events.map((e, i) => (
+                <li key={i} className="flex flex-col gap-0.5 py-1.5">
+                  <span>
+                    {EVENT_LABEL[e.event_code] ?? e.event_code}
+                    {e.note ? `: ${e.note}` : ''}
+                  </span>
+                  <span className="text-caption text-fg-muted">{formatDateTime(e.created_at)}</span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
         smart={[
           {
             key: 'hoc-sinh',
@@ -156,6 +174,8 @@ function ClassView({ record }: { record: ClassRecord }) {
             label: STEP_LABEL[code] ?? code,
           })),
           current: record.status_code === 'TU_CHOI' ? 'NHAP' : record.status_code,
+          // Thanh duyệt chỉ đọc, đổi bằng menu Hành động (khung LOP-02: «Stage chỉ đọc, đổi bằng nút bên dưới»).
+          onSelect: () => undefined,
         }}
       >
         {clash.length > 0 && (
@@ -282,24 +302,6 @@ function ClassView({ record }: { record: ClassRecord }) {
                     {SESSION_STATUS_LABEL[s.status_code] ?? s.status_code}
                     {s.teacher_name ? ` · ${s.teacher_name}` : ''}
                   </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </DetailSection>
-
-        <DetailSection title="Lịch sử lớp">
-          {record.events.length === 0 ? (
-            <p className="py-2 text-fg-muted">Chưa có lịch sử.</p>
-          ) : (
-            <ul className="flex flex-col divide-y divide-border">
-              {record.events.map((e, i) => (
-                <li key={i} className="flex flex-wrap justify-between gap-2 py-1.5">
-                  <span>
-                    {EVENT_LABEL[e.event_code] ?? e.event_code}
-                    {e.note ? `: ${e.note}` : ''}
-                  </span>
-                  <span className="text-caption text-fg-muted">{formatDateTime(e.created_at)}</span>
                 </li>
               ))}
             </ul>

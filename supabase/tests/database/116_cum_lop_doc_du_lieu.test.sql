@@ -164,5 +164,14 @@ select pg_temp.sudo($$update app.class_session set room_id = (select id from app
 select pg_temp.claims(pg_temp.uid('gv2'), 'aal1');
 select is(pg_temp.err($$select app.week_sessions(pg_temp.cs('CS1'), current_date, current_date + 6)$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên (phạm vi được phân công) không xem lịch tuần cơ sở');
 
+-- ================= Lựa chọn cho biểu mẫu LOP-03 =================
+select pg_temp.claims(pg_temp.uid('bm1'), 'aal1');
+select is(jsonb_array_length(app.list_class_form_options(pg_temp.cs('CS1')) -> 'teachers'), 2, 'Biểu mẫu: 2 giáo viên đang hoạt động của CS1');
+select ok(app.list_class_form_options(pg_temp.cs('CS1')) -> 'rooms' is not null, 'Biểu mẫu: có danh sách phòng');
+select is(jsonb_array_length(app.list_class_form_options(pg_temp.cs('CS1')) -> 'cskh'), 1, 'Biểu mẫu: 1 CSKH của CS1');
+select is(pg_temp.err($$select app.list_class_form_options(pg_temp.cs('CS5'))$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: Trưởng cơ sở CS1 không lấy lựa chọn của CS5');
+select pg_temp.claims(pg_temp.uid('gv1'), 'aal1');
+select is(pg_temp.err($$select app.list_class_form_options(pg_temp.cs('CS1'))$$), 'HMT_KHONG_CO_QUYEN', 'Chặn: giáo viên không lấy lựa chọn tạo lớp');
+
 select * from finish();
 rollback;

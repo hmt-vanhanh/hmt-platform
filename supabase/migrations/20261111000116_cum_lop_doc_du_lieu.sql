@@ -113,11 +113,12 @@ begin
     'operating_status', app.class_operating_status(c.id),
     'max_students', c.max_students, 'seats_left', app.class_seats_left(c.id),
     'start_date', c.start_date, 'total_sessions', c.total_sessions, 'expected_end_date', c.expected_end_date,
-    'curriculum_ref', c.curriculum_ref, 'start_lesson', c.start_lesson,
+    'curriculum_ref', c.curriculum_ref, 'start_lesson', c.start_lesson, 'cskh_id', c.cskh_id, 'group_id', c.group_id,
     'group_name', (select cg.display_name from app.class_group cg where cg.id = c.group_id),
     'slots', coalesce((select jsonb_agg(jsonb_build_object(
                'id', sl.id, 'weekday', sl.weekday, 'start_time', sl.start_time, 'end_time', sl.end_time,
                'repeat_weeks', sl.repeat_weeks, 'first_date', sl.first_date,
+               'teacher_id', sl.teacher_id, 'assistant_id', sl.assistant_id, 'room_id', sl.room_id,
                'teacher_name', app.staff_display_name(sl.teacher_id), 'assistant_name', app.staff_display_name(sl.assistant_id),
                'room_name', (select r.name from app.room r where r.id = sl.room_id)) order by sl.weekday, sl.start_time)
                from app.class_slot sl where sl.class_id = c.id and sl.is_active), '[]'::jsonb),
@@ -185,3 +186,37 @@ $$;
 
 revoke execute on function app.list_classes(jsonb, text, integer, integer), app.get_class_record(uuid), app.week_sessions(uuid, date, date) from public, anon, authenticated;
 grant execute on function app.list_classes(jsonb, text, integer, integer), app.get_class_record(uuid), app.week_sessions(uuid, date, date) to authenticated;
+
+-- app.list_class_form_options(cơ sở): các lựa chọn cho biểu mẫu LOP-03: giáo viên (vai trò TEACHER), trợ giảng (TA), CSKH phụ trách (CSKH), phòng học của cơ sở.
+-- Quyền: ai mở được lớp ở cơ sở đó (Lớp học · Tạo hoặc Sửa); chỉ trả tài khoản đang hoạt động (không khoá), kèm tên và mã nhân sự.
+create or replace function app.list_class_form_options(p_branch_id uuid)
+returns jsonb
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+declare
+  v_scope text := coalesce(app.permission_scope('CLASS', 'TAO'), app.permission_scope('CLASS', 'SUA'));
+begin
+  if v_scope is null or (v_scope = 'CO_SO' and p_branch_id is distinct from app.current_branch_id()) then
+    perform app.raise_error('HMT_KHONG_CO_QUYEN', 'Bạn không có quyền tạo hoặc sửa lớp ở cơ sở này.');
+  end if;
+  return jsonb_build_object(
+    'teachers', coalesce((select jsonb_agg(jsonb_build_object('id', u.id, 'name', u.display_name, 'staff_code', u.staff_code) order by u.display_name)
+                            from app.user_account u where u.branch_id = p_branch_id and not u.is_locked
+                             and exists (select from app.user_role r where r.user_id = u.id and r.is_active and r.role_code = 'TEACHER')), '[]'::jsonb),
+    'assistants', coalesce((select jsonb_agg(jsonb_build_object('id', u.id, 'name', u.display_name, 'staff_code', u.staff_code) order by u.display_name)
+                            from app.user_account u where u.branch_id = p_branch_id and not u.is_locked
+                             and exists (select from app.user_role r where r.user_id = u.id and r.is_active and r.role_code = 'TA')), '[]'::jsonb),
+    'cskh', coalesce((select jsonb_agg(jsonb_build_object('id', u.id, 'name', u.display_name, 'staff_code', u.staff_code) order by u.display_name)
+                            from app.user_account u where u.branch_id = p_branch_id and not u.is_locked
+                             and exists (select from app.user_role r where r.user_id = u.id and r.is_active and r.role_code = 'CSKH')), '[]'::jsonb),
+    'rooms', coalesce((select jsonb_agg(jsonb_build_object('id', r.id, 'name', r.name, 'capacity', r.capacity) order by r.sort_order, r.name)
+                            from app.room r where r.branch_id = p_branch_id and r.is_active), '[]'::jsonb),
+    'groups', coalesce((select jsonb_agg(jsonb_build_object('id', g.id, 'grade_code', g.grade_code, 'name', g.display_name) order by g.created_at desc)
+                            from app.class_group g where g.branch_id = p_branch_id), '[]'::jsonb));
+end;
+$$;
+revoke execute on function app.list_class_form_options(uuid) from public, anon, authenticated;
+grant execute on function app.list_class_form_options(uuid) to authenticated;
