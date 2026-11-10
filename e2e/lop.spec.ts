@@ -9,7 +9,6 @@ const DB_URL = process.env.DB_URL ?? '';
 test.skip(!PASSWORD || !DB_URL, 'Cần SEED_PASSWORD và DB_URL.');
 test.describe.configure({ mode: 'serial' });
 
- 
 test.beforeAll(async () => {
   const db = new pg.Client({ connectionString: DB_URL });
   await db.connect();
