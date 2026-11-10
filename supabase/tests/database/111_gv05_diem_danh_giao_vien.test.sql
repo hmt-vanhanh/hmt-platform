@@ -122,6 +122,7 @@ select isnt(pg_temp.marked(1), null, 'Có giờ ghi của ô (để so xung đ�
 
 -- Hai người cùng sửa một ô (R-GV-09): trợ giảng sửa em 1 sang Đi muộn; giáo viên (cầm giờ ghi cũ) lưu em 1 Vắng không phép và em 3 Có mặt.
 select pg_temp.sudo($$create temp table old1 as select pg_temp.marked(1) as m$$);
+select pg_temp.sudo($$grant select on old1 to public$$);
 select pg_temp.claims(pg_temp.uid('ta1'), 'aal1');
 set local role authenticated;
 select is(app.save_attendance_teacher(pg_temp.sid('chot'), jsonb_build_array(
@@ -153,6 +154,7 @@ select is(pg_temp.status(1), 'VANG_KHONG_PHEP', 'Ô em 1 giờ là của giáo v
 
 -- Không phải vênh thật: người kia đã lưu đúng trạng thái mình định lưu.
 select pg_temp.sudo($$create temp table old1b as select pg_temp.marked(1) as m$$);
+select pg_temp.sudo($$grant select on old1b to public$$);
 select pg_temp.claims(pg_temp.uid('ta1'), 'aal1');
 set local role authenticated;
 select app.save_attendance_teacher(pg_temp.sid('chot'), jsonb_build_array(jsonb_build_object('student_id', pg_temp.stid(1), 'status_code', 'CO_MAT', 'base_marked_at', (select m from old1b))));
