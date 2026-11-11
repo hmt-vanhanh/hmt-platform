@@ -88,8 +88,8 @@ export const CRM_MENU: MenuGroup[] = [
     label: 'Khách hàng',
     icon: 'customers',
     entries: [
-      { code: 'KH-01', label: 'Phụ huynh', slug: 'phu-huynh', requires: can('PARENT'), stage: GD1 },
-      { code: 'KH-04', label: 'Học sinh', slug: 'hoc-sinh', requires: can('STUDENT'), stage: GD1 },
+      { code: 'KH-01', label: 'Phụ huynh', slug: 'phu-huynh', requires: can('PARENT'), stage: '' },
+      { code: 'KH-04', label: 'Học sinh', slug: 'hoc-sinh', requires: can('STUDENT'), stage: '' },
     ],
   },
   {
@@ -125,14 +125,14 @@ export const CRM_MENU: MenuGroup[] = [
         label: 'Khoản tiền vào',
         slug: 'khoan-tien-vao',
         requires: can('ACCOUNTING'),
-        stage: GD1,
+        stage: '',
       },
       {
         code: 'TC-13',
         label: 'Công nợ',
         slug: 'cong-no',
         requires: can('SALES_ORDER'),
-        stage: GD1,
+        stage: '',
       },
       {
         code: 'TC-10',
@@ -187,14 +187,14 @@ export const CRM_MENU: MenuGroup[] = [
         requires: can('ENROLLMENT'),
         stage: GD2,
       },
-      { code: 'LOP-01', label: 'Lớp', slug: 'lop', sub: 'Lớp', requires: can('CLASS'), stage: GD2 },
+      { code: 'LOP-01', label: 'Lớp', slug: 'lop', sub: 'Lớp', requires: can('CLASS'), stage: '' },
       {
         code: 'LOP-08',
         label: 'Lịch tuần cơ sở',
         slug: 'lich-tuan',
         sub: 'Lớp',
         requires: can('CLASS'),
-        stage: GD2,
+        stage: '',
       },
       {
         code: 'BUOI-01',

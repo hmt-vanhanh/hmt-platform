@@ -11,15 +11,6 @@ const SessionStepsPage = lazyScreen(
   () => import('../pages/gv/SessionStepsPage'),
   'SessionStepsPage',
 );
-const HomeworkGradingPage = lazyScreen(
-  () => import('../pages/gv/HomeworkGradingPage'),
-  'HomeworkGradingPage',
-);
-const ExamGradingPage = lazyScreen(() => import('../pages/gv/ExamGradingPage'), 'ExamGradingPage');
-const ReviewGradingPage = lazyScreen(
-  () => import('../pages/gv/ReviewGradingPage'),
-  'ReviewGradingPage',
-);
 const SessionContentPage = lazyScreen(
   () => import('../pages/gv/SessionContentPage'),
   'SessionContentPage',
@@ -46,6 +37,52 @@ const ChoosePortalPage = lazyScreen(
   () => import('../pages/common/ChoosePortalPage'),
   'ChoosePortalPage',
 );
+const EnrollmentListPage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentListPage'),
+  'EnrollmentListPage',
+);
+const EnrollmentQueuePage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentQueuePage'),
+  'EnrollmentQueuePage',
+);
+const EnrollmentRecordPage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentRecordPage'),
+  'EnrollmentRecordPage',
+);
+const EnrollmentLedgerPage = lazyScreen(
+  () => import('../pages/ghi-danh/EnrollmentLedgerPage'),
+  'EnrollmentLedgerPage',
+);
+const TeacherAttendancePage = lazyScreen(
+  () => import('../pages/gv/TeacherAttendancePage'),
+  'TeacherAttendancePage',
+);
+const TeacherTodayPage = lazyScreen(
+  () => import('../pages/gv/TeacherTodayPage'),
+  'TeacherTodayPage',
+);
+const SessionListPage = lazyScreen(
+  () => import('../pages/buoi/SessionListPage'),
+  'SessionListPage',
+);
+const SessionRecordPage = lazyScreen(
+  () => import('../pages/buoi/SessionRecordPage'),
+  'SessionRecordPage',
+);
+const SessionOpsPage = lazyScreen(() => import('../pages/buoi/SessionOpsPage'), 'SessionOpsPage');
+const AbsentTodayPage = lazyScreen(
+  () => import('../pages/buoi/AbsentTodayPage'),
+  'AbsentTodayPage',
+);
+const HomeworkGradingPage = lazyScreen(
+  () => import('../pages/gv/HomeworkGradingPage'),
+  'HomeworkGradingPage',
+);
+const ReviewGradingPage = lazyScreen(
+  () => import('../pages/gv/ReviewGradingPage'),
+  'ReviewGradingPage',
+);
+const ExamGradingPage = lazyScreen(() => import('../pages/gv/ExamGradingPage'), 'ExamGradingPage');
 const CrmHome = lazyScreen(() => import('../pages/home/CrmHome'), 'CrmHome');
 const CrmSectionPage = lazyScreen(() => import('../pages/common/PortalPages'), 'CrmSectionPage');
 const GatedCrmEntry = lazyScreen(() => import('../pages/common/PortalPages'), 'GatedCrmEntry');
@@ -65,6 +102,14 @@ const ReceiptRecordPage = lazyScreen(
 const ReceiptPrintPage = lazyScreen(
   () => import('../pages/phieu-thu/ReceiptPrintPage'),
   'ReceiptPrintPage',
+);
+const MoneyInListPage = lazyScreen(
+  () => import('../pages/thu-tien/TreasuryListPages'),
+  'MoneyInListPage',
+);
+const ReceivableListPage = lazyScreen(
+  () => import('../pages/thu-tien/TreasuryListPages'),
+  'ReceivableListPage',
 );
 const ReceiptListPage = lazyScreen(
   () => import('../pages/phieu-thu/ReceiptListPage'),
@@ -105,6 +150,29 @@ const UserListPage = lazyScreen(() => import('../pages/nguoi-dung/UserListPage')
 const UserRecordPage = lazyScreen(
   () => import('../pages/nguoi-dung/UserRecordPage'),
   'UserRecordPage',
+);
+const ClassListPage = lazyScreen(() => import('../pages/lop/ClassListPage'), 'ClassListPage');
+const ClassFormPage = lazyScreen(() => import('../pages/lop/ClassFormPage'), 'ClassFormPage');
+const ClassRecordPage = lazyScreen(() => import('../pages/lop/ClassRecordPage'), 'ClassRecordPage');
+const WeekCalendarPage = lazyScreen(
+  () => import('../pages/lop/WeekCalendarPage'),
+  'WeekCalendarPage',
+);
+const ParentListPage = lazyScreen(
+  () => import('../pages/khach-hang/CustomerListPages'),
+  'ParentListPage',
+);
+const StudentListPage = lazyScreen(
+  () => import('../pages/khach-hang/CustomerListPages'),
+  'StudentListPage',
+);
+const ParentRecordPage = lazyScreen(
+  () => import('../pages/khach-hang/ParentRecordPage'),
+  'ParentRecordPage',
+);
+const StudentRecordPage = lazyScreen(
+  () => import('../pages/khach-hang/StudentRecordPage'),
+  'StudentRecordPage',
 );
 const TestListPage = lazyScreen(() => import('../pages/phieu/TestListPage'), 'TestListPage');
 const TestRecordPage = lazyScreen(() => import('../pages/phieu/TestRecordPage'), 'TestRecordPage');
@@ -247,10 +315,90 @@ export const routes: RouteObject[] = [
             ),
           },
           {
+            path: 'khoan-tien-vao',
+            element: (
+              <GatedCrmEntry slug="khoan-tien-vao">
+                <MoneyInListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'cong-no',
+            element: (
+              <GatedCrmEntry slug="cong-no">
+                <ReceivableListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
             path: 'cho-ke-toan-duyet',
             element: (
               <GatedCrmEntry slug="cho-ke-toan-duyet">
                 <ReceiptListPage waitingAccounting />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'ghi-danh',
+            element: (
+              <GatedCrmEntry slug="ghi-danh">
+                <EnrollmentListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'ghi-danh/:id',
+            element: (
+              <GatedCrmEntry slug="ghi-danh">
+                <EnrollmentRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'ghi-danh/:id/so-gio',
+            element: (
+              <GatedCrmEntry slug="ghi-danh">
+                <EnrollmentLedgerPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'cho-xep-lop',
+            element: (
+              <GatedCrmEntry slug="cho-xep-lop">
+                <EnrollmentQueuePage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'buoi-hoc',
+            element: (
+              <GatedCrmEntry slug="buoi-hoc">
+                <SessionListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'buoi-hoc/:id',
+            element: (
+              <GatedCrmEntry slug="buoi-hoc">
+                <SessionRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'diem-danh',
+            element: (
+              <GatedCrmEntry slug="diem-danh">
+                <AbsentTodayPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'diem-danh/buoi/:id',
+            element: (
+              <GatedCrmEntry slug="diem-danh">
+                <SessionOpsPage />
               </GatedCrmEntry>
             ),
           },
@@ -366,6 +514,78 @@ export const routes: RouteObject[] = [
               </GatedCrmEntry>
             ),
           },
+          {
+            path: 'lop',
+            element: (
+              <GatedCrmEntry slug="lop">
+                <ClassListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lich-tuan',
+            element: (
+              <GatedCrmEntry slug="lich-tuan">
+                <WeekCalendarPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lop/tao',
+            element: (
+              <GatedCrmEntry slug="lop" need={['CLASS', 'TAO']}>
+                <ClassFormPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lop/:id/sua',
+            element: (
+              <GatedCrmEntry slug="lop" need={['CLASS', 'SUA']}>
+                <ClassFormPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'lop/:id',
+            element: (
+              <GatedCrmEntry slug="lop">
+                <ClassRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'phu-huynh',
+            element: (
+              <GatedCrmEntry slug="phu-huynh">
+                <ParentListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'phu-huynh/:id',
+            element: (
+              <GatedCrmEntry slug="phu-huynh">
+                <ParentRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'hoc-sinh',
+            element: (
+              <GatedCrmEntry slug="hoc-sinh">
+                <StudentListPage />
+              </GatedCrmEntry>
+            ),
+          },
+          {
+            path: 'hoc-sinh/:id',
+            element: (
+              <GatedCrmEntry slug="hoc-sinh">
+                <StudentRecordPage />
+              </GatedCrmEntry>
+            ),
+          },
           { path: '*', element: <CrmSectionPage /> },
         ],
       },
@@ -377,15 +597,16 @@ export const routes: RouteObject[] = [
           </RequirePortal>
         ),
         children: [
-          { index: true, element: <PortalTabPage title="Hôm nay" stage={GD3} /> },
+          { index: true, element: <TeacherTodayPage /> },
           { path: 'lich-day', element: <PortalTabPage title="Lịch dạy" stage={GD3} /> },
           { path: 'lop', element: <PortalTabPage title="Lớp" stage={GD3} /> },
-          { path: 'viec-can-lam', element: <PortalTabPage title="Việc cần làm" stage={GD3} /> },
+          { path: 'viec-can-lam', element: <PortalTabPage title="Cần làm" stage={GD3} /> },
           { path: 'buoi/:sessionId', element: <SessionStepsPage /> },
           { path: 'buoi/:sessionId/noi-dung', element: <SessionContentPage /> },
           { path: 'buoi/:sessionId/cham-btvn', element: <HomeworkGradingPage /> },
           { path: 'buoi/:sessionId/cham-nhan-xet', element: <ReviewGradingPage /> },
           { path: 'buoi/:sessionId/cham-kiem-tra', element: <ExamGradingPage /> },
+          { path: 'buoi/:id/diem-danh', element: <TeacherAttendancePage /> },
           { path: 'tai-khoan', element: <ProfilePage /> },
           { path: '*', element: <NotFoundView /> },
         ],
