@@ -189,6 +189,10 @@ const TeacherClassesPage = lazyScreen(
   () => import('../pages/gv/TeacherClassesPage'),
   'TeacherClassesPage',
 );
+const TeacherSchedulePage = lazyScreen(
+  () => import('../pages/gv/TeacherSchedulePage'),
+  'TeacherSchedulePage',
+);
 const PortalTabPage = lazyScreen(() => import('../pages/common/PortalPages'), 'PortalTabPage');
 const ProfilePage = lazyScreen(() => import('../pages/common/ProfilePage'), 'ProfilePage');
 const HomePage = lazyScreen(() => import('../pages/HomePage'), 'HomePage');
@@ -614,7 +618,7 @@ export const routes: RouteObject[] = [
         ),
         children: [
           { index: true, element: <TeacherTodayPage /> },
-          { path: 'lich-day', element: <PortalTabPage title="Lịch dạy" stage={GD3} /> },
+          { path: 'lich-day', element: <TeacherSchedulePage /> },
           { path: 'lop', element: <TeacherClassesPage /> },
           { path: 'viec-can-lam', element: <PortalTabPage title="Cần làm" stage={GD3} /> },
           { path: 'buoi/:sessionId', element: <SessionStepsPage /> },
