@@ -205,7 +205,6 @@ const PatternPage = lazyScreen(() => import('../pages/dev/PatternPage'), 'Patter
 // Trang mẫu thành phần: chỉ có ở bản thử nghiệm, xem trước và local; bản chạy thật không có route này.
 const SHOW_PATTERNS = parseAppEnv(import.meta.env.VITE_APP_ENV) !== 'production';
 
-const GD3 = 'giai đoạn 3';
 const GD4 = 'giai đoạn 4';
 
 export const routes: RouteObject[] = [
